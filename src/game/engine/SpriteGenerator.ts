@@ -20,20 +20,20 @@ export class SpriteGenerator {
   // --- Rich Stylized HD Tiles ---
 
   public getGrassTile(): HTMLCanvasElement {
-    const key = 'tile_grass_hd';
+    const key = 'tile_grass_anime';
     if (this.cache.has(key)) return this.cache.get(key)!;
 
     const [c, ctx] = this.createCanvas(TILE_SIZE, TILE_SIZE);
-    // Base lush emerald green with gradient depth
+    // Vibrant Studio Ghibli meadow green
     ctx.fillStyle = '#22c55e';
     ctx.fillRect(0, 0, TILE_SIZE, TILE_SIZE);
 
-    // Deep meadow under-shading
+    // Soft cel-shaded meadow bands
     ctx.fillStyle = '#16a34a';
     ctx.fillRect(0, 0, TILE_SIZE, 3);
     ctx.fillRect(0, 16, TILE_SIZE, 2);
 
-    // Multiple layered grass blade clusters
+    // Layered anime grass blade tufts
     const darkBlades = [
       [2, 6], [3, 5], [6, 18], [7, 17], [14, 8], [15, 7],
       [22, 12], [23, 11], [18, 24], [19, 23], [26, 4], [27, 3],
@@ -45,7 +45,7 @@ export class SpriteGenerator {
       ctx.fillRect(x + 1, y - 1, 2, 3);
     }
 
-    // Bright sunlit dewdrop highlights
+    // Sunlit cel highlights
     const brightBlades = [
       [3, 4], [7, 16], [15, 6], [23, 10], [19, 22], [27, 2],
       [11, 24], [29, 20], [8, 8], [24, 18], [16, 16]
@@ -55,38 +55,34 @@ export class SpriteGenerator {
       ctx.fillRect(x, y, 2, 2);
     }
 
-    // Extra micro-pixel noise for texture depth
-    ctx.fillStyle = '#4ade80';
-    for (let x = 1; x < TILE_SIZE; x += 4) {
-      for (let y = 2; y < TILE_SIZE; y += 5) {
-        ctx.fillRect((x * 7) % TILE_SIZE, (y * 11) % TILE_SIZE, 1, 2);
-      }
-    }
+    // Delicate fallen sakura petals on the meadow
+    ctx.fillStyle = '#fbcfe8';
+    ctx.fillRect(6, 9, 2, 1);
+    ctx.fillRect(21, 21, 2, 1);
+    ctx.fillStyle = '#f472b6';
+    ctx.fillRect(26, 13, 1, 2);
 
     this.cache.set(key, c);
     return c;
   }
 
   public getTallGrassTile(frame: number = 0): HTMLCanvasElement {
-    const key = `tile_tallgrass_hd_${frame % 2}`;
+    const key = `tile_tallgrass_anime_${frame % 2}`;
     if (this.cache.has(key)) return this.cache.get(key)!;
 
     const [c, ctx] = this.createCanvas(TILE_SIZE, TILE_SIZE);
-    // Draw base grass ground texture
     ctx.drawImage(this.getGrassTile(), 0, 0);
 
     const sway = (frame % 2 === 1) ? 1 : -1;
 
-    // Palette: Authentic GBA Pokemon Emerald / FireRed wild grass
-    const cShadow = '#0f3c1a'; // Dark root shadow / under-blade outline
-    const cMid    = '#22af4e'; // Rich emerald blade body
-    const cLight  = '#54e082'; // Bright sunlit blade spine
-    const cMint   = '#bbf7d0'; // Diamond tip dew/glint
-    const cGold   = '#fef08a'; // Pollen / buttercup flower
+    // Palette: Vibrant anime wild grass with sakura blossom accents
+    const cShadow = '#0f3c1a';
+    const cMid    = '#22af4e';
+    const cLight  = '#54e082';
+    const cMint   = '#bbf7d0';
+    const cSakura = '#f9a8d4';
 
-    // Helper to draw a natural GBA blade cluster fan
     const drawCluster = (cx: number, baseY: number, heights: number[], swayOffset: number) => {
-      // Root shadow mound
       ctx.fillStyle = cShadow;
       ctx.beginPath();
       ctx.ellipse(cx, baseY - 1, 8, 3, 0, 0, Math.PI * 2);
@@ -107,7 +103,6 @@ export class SpriteGenerator {
         const ty = by - b.h;
         const w = Math.abs(b.ox) <= 3 ? 2 : 1;
 
-        // Dark back/shadow polygon
         ctx.fillStyle = cShadow;
         ctx.beginPath();
         ctx.moveTo(bx - w, by);
@@ -117,7 +112,6 @@ export class SpriteGenerator {
         ctx.closePath();
         ctx.fill();
 
-        // Midtone vibrant blade face
         ctx.fillStyle = cMid;
         ctx.beginPath();
         ctx.moveTo(bx - w + 1, by);
@@ -126,25 +120,19 @@ export class SpriteGenerator {
         ctx.closePath();
         ctx.fill();
 
-        // Sunlit spine highlight
         ctx.fillStyle = cLight;
         ctx.fillRect(tx, ty + 1, 1, Math.max(2, Math.floor(b.h * 0.6)));
 
-        // Dewdrop diamond tip
         ctx.fillStyle = cMint;
         ctx.fillRect(tx, ty, 1, 1);
       }
     };
 
-    // Layer 1: Back row tufts (roots around y: 15)
     drawCluster(7, 15, [7, 10, 13, 11, 8], sway);
     drawCluster(23, 15, [8, 11, 14, 10, 7], -sway);
-
-    // Layer 2: Front row tufts (roots around y: 31)
     drawCluster(9, 31, [9, 13, 16, 12, 8], sway);
     drawCluster(24, 31, [8, 12, 16, 13, 9], -sway);
 
-    // Side seamless boundary blades (prevents grid cutoffs between adjacent tiles)
     ctx.fillStyle = cShadow;
     ctx.fillRect(0, 7, 2, 10);
     ctx.fillRect(TILE_SIZE - 2, 6, 2, 10);
@@ -157,8 +145,8 @@ export class SpriteGenerator {
     ctx.fillRect(0, 21 + sway, 1, 7);
     ctx.fillRect(TILE_SIZE - 1, 20 - sway, 1, 7);
 
-    // Delicate golden buttercups & dewdrops
-    ctx.fillStyle = cGold;
+    // Drifting pink sakura petals & sunlit dewdrops
+    ctx.fillStyle = cSakura;
     if (frame % 2 === 0) {
       ctx.fillRect(15, 8, 2, 2);
       ctx.fillRect(16, 24, 2, 2);
@@ -174,15 +162,14 @@ export class SpriteGenerator {
   }
 
   public getPathTile(): HTMLCanvasElement {
-    const key = 'tile_path_hd';
+    const key = 'tile_path_anime';
     if (this.cache.has(key)) return this.cache.get(key)!;
 
     const [c, ctx] = this.createCanvas(TILE_SIZE, TILE_SIZE);
-    // Base warm cobblestone / sandy terracotta dirt
-    ctx.fillStyle = '#d97706';
+    // Warm Japanese anime stone-paved town walkway
+    ctx.fillStyle = '#57534e'; // Mortar groove base
     ctx.fillRect(0, 0, TILE_SIZE, TILE_SIZE);
 
-    // Stone paving blocks with chiseled mortar grooves
     const stones = [
       { x: 1, y: 1, w: 14, h: 9 },
       { x: 17, y: 1, w: 14, h: 9 },
@@ -193,50 +180,48 @@ export class SpriteGenerator {
       { x: 17, y: 21, w: 14, h: 10 },
     ];
 
-    // Mortar groove lines (dark shadow)
-    ctx.fillStyle = '#78350f';
-    ctx.fillRect(0, 0, TILE_SIZE, TILE_SIZE);
-
     for (const s of stones) {
-      // Stone body
-      ctx.fillStyle = '#f59e0b';
+      // Warm cream-sandstone body
+      ctx.fillStyle = '#e7e5e4';
       ctx.fillRect(s.x, s.y, s.w, s.h);
 
-      // Stone top/left bevel highlight
-      ctx.fillStyle = '#fef08a';
+      // Sunlit top/left bevel highlight
+      ctx.fillStyle = '#fafaf9';
       ctx.fillRect(s.x, s.y, s.w, 1);
       ctx.fillRect(s.x, s.y, 1, s.h);
 
-      // Stone bottom/right bevel shadow
-      ctx.fillStyle = '#b45309';
+      // Soft warm shadow
+      ctx.fillStyle = '#a8a29e';
       ctx.fillRect(s.x, s.y + s.h - 1, s.w, 1);
       ctx.fillRect(s.x + s.w - 1, s.y, 1, s.h);
 
-      // Speckled pebble texture
-      ctx.fillStyle = '#d97706';
+      // Subtle mineral flecks
+      ctx.fillStyle = '#d6d3d1';
       ctx.fillRect(s.x + 3, s.y + 3, 2, 2);
       ctx.fillRect(s.x + s.w - 4, s.y + s.h - 4, 2, 2);
     }
+
+    // Tiny fallen sakura petal on stone path
+    ctx.fillStyle = '#f9a8d4';
+    ctx.fillRect(14, 14, 2, 1);
 
     this.cache.set(key, c);
     return c;
   }
 
   public getWaterTile(frame: number = 0): HTMLCanvasElement {
-    const key = `tile_water_hd_${frame % 4}`;
+    const key = `tile_water_anime_${frame % 4}`;
     if (this.cache.has(key)) return this.cache.get(key)!;
 
     const [c, ctx] = this.createCanvas(TILE_SIZE, TILE_SIZE);
-    // Deep crystal ocean base gradient
+    // Makoto Shinkai style vibrant anime azure water
     ctx.fillStyle = '#0284c7';
     ctx.fillRect(0, 0, TILE_SIZE, TILE_SIZE);
 
-    // Deep water depth bands
     ctx.fillStyle = '#0369a1';
     ctx.fillRect(0, 4, TILE_SIZE, 8);
     ctx.fillRect(0, 20, TILE_SIZE, 8);
 
-    // Animated water caustics & gentle crest ripples
     const offset1 = (frame % 4) * 8;
     const offset2 = ((frame + 2) % 4) * 8;
 
@@ -246,14 +231,17 @@ export class SpriteGenerator {
     ctx.fillRect((offset2) % TILE_SIZE, 22, 14, 3);
     ctx.fillRect((offset2 + 16) % TILE_SIZE, 18, 8, 2);
 
-    // Brilliant white foam sparkle glints
+    // Crisp diamond anime water sparkles
     ctx.fillStyle = '#ffffff';
     ctx.fillRect((offset1 + 4) % TILE_SIZE, 7, 3, 1);
     ctx.fillRect((offset2 + 5) % TILE_SIZE, 23, 4, 1);
     ctx.fillRect((offset1 + 22) % TILE_SIZE, 11, 2, 1);
 
-    // Translucent shoreline edge gradient
-    ctx.fillStyle = 'rgba(56, 189, 248, 0.4)';
+    // Floating pink sakura petal on water
+    ctx.fillStyle = '#fbcfe8';
+    ctx.fillRect((offset2 + 11) % TILE_SIZE, 15, 2, 1);
+
+    ctx.fillStyle = 'rgba(125, 211, 252, 0.45)';
     ctx.fillRect(0, 0, TILE_SIZE, 2);
     ctx.fillRect(0, TILE_SIZE - 2, TILE_SIZE, 2);
 
@@ -262,57 +250,53 @@ export class SpriteGenerator {
   }
 
   public getFenceTile(): HTMLCanvasElement {
-    const key = 'tile_fence_hd';
+    const key = 'tile_fence_anime';
     if (this.cache.has(key)) return this.cache.get(key)!;
 
     const [c, ctx] = this.createCanvas(TILE_SIZE, TILE_SIZE);
     ctx.drawImage(this.getGrassTile(), 0, 0);
 
-    // Ground cast shadow under fence
+    // Ground cast shadow
     ctx.fillStyle = 'rgba(15, 23, 42, 0.35)';
     ctx.fillRect(2, 28, 10, 3);
     ctx.fillRect(20, 28, 10, 3);
 
-    // 2.5D Wooden Posts with grain and bevel
+    // Traditional Japanese Bamboo & Dark-Cedar Fence
     const posts = [4, 22];
     for (const px of posts) {
-      // Post main body
-      ctx.fillStyle = '#854d0e';
+      ctx.fillStyle = '#65a30d'; // Greenish-gold bamboo post
       ctx.fillRect(px, 4, 7, 24);
-
-      // Post left highlight
-      ctx.fillStyle = '#d97706';
+      ctx.fillStyle = '#a3e635';
       ctx.fillRect(px, 4, 2, 24);
-
-      // Post right shadow
-      ctx.fillStyle = '#451a03';
+      ctx.fillStyle = '#3f6212';
       ctx.fillRect(px + 5, 4, 2, 24);
 
-      // Post top point
-      ctx.fillStyle = '#f59e0b';
-      ctx.fillRect(px + 2, 2, 3, 2);
-      ctx.fillStyle = '#d97706';
-      ctx.fillRect(px + 1, 3, 5, 1);
+      // Bamboo node rings
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(px, 12, 7, 1);
+      ctx.fillRect(px, 22, 7, 1);
+
+      // Black iron cap
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(px + 1, 2, 5, 2);
     }
 
-    // Horizontal Rails with bevel
+    // Horizontal bamboo rails with dark cord knots
     const rails = [10, 20];
     for (const ry of rails) {
-      // Rail shadow underneath
       ctx.fillStyle = 'rgba(0,0,0,0.3)';
       ctx.fillRect(0, ry + 4, TILE_SIZE, 2);
-
-      // Rail body
-      ctx.fillStyle = '#a16207';
+      ctx.fillStyle = '#84cc16';
       ctx.fillRect(0, ry, TILE_SIZE, 4);
-
-      // Rail top highlight
-      ctx.fillStyle = '#fde047';
+      ctx.fillStyle = '#d9f99d';
       ctx.fillRect(0, ry, TILE_SIZE, 1);
-
-      // Rail bottom shadow
-      ctx.fillStyle = '#713f12';
+      ctx.fillStyle = '#4d7c0f';
       ctx.fillRect(0, ry + 3, TILE_SIZE, 1);
+
+      // Black rope lashing at posts
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(5, ry, 5, 4);
+      ctx.fillRect(23, ry, 5, 4);
     }
 
     this.cache.set(key, c);
@@ -320,60 +304,61 @@ export class SpriteGenerator {
   }
 
   public getSignTile(): HTMLCanvasElement {
-    const key = 'tile_sign_hd';
+    const key = 'tile_sign_anime';
     if (this.cache.has(key)) return this.cache.get(key)!;
 
     const [c, ctx] = this.createCanvas(TILE_SIZE, TILE_SIZE);
     ctx.drawImage(this.getGrassTile(), 0, 0);
 
-    // Sign ground shadow
+    // Shadow
     ctx.fillStyle = 'rgba(15, 23, 42, 0.35)';
     ctx.fillRect(10, 28, 12, 3);
 
-    // Wooden sturdy post
-    ctx.fillStyle = '#78350f';
+    // Dark cedar post
+    ctx.fillStyle = '#451a03';
     ctx.fillRect(13, 14, 6, 16);
-    ctx.fillStyle = '#b45309';
+    ctx.fillStyle = '#78350f';
     ctx.fillRect(13, 14, 2, 16);
-    ctx.fillStyle = '#451a03';
-    ctx.fillRect(17, 14, 2, 16);
 
-    // Signboard outer wood rim
-    ctx.fillStyle = '#451a03';
-    ctx.fillRect(2, 2, 28, 18);
-
-    // Signboard face
-    ctx.fillStyle = '#d97706';
-    ctx.fillRect(4, 4, 24, 14);
-
-    // Paper notice pinned to board
-    ctx.fillStyle = '#fef3c7';
-    ctx.fillRect(6, 6, 20, 10);
-    // Gold thumbtack
-    ctx.fillStyle = '#f59e0b';
-    ctx.fillRect(15, 5, 2, 2);
-
-    // Micro text lines
+    // Japanese Kōsatsu Notice Board with tiny pitched slate roof
+    ctx.fillStyle = '#1e293b'; // Slate roof cap
+    ctx.fillRect(1, 1, 30, 4);
     ctx.fillStyle = '#475569';
-    ctx.fillRect(8, 9, 16, 1);
-    ctx.fillRect(8, 11, 14, 1);
-    ctx.fillRect(8, 13, 10, 1);
+    ctx.fillRect(2, 1, 28, 1);
+
+    // Cedar frame
+    ctx.fillStyle = '#451a03';
+    ctx.fillRect(2, 5, 28, 15);
+    ctx.fillStyle = '#b45309';
+    ctx.fillRect(4, 6, 24, 13);
+
+    // Washi paper notice
+    ctx.fillStyle = '#fef3c7';
+    ctx.fillRect(6, 8, 20, 9);
+    ctx.fillStyle = '#dc2626'; // Red hanko seal stamp
+    ctx.fillRect(22, 14, 2, 2);
+
+    // Vertical/horizontal ink brush lines
+    ctx.fillStyle = '#1e293b';
+    ctx.fillRect(8, 10, 14, 1);
+    ctx.fillRect(8, 12, 12, 1);
+    ctx.fillRect(8, 14, 9, 1);
 
     this.cache.set(key, c);
     return c;
   }
 
   public getFlowerTile(type: 'red' | 'blue' | 'yellow'): HTMLCanvasElement {
-    const key = `tile_flower_hd_${type}`;
+    const key = `tile_flower_anime_${type}`;
     if (this.cache.has(key)) return this.cache.get(key)!;
 
     const [c, ctx] = this.createCanvas(TILE_SIZE, TILE_SIZE);
     ctx.drawImage(this.getGrassTile(), 0, 0);
 
     const petals = {
-      red: { base: '#dc2626', light: '#f87171', center: '#fef08a' },
-      blue: { base: '#2563eb', light: '#60a5fa', center: '#ffffff' },
-      yellow: { base: '#d97706', light: '#fde047', center: '#ffffff' },
+      red: { base: '#ec4899', light: '#fbcfe8', center: '#fef08a' },    // Sakura Pink Camellia
+      blue: { base: '#3b82f6', light: '#bfdbfe', center: '#ffffff' },   // Ajisai Hydrangea Blue
+      yellow: { base: '#f59e0b', light: '#fef08a', center: '#ffffff' }, // Sunflower Gold
     }[type];
 
     const clusters = [
@@ -383,22 +368,18 @@ export class SpriteGenerator {
     ];
 
     for (const cl of clusters) {
-      // Stems & green leaf blades
       ctx.fillStyle = '#15803d';
       ctx.fillRect(cl.cx - 1, cl.cy + 3, 2, 4);
       ctx.fillRect(cl.cx + 1, cl.cy + 4, 3, 2);
 
-      // Petals (4-leaf blossom)
       ctx.fillStyle = petals.base;
       ctx.fillRect(cl.cx - 3, cl.cy - 1, 7, 4);
       ctx.fillRect(cl.cx - 1, cl.cy - 3, 4, 7);
 
-      // Petal highlights
       ctx.fillStyle = petals.light;
       ctx.fillRect(cl.cx - 2, cl.cy - 2, 2, 2);
       ctx.fillRect(cl.cx + 1, cl.cy - 2, 2, 2);
 
-      // Flower golden pollen center
       ctx.fillStyle = petals.center;
       ctx.fillRect(cl.cx, cl.cy, 2, 2);
     }
@@ -410,34 +391,31 @@ export class SpriteGenerator {
   // --- 2.5D Terrain Elevation & Cliff Tiles ---
 
   public getCliffTile(part: 'top' | 'middle' | 'corner_left' | 'corner_right'): HTMLCanvasElement {
-    const key = `tile_cliff_${part}`;
+    const key = `tile_cliff_anime_${part}`;
     if (this.cache.has(key)) return this.cache.get(key)!;
 
     const [c, ctx] = this.createCanvas(TILE_SIZE, TILE_SIZE);
-    // Upper plateau grass
     ctx.fillStyle = '#22c55e';
     ctx.fillRect(0, 0, TILE_SIZE, 8);
-
-    // Plateau edge highlight
     ctx.fillStyle = '#86efac';
     ctx.fillRect(0, 7, TILE_SIZE, 2);
 
-    // 2.5D Vertical Rock Cliff Face (Layered stone striations)
-    ctx.fillStyle = '#78350f'; // Dark earth base
+    // Warm anime mountain slate/stone cliff face
+    ctx.fillStyle = '#57534e';
     ctx.fillRect(0, 9, TILE_SIZE, TILE_SIZE - 9);
-
-    // Midtone rock bands
-    ctx.fillStyle = '#92400e';
+    ctx.fillStyle = '#78716c';
     ctx.fillRect(0, 10, TILE_SIZE, 8);
     ctx.fillRect(0, 22, TILE_SIZE, 6);
 
-    // Cliff crevices & texture
-    ctx.fillStyle = '#451a03';
+    // Mossy crevices
+    ctx.fillStyle = '#44403c';
     ctx.fillRect(4, 12, 6, 4);
     ctx.fillRect(18, 14, 8, 3);
     ctx.fillRect(10, 24, 6, 4);
+    ctx.fillStyle = '#22c55e';
+    ctx.fillRect(2, 9, 5, 2);
+    ctx.fillRect(20, 9, 4, 2);
 
-    // 2.5D Drop shadow cast onto ground below
     ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
     ctx.fillRect(0, TILE_SIZE - 4, TILE_SIZE, 4);
 
@@ -446,79 +424,75 @@ export class SpriteGenerator {
   }
 
   public getStairsTile(): HTMLCanvasElement {
-    const key = 'tile_stairs';
+    const key = 'tile_stairs_anime';
     if (this.cache.has(key)) return this.cache.get(key)!;
 
     const [c, ctx] = this.createCanvas(TILE_SIZE, TILE_SIZE);
-    ctx.fillStyle = '#cbd5e1'; // Stone steps
+    ctx.fillStyle = '#d6d3d1';
     ctx.fillRect(0, 0, TILE_SIZE, TILE_SIZE);
 
-    // 4 tier stone steps with 3D riser shadows
+    // Japanese Shrine Stone Steps with vermilion side-rails
     for (let y = 0; y < TILE_SIZE; y += 8) {
-      // Step riser (dark shadow)
-      ctx.fillStyle = '#475569';
+      ctx.fillStyle = '#57534e';
       ctx.fillRect(0, y, TILE_SIZE, 3);
-      // Step tread (lit surface)
-      ctx.fillStyle = '#e2e8f0';
+      ctx.fillStyle = '#e7e5e4';
       ctx.fillRect(0, y + 3, TILE_SIZE, 5);
-      // Step edge highlight
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(0, y + 3, TILE_SIZE, 1);
     }
+
+    // Subtle vermilion shrine rail borders
+    ctx.fillStyle = '#dc2626';
+    ctx.fillRect(0, 0, 2, TILE_SIZE);
+    ctx.fillRect(TILE_SIZE - 2, 0, 2, TILE_SIZE);
 
     this.cache.set(key, c);
     return c;
   }
 
   public getTreeTile(): HTMLCanvasElement {
-    const key = 'tile_tree_64_hd';
+    const key = 'tile_tree_64_sakura';
     if (this.cache.has(key)) return this.cache.get(key)!;
 
-    // Big GBA tree (64x64 = 2x2 tiles)
+    // Lush Anime Sakura (Cherry Blossom) Tree (64x64 = 2x2 tiles)
     const [c, ctx] = this.createCanvas(64, 64);
 
-    // 1. 2.5D Directional Ground Cast Shadow (deep realistic drop shadow)
-    ctx.fillStyle = 'rgba(15, 23, 42, 0.4)';
+    // 1. Directional Ground Cast Shadow
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.38)';
     ctx.beginPath();
     ctx.ellipse(36, 56, 26, 7, 0.15, 0, Math.PI * 2);
     ctx.fill();
 
-    // 2. Volumetric Wood Trunk & Roots
-    // Roots spreading into ground
-    ctx.fillStyle = '#451a03';
+    // 2. Dark Sakura Wood Trunk & Roots
+    ctx.fillStyle = '#3b1d0e';
     ctx.fillRect(20, 52, 24, 6);
-    ctx.fillStyle = '#78350f';
+    ctx.fillStyle = '#5c2d16';
     ctx.fillRect(22, 50, 20, 8);
 
-    // Main Trunk with vertical bark grooves
-    ctx.fillStyle = '#78350f';
+    ctx.fillStyle = '#5c2d16';
     ctx.fillRect(25, 34, 14, 22);
-
-    // Left lit trunk edge
-    ctx.fillStyle = '#b45309';
+    ctx.fillStyle = '#854d0e';
     ctx.fillRect(25, 34, 3, 22);
-
-    // Right dark bark groove & shadow
-    ctx.fillStyle = '#451a03';
+    ctx.fillStyle = '#3b1d0e';
     ctx.fillRect(35, 34, 4, 22);
     ctx.fillRect(30, 38, 2, 14);
 
-    // 3. Volumetric Multi-Clustered Leaf Canopy (FireRed / Octopath style lush foliage)
-    // Deep Under-Canopy Shadow Spheres
+    // 3. Multi-Layered Anime Cherry Blossom Canopy
+    // Deep under-canopy magenta/rose shadow
     const darkSpheres = [
       { x: 22, y: 28, r: 16 },
       { x: 42, y: 28, r: 16 },
       { x: 32, y: 32, r: 17 },
       { x: 32, y: 18, r: 18 },
     ];
-    ctx.fillStyle = '#14532d'; // Deepest forest green
+    ctx.fillStyle = '#be185d';
     for (const s of darkSpheres) {
       ctx.beginPath();
       ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
       ctx.fill();
     }
 
-    // Mid-tone Foliage Clusters
+    // Mid-tone Sakura Rose
     const midSpheres = [
       { x: 21, y: 26, r: 14 },
       { x: 41, y: 26, r: 14 },
@@ -526,45 +500,49 @@ export class SpriteGenerator {
       { x: 25, y: 14, r: 13 },
       { x: 39, y: 14, r: 13 },
     ];
-    ctx.fillStyle = '#16a34a'; // Vibrant leaf mid-tone
+    ctx.fillStyle = '#ec4899';
     for (const s of midSpheres) {
       ctx.beginPath();
       ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
       ctx.fill();
     }
 
-    // Upper Sunlit Leaf Highlights (Top-Left 135deg sunlight)
+    // Upper Sunlit Soft Pink Blossoms
     const litSpheres = [
       { x: 19, y: 23, r: 11 },
       { x: 38, y: 22, r: 10 },
       { x: 29, y: 13, r: 13 },
       { x: 24, y: 10, r: 9 },
     ];
-    ctx.fillStyle = '#22c55e';
+    ctx.fillStyle = '#f472b6';
     for (const s of litSpheres) {
       ctx.beginPath();
       ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
       ctx.fill();
     }
 
-    // Intense Crest Highlights & Leaf Tufts
+    // Luminous Pastel Sakura Crest Highlights
     const topHighlights = [
       { x: 27, y: 8, r: 7 },
       { x: 18, y: 20, r: 6 },
       { x: 36, y: 19, r: 5 },
     ];
-    ctx.fillStyle = '#86efac';
+    ctx.fillStyle = '#fbcfe8';
     for (const s of topHighlights) {
       ctx.beginPath();
       ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
       ctx.fill();
     }
 
-    // Leaf tuft texture pixels across canopy
-    ctx.fillStyle = '#bbf7d0';
+    // Crisp White Blossom Glints & Fallen Petals
+    ctx.fillStyle = '#fff1f2';
     ctx.fillRect(26, 6, 3, 2);
     ctx.fillRect(16, 18, 3, 2);
     ctx.fillRect(34, 17, 3, 2);
+    ctx.fillStyle = '#f9a8d4';
+    ctx.fillRect(14, 54, 2, 2);
+    ctx.fillRect(46, 56, 2, 2);
+    ctx.fillRect(22, 59, 2, 1);
 
     this.cache.set(key, c);
     return c;
@@ -1641,11 +1619,11 @@ export class SpriteGenerator {
   // --- Ultra-Detailed Stylized 2.5D Buildings ---
 
   /**
-   * Generates an Ultra-Detailed 4x3 tile 2.5D Pokémon Center
+   * Generates an Anime-Inspired 4x3 tile Sakura Healing Pavilion (Pokédex Center)
    * Width: 128px, Height: 96px
    */
   public getPokemonCenter(): HTMLCanvasElement {
-    const key = 'bld_25d_poke_center_hd';
+    const key = 'bld_25d_poke_center_anime';
     if (this.cache.has(key)) return this.cache.get(key)!;
 
     const [c, ctx] = this.createCanvas(128, 96);
@@ -1656,158 +1634,120 @@ export class SpriteGenerator {
     ctx.ellipse(64, 92, 62, 10, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // 2. Right Lateral Wall (Cast shadow side, showing building depth)
-    ctx.fillStyle = '#64748b';
+    // 2. Right Lateral Wall (shadow depth)
+    ctx.fillStyle = '#94a3b8';
     ctx.fillRect(116, 36, 8, 56);
-    ctx.fillStyle = '#475569';
-    ctx.fillRect(116, 76, 8, 16); // Wainscot shadow
+    ctx.fillStyle = '#64748b';
+    ctx.fillRect(116, 76, 8, 16);
 
-    // 3. Front Facade Wall (Primary lit white stucco)
-    ctx.fillStyle = '#f8fafc';
+    // 3. Front Washi-Plaster & Cedar Timber Facade
+    ctx.fillStyle = '#fefce8';
     ctx.fillRect(8, 36, 108, 56);
+    ctx.fillStyle = '#78350f'; // Dark timber beams
+    ctx.fillRect(8, 36, 4, 56);
+    ctx.fillRect(112, 36, 4, 56);
+    ctx.fillRect(8, 74, 108, 2);
 
-    // Subtle stone brick grid on white facade
-    ctx.fillStyle = '#e2e8f0';
-    for (let y = 38; y < 74; y += 8) {
-      ctx.fillRect(8, y, 108, 1);
-    }
-
-    // Lower Chiseled Cobblestone Wainscot
+    // Lower granite foundation
     ctx.fillStyle = '#cbd5e1';
     ctx.fillRect(8, 76, 108, 16);
     ctx.fillStyle = '#94a3b8';
-    ctx.fillRect(8, 76, 108, 2); // Wainscot shelf lip
+    ctx.fillRect(8, 76, 108, 2);
 
-    // 4. Detailed 2.5D Slanted Red Roof with Individual Shingles
-    ctx.fillStyle = '#b91c1c'; // Roof base shadow
+    // 4. Curved Japanese Vermilion Kawara Roof with Upturned Eaves
+    ctx.fillStyle = '#991b1b';
     ctx.beginPath();
-    ctx.moveTo(4, 38);
-    ctx.lineTo(24, 6);
-    ctx.lineTo(104, 6);
-    ctx.lineTo(124, 38);
+    ctx.moveTo(0, 38);
+    ctx.lineTo(22, 6);
+    ctx.lineTo(106, 6);
+    ctx.lineTo(128, 38);
     ctx.closePath();
     ctx.fill();
 
-    // Tiered shingle rows on roof
     const shingleRows = [
-      { y: 8, x1: 23, x2: 105, h: 5 },
-      { y: 14, x1: 19, x2: 109, h: 5 },
-      { y: 20, x1: 15, x2: 113, h: 5 },
-      { y: 26, x1: 11, x2: 117, h: 5 },
-      { y: 32, x1: 7, x2: 121, h: 5 },
+      { y: 8, x1: 21, x2: 107, h: 5 },
+      { y: 14, x1: 17, x2: 111, h: 5 },
+      { y: 20, x1: 13, x2: 115, h: 5 },
+      { y: 26, x1: 9, x2: 119, h: 5 },
+      { y: 32, x1: 4, x2: 124, h: 5 },
     ];
-
     for (const r of shingleRows) {
-      // Row body
       ctx.fillStyle = '#dc2626';
       ctx.fillRect(r.x1, r.y, r.x2 - r.x1, r.h);
-
-      // Shingle top highlight lip
       ctx.fillStyle = '#f87171';
       ctx.fillRect(r.x1, r.y, r.x2 - r.x1, 1);
-
-      // Vertical shingle seam lines
-      ctx.fillStyle = '#991b1b';
-      for (let sx = r.x1 + 8; sx < r.x2 - 4; sx += 12) {
+      ctx.fillStyle = '#7f1d1d';
+      for (let sx = r.x1 + 8; sx < r.x2 - 4; sx += 10) {
         ctx.fillRect(sx, r.y, 1, r.h);
       }
     }
 
-    // Right Roof Chamfer Shading (Dark crimson)
-    ctx.fillStyle = '#7f1d1d';
-    ctx.beginPath();
-    ctx.moveTo(104, 6);
-    ctx.lineTo(112, 10);
-    ctx.lineTo(126, 38);
-    ctx.lineTo(124, 38);
-    ctx.closePath();
-    ctx.fill();
+    // White ornamental ridge beam & upturned eave tips
+    ctx.fillStyle = '#f8fafc';
+    ctx.fillRect(22, 5, 84, 3);
+    ctx.fillRect(0, 36, 128, 4);
+    ctx.fillStyle = '#f59e0b'; // Gold roof finials
+    ctx.fillRect(20, 4, 4, 4);
+    ctx.fillRect(104, 4, 4, 4);
 
-    // White Roof Overhang Cornice / Eaves
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(2, 36, 124, 5);
-    ctx.fillStyle = '#94a3b8';
-    ctx.fillRect(2, 40, 124, 2); // Eave underside deep shadow
-
-    // 5. 3D Glowing Glass Pokéball Emblem Sign
+    // 5. Glowing Gold-Framed Pokéball Crest
     ctx.fillStyle = 'rgba(0,0,0,0.35)';
     ctx.beginPath();
-    ctx.arc(64, 23, 16, 0, Math.PI * 2);
-    ctx.fill(); // Sign shadow
-
-    // Chrome outer ring
-    ctx.fillStyle = '#e2e8f0';
-    ctx.beginPath();
-    ctx.arc(64, 21, 15, 0, Math.PI * 2);
+    ctx.arc(64, 23, 15, 0, Math.PI * 2);
     ctx.fill();
-
-    // Red upper half
+    ctx.fillStyle = '#facc15';
+    ctx.beginPath();
+    ctx.arc(64, 21, 14, 0, Math.PI * 2);
+    ctx.fill();
     ctx.fillStyle = '#ef4444';
     ctx.beginPath();
-    ctx.arc(64, 21, 13, Math.PI, 0);
+    ctx.arc(64, 21, 12, Math.PI, 0);
     ctx.fill();
-
-    // White lower half
     ctx.fillStyle = '#ffffff';
     ctx.beginPath();
-    ctx.arc(64, 21, 13, 0, Math.PI);
+    ctx.arc(64, 21, 12, 0, Math.PI);
     ctx.fill();
-
-    // Center divider band & glowing button
     ctx.fillStyle = '#0f172a';
-    ctx.fillRect(51, 20, 26, 2);
+    ctx.fillRect(52, 20, 24, 2);
     ctx.beginPath();
-    ctx.arc(64, 21, 5, 0, Math.PI * 2);
+    ctx.arc(64, 21, 4.5, 0, Math.PI * 2);
     ctx.fill();
-
-    ctx.fillStyle = '#38bdf8'; // Glowing blue inner button
+    ctx.fillStyle = '#38bdf8';
     ctx.beginPath();
     ctx.arc(64, 21, 2.5, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(63, 20, 1, 1); // Catchlight
 
-    // 6. 2.5D Recessed Glass Automatic Doors
-    ctx.fillStyle = '#0f172a'; // Deep door recess arch
+    // 6. Sliding Shoji-Glass Entrance Doors + Hanging Paper Lanterns
+    ctx.fillStyle = '#451a03';
     ctx.fillRect(45, 48, 38, 46);
-
-    ctx.fillStyle = '#38bdf8'; // Crystal blue glass
+    ctx.fillStyle = '#7dd3fc';
     ctx.fillRect(48, 51, 32, 43);
-
-    // Dark door frame dividers
-    ctx.fillStyle = '#0284c7';
+    ctx.fillStyle = '#78350f'; // Shoji lattice
     ctx.fillRect(63, 51, 2, 43);
-    ctx.fillRect(48, 72, 32, 2);
+    ctx.fillRect(48, 66, 32, 2);
+    ctx.fillRect(48, 80, 32, 2);
 
-    // Diagonal Glass Specular Sheen
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
-    ctx.beginPath();
-    ctx.moveTo(49, 93);
-    ctx.lineTo(76, 52);
-    ctx.lineTo(70, 52);
-    ctx.lineTo(49, 83);
-    ctx.closePath();
-    ctx.fill();
-
-    // 7. Architectural Bay Windows with Interior Warm Light
-    const windows = [14, 86];
-    for (const wx of windows) {
-      // Outer bevel frame
+    // Flanking glowing Chōchin paper lanterns
+    for (const lx of [39, 84]) {
       ctx.fillStyle = '#0f172a';
+      ctx.fillRect(lx + 1, 41, 3, 2);
+      ctx.fillStyle = '#fef08a';
+      ctx.fillRect(lx, 43, 5, 8);
+      ctx.fillStyle = '#ef4444';
+      ctx.fillRect(lx, 43, 5, 2);
+      ctx.fillRect(lx, 49, 5, 2);
+    }
+
+    // 7. Shoji Timber Windows
+    const windows = [14, 88];
+    for (const wx of windows) {
+      ctx.fillStyle = '#451a03';
       ctx.fillRect(wx - 1, 45, 26, 26);
-
-      // Glass window panes
-      ctx.fillStyle = '#7dd3fc';
+      ctx.fillStyle = '#bae6fd';
       ctx.fillRect(wx, 46, 24, 24);
-
-      // Window mullions
-      ctx.fillStyle = '#0369a1';
+      ctx.fillStyle = '#78350f';
       ctx.fillRect(wx + 11, 46, 2, 24);
       ctx.fillRect(wx, 57, 24, 2);
-
-      // Specular glare
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.6)';
-      ctx.fillRect(wx + 2, 48, 4, 18);
     }
 
     this.cache.set(key, c);
@@ -1815,98 +1755,94 @@ export class SpriteGenerator {
   }
 
   /**
-   * Generates an Ultra-Detailed 4x3 tile 2.5D Poké Mart
+   * Generates an Anime-Inspired 4x3 tile Japanese Konbini / Tech Mart
    * Width: 128px, Height: 96px
    */
   public getPokeMart(): HTMLCanvasElement {
-    const key = 'bld_25d_poke_mart_hd';
+    const key = 'bld_25d_poke_mart_anime';
     if (this.cache.has(key)) return this.cache.get(key)!;
 
     const [c, ctx] = this.createCanvas(128, 96);
 
-    // 1. Ground Shadow
     ctx.fillStyle = 'rgba(15, 23, 42, 0.45)';
     ctx.beginPath();
     ctx.ellipse(64, 92, 62, 10, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // 2. Right Lateral Wall (depth facet)
+    // Right Lateral Wall
     ctx.fillStyle = '#64748b';
     ctx.fillRect(116, 36, 8, 56);
     ctx.fillStyle = '#475569';
     ctx.fillRect(116, 76, 8, 16);
 
-    // 3. Front Wall
+    // Front Wall (Warm cream plaster & wood trim)
     ctx.fillStyle = '#f8fafc';
     ctx.fillRect(8, 36, 108, 56);
     ctx.fillStyle = '#cbd5e1';
     ctx.fillRect(8, 76, 108, 16);
 
-    // 4. 2.5D Pitched Blue Shingle Roof
+    // Cobalt-Blue Japanese Kawara Roof
     ctx.fillStyle = '#1e3a8a';
     ctx.beginPath();
-    ctx.moveTo(4, 38);
-    ctx.lineTo(24, 6);
-    ctx.lineTo(104, 6);
-    ctx.lineTo(124, 38);
+    ctx.moveTo(0, 38);
+    ctx.lineTo(22, 6);
+    ctx.lineTo(106, 6);
+    ctx.lineTo(128, 38);
     ctx.closePath();
     ctx.fill();
 
     const martShingleRows = [
-      { y: 8, x1: 23, x2: 105, h: 5 },
-      { y: 14, x1: 19, x2: 109, h: 5 },
-      { y: 20, x1: 15, x2: 113, h: 5 },
-      { y: 26, x1: 11, x2: 117, h: 5 },
-      { y: 32, x1: 7, x2: 121, h: 5 },
+      { y: 8, x1: 21, x2: 107, h: 5 },
+      { y: 14, x1: 17, x2: 111, h: 5 },
+      { y: 20, x1: 13, x2: 115, h: 5 },
+      { y: 26, x1: 9, x2: 119, h: 5 },
+      { y: 32, x1: 4, x2: 124, h: 5 },
     ];
-
     for (const r of martShingleRows) {
       ctx.fillStyle = '#2563eb';
       ctx.fillRect(r.x1, r.y, r.x2 - r.x1, r.h);
       ctx.fillStyle = '#60a5fa';
       ctx.fillRect(r.x1, r.y, r.x2 - r.x1, 1);
       ctx.fillStyle = '#1d4ed8';
-      for (let sx = r.x1 + 8; sx < r.x2 - 4; sx += 12) {
+      for (let sx = r.x1 + 8; sx < r.x2 - 4; sx += 10) {
         ctx.fillRect(sx, r.y, 1, r.h);
       }
     }
 
-    // Right roof shadow
-    ctx.fillStyle = '#172554';
-    ctx.beginPath();
-    ctx.moveTo(104, 6);
-    ctx.lineTo(112, 10);
-    ctx.lineTo(126, 38);
-    ctx.lineTo(124, 38);
-    ctx.closePath();
-    ctx.fill();
-
-    // Yellow Roof Trim with 3D eave
+    // Gold Eave & Ridge Trim
     ctx.fillStyle = '#facc15';
-    ctx.fillRect(2, 36, 124, 5);
+    ctx.fillRect(0, 36, 128, 4);
     ctx.fillStyle = '#a16207';
-    ctx.fillRect(2, 40, 124, 2);
+    ctx.fillRect(0, 40, 128, 2);
 
-    // 5. 2.5D Extruded "MART" Marquee Box
+    // Neon Anime "MART" Signboard
     ctx.fillStyle = 'rgba(0,0,0,0.35)';
-    ctx.fillRect(40, 14, 48, 20); // Box shadow
+    ctx.fillRect(40, 14, 48, 20);
     ctx.fillStyle = '#1e3a8a';
     ctx.fillRect(38, 12, 48, 20);
     ctx.fillStyle = '#3b82f6';
     ctx.fillRect(40, 14, 44, 16);
     ctx.fillStyle = '#fef08a';
-    ctx.fillRect(40, 14, 44, 1); // Gold top border
+    ctx.fillRect(40, 14, 44, 1);
     ctx.fillStyle = '#ffffff';
     ctx.font = 'bold 10px monospace';
     ctx.fillText('MART', 48, 26);
 
-    // 6. Recessed Doors & Showcase
+    // Entrance with Hanging Blue Japanese Noren Curtain
     ctx.fillStyle = '#0f172a';
     ctx.fillRect(48, 48, 32, 46);
     ctx.fillStyle = '#93c5fd';
     ctx.fillRect(50, 51, 28, 43);
     ctx.fillStyle = '#1d4ed8';
     ctx.fillRect(63, 51, 2, 43);
+
+    // 3-panel blue Noren curtain above door
+    for (let nx = 49; nx < 78; nx += 10) {
+      ctx.fillStyle = '#1d4ed8';
+      ctx.fillRect(nx, 48, 9, 10);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(nx + 3, 51, 3, 3);
+    }
 
     // Showcase Displays
     const martWindows = [14, 86];
@@ -1915,13 +1851,12 @@ export class SpriteGenerator {
       ctx.fillRect(wx - 1, 47, 26, 26);
       ctx.fillStyle = '#bfdbfe';
       ctx.fillRect(wx, 48, 24, 24);
-      // Items on display shelf
       ctx.fillStyle = '#ef4444';
-      ctx.fillRect(wx + 3, 62, 5, 5); // Pokéball
+      ctx.fillRect(wx + 3, 62, 5, 5);
       ctx.fillStyle = '#8b5cf6';
-      ctx.fillRect(wx + 10, 60, 4, 7); // Potion
+      ctx.fillRect(wx + 10, 60, 4, 7);
       ctx.fillStyle = '#f59e0b';
-      ctx.fillRect(wx + 16, 62, 5, 5); // TM
+      ctx.fillRect(wx + 16, 62, 5, 5);
     }
 
     this.cache.set(key, c);
@@ -1929,165 +1864,159 @@ export class SpriteGenerator {
   }
 
   /**
-   * Generates an Ultra-Detailed 5x4 tile 2.5D Silicon Gym (BMS Arena)
+   * Generates a Grand 5x4 tile Anime Dojo / Castle Arena (Silicon Gym)
    * Width: 160px, Height: 128px
    */
   public getSiliconGym(): HTMLCanvasElement {
-    const key = 'bld_25d_silicon_gym_hd';
+    const key = 'bld_25d_silicon_gym_anime';
     if (this.cache.has(key)) return this.cache.get(key)!;
 
     const [c, ctx] = this.createCanvas(160, 128);
 
-    // 1. Massive Ground Shadow
+    // 1. Ground Shadow
     ctx.fillStyle = 'rgba(15, 23, 42, 0.5)';
     ctx.beginPath();
     ctx.ellipse(80, 124, 78, 12, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // 2. Lateral Wall (Right side in shadow)
+    // 2. Lateral Wall
     ctx.fillStyle = '#0f172a';
     ctx.fillRect(146, 38, 10, 86);
 
-    // 3. Front Chiseled Granite Wall
+    // 3. Dark Slate & Plaster Dojo Wall
     ctx.fillStyle = '#1e293b';
     ctx.fillRect(8, 38, 138, 86);
-    // Stone block masonry grooves
     ctx.fillStyle = '#334155';
     for (let y = 42; y < 120; y += 12) {
       ctx.fillRect(8, y, 138, 1);
     }
 
-    // 4. 2.5D Grand Pediment / Triangular Temple Portico
-    ctx.fillStyle = '#0f172a';
+    // 4. Majestic Upturned Japanese Dojo Castle Roof
+    ctx.fillStyle = '#090d16';
     ctx.beginPath();
-    ctx.moveTo(2, 40);
-    ctx.lineTo(80, 4);
-    ctx.lineTo(154, 40);
+    ctx.moveTo(0, 40);
+    ctx.lineTo(24, 14);
+    ctx.lineTo(80, 2);
+    ctx.lineTo(136, 14);
+    ctx.lineTo(160, 40);
     ctx.closePath();
     ctx.fill();
 
-    // Portico Pediment Inner Relief
     ctx.fillStyle = '#1e293b';
     ctx.beginPath();
-    ctx.moveTo(12, 38);
+    ctx.moveTo(10, 38);
     ctx.lineTo(80, 8);
-    ctx.lineTo(144, 38);
+    ctx.lineTo(150, 38);
     ctx.closePath();
     ctx.fill();
 
-    // Portico Cornice & Dentil moldings
-    ctx.fillStyle = '#64748b';
-    ctx.fillRect(0, 38, 156, 6);
-    ctx.fillStyle = '#cbd5e1';
-    ctx.fillRect(0, 38, 156, 1); // White marble top highlight
-    ctx.fillStyle = '#020617';
-    ctx.fillRect(0, 44, 156, 3); // Deep frieze shadow
+    // Golden Shachihoko / Dojo Ridge Trim
+    ctx.fillStyle = '#f59e0b';
+    ctx.fillRect(0, 38, 160, 4);
+    ctx.fillRect(26, 2, 4, 6);
+    ctx.fillRect(130, 2, 4, 6);
+    ctx.fillStyle = '#fef08a';
+    ctx.fillRect(0, 38, 160, 1);
 
-    // 5. 4 Grand Classical Fluted Pillars
+    // 5. Four Vermilion-Crimson Shrine/Dojo Pillars
     const gymPillars = [14, 44, 102, 132];
     for (const px of gymPillars) {
-      // Cast shadow
       ctx.fillStyle = 'rgba(0,0,0,0.4)';
       ctx.fillRect(px + 4, 46, 20, 78);
 
-      // Fluted pillar shaft
-      ctx.fillStyle = '#475569';
+      ctx.fillStyle = '#b91c1c';
       ctx.fillRect(px, 46, 16, 78);
-      // Fluted vertical ridges (3D cylinder gradient)
-      ctx.fillStyle = '#94a3b8';
-      ctx.fillRect(px, 46, 3, 78);
-      ctx.fillStyle = '#cbd5e1';
-      ctx.fillRect(px + 4, 46, 4, 78); // Peak specular
-      ctx.fillStyle = '#334155';
+      ctx.fillStyle = '#ef4444';
+      ctx.fillRect(px + 2, 46, 4, 78);
+      ctx.fillStyle = '#7f1d1d';
       ctx.fillRect(px + 12, 46, 4, 78);
 
-      // Corinthian / Ionic capital & base
-      ctx.fillStyle = '#e2e8f0';
+      // Gold & black pillar caps
+      ctx.fillStyle = '#f59e0b';
       ctx.fillRect(px - 2, 44, 20, 4);
+      ctx.fillStyle = '#0f172a';
       ctx.fillRect(px - 2, 120, 20, 4);
-      ctx.fillStyle = '#64748b';
-      ctx.fillRect(px - 1, 46, 18, 1);
     }
 
-    // 6. Gold Embossed Crest (BMS Enterprise Leader Badge)
+    // 6. Gold Embossed "BMS" Dojo Crest
     ctx.fillStyle = 'rgba(0,0,0,0.45)';
     ctx.beginPath();
     ctx.arc(80, 24, 16, 0, Math.PI * 2);
     ctx.fill();
-
-    ctx.fillStyle = '#b45309'; // Bronze bevel rim
+    ctx.fillStyle = '#b45309';
     ctx.beginPath();
     ctx.arc(80, 22, 15, 0, Math.PI * 2);
     ctx.fill();
-
-    ctx.fillStyle = '#f59e0b'; // Gold field
+    ctx.fillStyle = '#f59e0b';
     ctx.beginPath();
     ctx.arc(80, 22, 13, 0, Math.PI * 2);
     ctx.fill();
-
-    ctx.fillStyle = '#fef08a'; // Specular gleam
+    ctx.fillStyle = '#fef08a';
     ctx.beginPath();
     ctx.arc(77, 18, 4, 0, Math.PI * 2);
     ctx.fill();
-
     ctx.fillStyle = '#1e293b';
     ctx.font = 'bold 11px monospace';
     ctx.fillText('BMS', 71, 26);
 
-    // 7. Grand Heavy Bronze Double Doors
+    // 7. Heavy Dojo Double Doors & Glowing Lanterns
     ctx.fillStyle = '#020617';
     ctx.fillRect(66, 72, 28, 52);
-
-    ctx.fillStyle = '#78350f'; // Heavy dark wood/bronze
+    ctx.fillStyle = '#78350f';
     ctx.fillRect(68, 74, 24, 50);
-
-    // Paneled bronze door studs
     ctx.fillStyle = '#f59e0b';
     ctx.fillRect(72, 80, 4, 4);
     ctx.fillRect(84, 80, 4, 4);
-    ctx.fillRect(72, 98, 4, 10); // Brass pull handles
+    ctx.fillRect(72, 98, 4, 10);
     ctx.fillRect(84, 98, 4, 10);
+
+    // Hanging Paper Lanterns beside Dojo Door
+    for (const lx of [58, 97]) {
+      ctx.fillStyle = '#fef08a';
+      ctx.fillRect(lx, 68, 5, 9);
+      ctx.fillStyle = '#dc2626';
+      ctx.fillRect(lx, 68, 5, 2);
+      ctx.fillRect(lx, 75, 5, 2);
+    }
 
     this.cache.set(key, c);
     return c;
   }
 
   /**
-   * Generates an Ultra-Detailed 5x3 tile 2.5D Research Lab (Prof. Aritro's Lab)
+   * Generates an Anime Cyber-Lab / Capsule-Tech 5x3 tile Research Lab
    * Width: 160px, Height: 96px
    */
   public getResearchLab(): HTMLCanvasElement {
-    const key = 'bld_25d_research_lab_hd';
+    const key = 'bld_25d_research_lab_anime';
     if (this.cache.has(key)) return this.cache.get(key)!;
 
     const [c, ctx] = this.createCanvas(160, 96);
 
-    // 1. Ground Shadow
     ctx.fillStyle = 'rgba(15, 23, 42, 0.45)';
     ctx.beginPath();
     ctx.ellipse(80, 92, 76, 10, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // 2. Right Lateral Wall
     ctx.fillStyle = '#64748b';
     ctx.fillRect(146, 32, 10, 60);
 
-    // 3. Front High-Tech Cleanroom Wall
-    ctx.fillStyle = '#f1f5f9';
+    // Clean White & Cyan Anime Sci-Fi Facade
+    ctx.fillStyle = '#f8fafc';
     ctx.fillRect(8, 32, 138, 60);
-    // Brushed aluminum seam lines
+    ctx.fillStyle = '#0ea5e9';
+    ctx.fillRect(8, 34, 138, 2);
     ctx.fillStyle = '#cbd5e1';
     for (let x = 8; x < 146; x += 18) {
-      ctx.fillRect(x, 32, 1, 60);
+      ctx.fillRect(x, 36, 1, 56);
     }
 
-    // 4. 2.5D Tech Rooftop with Solar Array & AC Chillers
-    ctx.fillStyle = '#334155';
+    // Rooftop with Solar Array & Communications Mast
+    ctx.fillStyle = '#1e293b';
     ctx.fillRect(4, 20, 150, 14);
-    ctx.fillStyle = '#0f172a';
-    ctx.fillRect(4, 31, 150, 4); // Eave shadow
+    ctx.fillStyle = '#0284c7';
+    ctx.fillRect(4, 31, 150, 3);
 
-    // 3D Solar Panel Array on roof
     for (let x = 16; x < 60; x += 14) {
       ctx.fillStyle = '#1e3a8a';
       ctx.fillRect(x, 8, 12, 12);
@@ -2096,32 +2025,29 @@ export class SpriteGenerator {
       ctx.fillRect(x + 5, 8, 1, 12);
     }
 
-    // High-Tech Communications Mast & Satellite Dish
     ctx.fillStyle = '#94a3b8';
     ctx.fillRect(130, 2, 4, 20);
     ctx.fillStyle = '#cbd5e1';
     ctx.beginPath();
     ctx.arc(126, 12, 8, -Math.PI / 2, Math.PI / 2);
     ctx.fill();
-
-    // Blinking Aeronautical Warning Beacon
     ctx.fillStyle = '#ef4444';
     ctx.fillRect(129, 0, 6, 5);
     ctx.fillStyle = '#fca5a5';
     ctx.fillRect(131, 1, 2, 2);
 
-    // 5. Backlit Acrylic "AI LAB" Sign
+    // Glowing Neon "AI LAB" Sign
     ctx.fillStyle = 'rgba(0,0,0,0.35)';
     ctx.fillRect(58, 25, 44, 16);
     ctx.fillStyle = '#0284c7';
     ctx.fillRect(56, 23, 44, 16);
     ctx.fillStyle = '#38bdf8';
-    ctx.fillRect(57, 24, 42, 1); // Neon top tube
+    ctx.fillRect(57, 24, 42, 1);
     ctx.fillStyle = '#ffffff';
     ctx.font = 'bold 10px monospace';
     ctx.fillText('AI LAB', 62, 35);
 
-    // 6. Sliding Air-Lock Doors
+    // Sliding Air-Lock Doors
     ctx.fillStyle = '#020617';
     ctx.fillRect(66, 48, 28, 44);
     ctx.fillStyle = '#38bdf8';
@@ -2129,17 +2055,13 @@ export class SpriteGenerator {
     ctx.fillStyle = '#0284c7';
     ctx.fillRect(79, 50, 2, 42);
 
-    // 7. Server Room Windows with Pulsing Multi-Color LED Racks
+    // Server Bays
     const serverBays = [16, 104];
     for (const bx of serverBays) {
       ctx.fillStyle = '#020617';
       ctx.fillRect(bx, 44, 38, 28);
-
-      // Server rack chassis
       ctx.fillStyle = '#1e293b';
       ctx.fillRect(bx + 2, 46, 34, 24);
-
-      // Green & Cyan Activity LEDs
       for (let y = 48; y < 68; y += 4) {
         ctx.fillStyle = '#22c55e';
         ctx.fillRect(bx + 4, y, 16, 2);
@@ -2153,43 +2075,40 @@ export class SpriteGenerator {
   }
 
   /**
-   * Generates an Ultra-Detailed 4x3 tile 2.5D Developer Arcade
+   * Generates an Akihabara-Inspired 4x3 tile Anime Arcade Center
    * Width: 128px, Height: 96px
    */
   public getArcadeBuilding(): HTMLCanvasElement {
-    const key = 'bld_25d_arcade_hd';
+    const key = 'bld_25d_arcade_anime';
     if (this.cache.has(key)) return this.cache.get(key)!;
 
     const [c, ctx] = this.createCanvas(128, 96);
 
-    // 1. Ground Shadow
     ctx.fillStyle = 'rgba(15, 23, 42, 0.45)';
     ctx.beginPath();
     ctx.ellipse(64, 92, 62, 10, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // 2. Right Lateral Wall
     ctx.fillStyle = '#0f172a';
     ctx.fillRect(116, 32, 8, 60);
 
-    // 3. Cyberpunk Dark Purple Concrete Wall
+    // Akihabara Dark Indigo Wall with Neon Trim
     ctx.fillStyle = '#1e1b4b';
     ctx.fillRect(8, 32, 108, 60);
 
-    // 4. 2.5D Animated Striped Neon Awning with Scalloped Edge
+    // Striped Neon Awning
     ctx.fillStyle = '#8b5cf6';
     ctx.fillRect(2, 20, 124, 16);
     ctx.fillStyle = '#ec4899';
     for (let x = 2; x < 124; x += 16) {
       ctx.fillRect(x, 20, 8, 16);
     }
-    // Neon glow line along awning lip
     ctx.fillStyle = '#f472b6';
     ctx.fillRect(2, 35, 124, 2);
     ctx.fillStyle = 'rgba(0,0,0,0.45)';
-    ctx.fillRect(2, 37, 124, 4); // Shadow underneath
+    ctx.fillRect(2, 37, 124, 4);
 
-    // 5. Glowing Neon "ARCADE" Marquee Sign
+    // Glowing "ARCADE" Marquee
     ctx.fillStyle = 'rgba(0,0,0,0.45)';
     ctx.fillRect(36, 8, 56, 16);
     ctx.fillStyle = '#831843';
@@ -2200,28 +2119,26 @@ export class SpriteGenerator {
     ctx.font = 'bold 10px monospace';
     ctx.fillText('ARCADE', 42, 18);
 
-    // 6. Holographic Entrance Portal
+    // Neon Entrance Portal
     ctx.fillStyle = '#020617';
     ctx.fillRect(48, 48, 32, 44);
     ctx.fillStyle = '#a855f7';
     ctx.fillRect(50, 50, 28, 42);
     ctx.fillStyle = '#c084fc';
-    ctx.fillRect(53, 53, 22, 2); // Neon overhead tube
+    ctx.fillRect(53, 53, 22, 2);
 
-    // 7. Glass Showcase with Detailed Pixel Retro Arcade Cabinets
+    // Retro CRT Cabinet Showcases
     const arcadeWindows = [14, 88];
     for (const wx of arcadeWindows) {
       ctx.fillStyle = '#020617';
       ctx.fillRect(wx, 46, 26, 28);
-
-      // Arcade Cabinet Silhouette (Angled CRT marquee)
       ctx.fillStyle = '#312e81';
       ctx.fillRect(wx + 3, 50, 20, 22);
-      ctx.fillStyle = '#f59e0b'; // Glowing Marquee
+      ctx.fillStyle = '#f59e0b';
       ctx.fillRect(wx + 5, 51, 16, 4);
-      ctx.fillStyle = '#38bdf8'; // Glowing CRT screen
+      ctx.fillStyle = '#38bdf8';
       ctx.fillRect(wx + 5, 57, 16, 10);
-      ctx.fillStyle = '#ef4444'; // Joystick knob
+      ctx.fillStyle = '#ef4444';
       ctx.fillRect(wx + 9, 69, 3, 3);
     }
 
@@ -2230,11 +2147,11 @@ export class SpriteGenerator {
   }
 
   /**
-   * Generates an Ultra-Detailed 4x3 tile 2.5D Cozy House
+   * Generates a Traditional Anime Japanese Machiya Residence (Aritro's House)
    * Width: 128px, Height: 96px
    */
   public getHouseBuilding(): HTMLCanvasElement {
-    const key = 'bld_25d_house_hd';
+    const key = 'bld_25d_house_anime';
     if (this.cache.has(key)) return this.cache.get(key)!;
 
     const [c, ctx] = this.createCanvas(128, 96);
@@ -2249,110 +2166,98 @@ export class SpriteGenerator {
     ctx.fillStyle = '#94a3b8';
     ctx.fillRect(116, 36, 8, 56);
 
-    // 3. Front Stucco Siding Wall
-    ctx.fillStyle = '#f1f5f9';
+    // 3. Warm Cream Washi Plaster & Cedar Timber Facade
+    ctx.fillStyle = '#fef3c7';
     ctx.fillRect(8, 36, 108, 56);
 
-    // Wood siding plank horizontal lines
-    ctx.fillStyle = '#cbd5e1';
-    for (let y = 40; y < 90; y += 6) {
-      ctx.fillRect(8, y, 108, 1);
+    // Cedar vertical beams & lower dark-wood kōshi lattice
+    ctx.fillStyle = '#78350f';
+    ctx.fillRect(8, 36, 4, 56);
+    ctx.fillRect(112, 36, 4, 56);
+    ctx.fillRect(8, 72, 108, 2);
+    ctx.fillStyle = '#451a03';
+    ctx.fillRect(8, 74, 108, 18);
+    ctx.fillStyle = '#92400e';
+    for (let lx = 12; lx < 112; lx += 6) {
+      ctx.fillRect(lx, 74, 2, 18);
     }
 
-    // 4. 2.5D Terracotta Clay Shingle Roof
-    ctx.fillStyle = '#7c2d12';
+    // 4. Curved Dark Charcoal Kawara Tiled Roof
+    ctx.fillStyle = '#1e293b';
     ctx.beginPath();
-    ctx.moveTo(4, 38);
-    ctx.lineTo(24, 6);
-    ctx.lineTo(104, 6);
-    ctx.lineTo(124, 38);
+    ctx.moveTo(0, 38);
+    ctx.lineTo(22, 6);
+    ctx.lineTo(106, 6);
+    ctx.lineTo(128, 38);
     ctx.closePath();
     ctx.fill();
 
     const houseShingleRows = [
-      { y: 8, x1: 23, x2: 105, h: 5 },
-      { y: 14, x1: 19, x2: 109, h: 5 },
-      { y: 20, x1: 15, x2: 113, h: 5 },
-      { y: 26, x1: 11, x2: 117, h: 5 },
-      { y: 32, x1: 7, x2: 121, h: 5 },
+      { y: 8, x1: 21, x2: 107, h: 5 },
+      { y: 14, x1: 17, x2: 111, h: 5 },
+      { y: 20, x1: 13, x2: 115, h: 5 },
+      { y: 26, x1: 9, x2: 119, h: 5 },
+      { y: 32, x1: 4, x2: 124, h: 5 },
     ];
-
     for (const r of houseShingleRows) {
-      ctx.fillStyle = '#c2410c';
+      ctx.fillStyle = '#334155';
       ctx.fillRect(r.x1, r.y, r.x2 - r.x1, r.h);
-      ctx.fillStyle = '#fb923c';
+      ctx.fillStyle = '#64748b';
       ctx.fillRect(r.x1, r.y, r.x2 - r.x1, 1);
-      ctx.fillStyle = '#9a3412';
+      ctx.fillStyle = '#0f172a';
       for (let sx = r.x1 + 8; sx < r.x2 - 4; sx += 10) {
         ctx.fillRect(sx, r.y, 1, r.h);
       }
     }
 
-    // Right roof shadow facet
-    ctx.fillStyle = '#431407';
-    ctx.beginPath();
-    ctx.moveTo(104, 6);
-    ctx.lineTo(112, 10);
-    ctx.lineTo(126, 38);
-    ctx.lineTo(124, 38);
-    ctx.closePath();
-    ctx.fill();
-
-    // Roof Eave Overhang
-    ctx.fillStyle = '#ea580c';
-    ctx.fillRect(2, 36, 124, 5);
-    ctx.fillStyle = '#431407';
-    ctx.fillRect(2, 40, 124, 2);
-
-    // 5. 3D Red Brick Chimney with Mortar Lines
-    ctx.fillStyle = '#9a3412';
-    ctx.fillRect(92, 2, 14, 20);
-    ctx.fillStyle = '#7c2d12';
-    ctx.fillRect(102, 2, 4, 20); // Shadow facet
-    ctx.fillStyle = '#fed7aa';
-    ctx.fillRect(92, 6, 10, 1); // Mortar line
-    ctx.fillRect(92, 12, 10, 1);
-    ctx.fillRect(92, 17, 10, 1);
+    // White Roof Ridge & Upturned Eave Trim
     ctx.fillStyle = '#e2e8f0';
-    ctx.fillRect(90, 0, 18, 3); // Chimney stone cap
+    ctx.fillRect(22, 5, 84, 3);
+    ctx.fillRect(0, 36, 128, 4);
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(0, 40, 128, 2);
 
-    // 6. Charming Paneled Wooden Door with Brass Fixtures
+    // 5. Traditional Chimneystack
+    ctx.fillStyle = '#78350f';
+    ctx.fillRect(92, 2, 12, 18);
+    ctx.fillStyle = '#451a03';
+    ctx.fillRect(100, 2, 4, 18);
+    ctx.fillStyle = '#cbd5e1';
+    ctx.fillRect(90, 0, 16, 3);
+
+    // 6. Japanese Sliding Cedar Door with Warm Noren & Lantern
     ctx.fillStyle = '#020617';
     ctx.fillRect(50, 52, 28, 40);
     ctx.fillStyle = '#78350f';
     ctx.fillRect(52, 54, 24, 38);
+    ctx.fillStyle = '#fef08a'; // Warm shoji door panels
+    ctx.fillRect(55, 58, 7, 14);
+    ctx.fillRect(66, 58, 7, 14);
 
-    // Door wood panels
-    ctx.fillStyle = '#451a03';
-    ctx.fillRect(54, 56, 9, 14);
-    ctx.fillRect(65, 56, 9, 14);
-    ctx.fillRect(54, 74, 9, 14);
-    ctx.fillRect(65, 74, 9, 14);
+    // Crimson Noren banner above door
+    ctx.fillStyle = '#dc2626';
+    ctx.fillRect(51, 50, 12, 8);
+    ctx.fillRect(65, 50, 12, 8);
 
-    // Brass doorknob & letter slot
-    ctx.fillStyle = '#f59e0b';
-    ctx.fillRect(70, 72, 3, 3);
-    ctx.fillRect(57, 85, 14, 2);
+    // Glowing paper lantern on porch
+    ctx.fillStyle = '#fef08a';
+    ctx.fillRect(43, 52, 5, 8);
+    ctx.fillStyle = '#ef4444';
+    ctx.fillRect(43, 52, 5, 2);
+    ctx.fillRect(43, 58, 5, 2);
 
-    // 7. Warm Glowing Windows with Plaid Red Curtains
+    // 7. Warm Glowing Shoji Windows
     const houseWindows = [16, 88];
     for (const wx of houseWindows) {
-      ctx.fillStyle = '#020617';
+      ctx.fillStyle = '#451a03';
       ctx.fillRect(wx - 1, 45, 26, 26);
-      ctx.fillStyle = '#fef08a'; // Warm amber interior light
+      ctx.fillStyle = '#fef08a';
       ctx.fillRect(wx, 46, 24, 24);
-
-      // Red ruffled curtains
-      ctx.fillStyle = '#dc2626';
-      ctx.fillRect(wx, 46, 5, 24);
-      ctx.fillRect(wx + 19, 46, 5, 24);
-      ctx.fillStyle = '#ef4444';
-      ctx.fillRect(wx, 46, 24, 4); // Valance
-
-      // Window cross muntins
       ctx.fillStyle = '#78350f';
       ctx.fillRect(wx + 11, 46, 2, 24);
       ctx.fillRect(wx, 57, 24, 2);
+      ctx.fillRect(wx + 5, 46, 1, 24);
+      ctx.fillRect(wx + 18, 46, 1, 24);
     }
 
     this.cache.set(key, c);
@@ -2447,10 +2352,10 @@ export class SpriteGenerator {
   }
 
   /**
-   * Generates a 2.5D Animated Marble Town Water Fountain (64x64 px)
+   * Generates a 2.5D Anime Shrine Spirit-Lotus Fountain (64x52 px)
    */
   public getTownFountain(): HTMLCanvasElement {
-    const key = 'scenery_fountain_base';
+    const key = 'scenery_fountain_anime';
     if (this.cache.has(key)) return this.cache.get(key)!;
 
     const [c, ctx] = this.createCanvas(64, 52);
@@ -2461,31 +2366,39 @@ export class SpriteGenerator {
     ctx.ellipse(32, 44, 28, 7, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // 2. Outer Stone Basin Ring
-    ctx.fillStyle = '#64748b';
+    // 2. Dark Granite Shrine Basin Ring
+    ctx.fillStyle = '#475569';
     ctx.beginPath();
     ctx.ellipse(32, 36, 28, 14, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Inner Basin Rim
     ctx.fillStyle = '#94a3b8';
     ctx.beginPath();
     ctx.ellipse(32, 34, 26, 12, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Basin Water Body
+    // Glowing Spirit Azure Water
     ctx.fillStyle = '#0284c7';
     ctx.beginPath();
     ctx.ellipse(32, 35, 23, 10, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // 3. Central Pedestal
-    ctx.fillStyle = '#475569';
-    ctx.fillRect(28, 18, 8, 16);
-    ctx.fillStyle = '#94a3b8';
-    ctx.fillRect(28, 18, 3, 16);
+    // Floating Pink Sakura / Lotus Petals on Water
+    ctx.fillStyle = '#f472b6';
+    ctx.fillRect(16, 34, 4, 2);
+    ctx.fillRect(43, 37, 4, 2);
+    ctx.fillStyle = '#fbcfe8';
+    ctx.fillRect(22, 39, 3, 2);
 
-    // Upper Basin
+    // 3. Central Shrine Pedestal with Gold Band
+    ctx.fillStyle = '#334155';
+    ctx.fillRect(28, 18, 8, 16);
+    ctx.fillStyle = '#64748b';
+    ctx.fillRect(28, 18, 3, 16);
+    ctx.fillStyle = '#f59e0b';
+    ctx.fillRect(27, 25, 10, 2);
+
+    // Upper Lotus Stone Basin
     ctx.fillStyle = '#cbd5e1';
     ctx.beginPath();
     ctx.ellipse(32, 18, 12, 5, 0, 0, Math.PI * 2);
@@ -2496,7 +2409,7 @@ export class SpriteGenerator {
     ctx.ellipse(32, 17, 10, 3.5, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Spouting Gem Orb at Apex
+    // Luminous Spirit Orb at Apex
     ctx.fillStyle = '#38bdf8';
     ctx.beginPath();
     ctx.arc(32, 10, 4, 0, Math.PI * 2);
@@ -2509,10 +2422,10 @@ export class SpriteGenerator {
   }
 
   /**
-   * Generates a Cozy 2.5D Park Wooden Bench (32x24 px)
+   * Generates a Japanese Tea-Garden Cedar Bench with Crimson Cloth (32x24 px)
    */
   public getParkBench(): HTMLCanvasElement {
-    const key = 'tile_park_bench';
+    const key = 'tile_park_bench_anime';
     if (this.cache.has(key)) return this.cache.get(key)!;
 
     const [c, ctx] = this.createCanvas(32, 24);
@@ -2521,24 +2434,26 @@ export class SpriteGenerator {
     ctx.fillStyle = 'rgba(15, 23, 42, 0.35)';
     ctx.fillRect(2, 18, 28, 4);
 
-    // Cast Iron Legs
-    ctx.fillStyle = '#1e293b';
+    // Dark Cedar Legs
+    ctx.fillStyle = '#451a03';
     ctx.fillRect(4, 10, 3, 11);
     ctx.fillRect(25, 10, 3, 11);
 
-    // Wooden Slats Backrest
-    ctx.fillStyle = '#92400e';
+    // Wooden Cedar Backrest
+    ctx.fillStyle = '#78350f';
     ctx.fillRect(2, 4, 28, 3);
     ctx.fillRect(2, 8, 28, 3);
-    ctx.fillStyle = '#d97706';
+    ctx.fillStyle = '#b45309';
     ctx.fillRect(2, 4, 28, 1);
     ctx.fillRect(2, 8, 28, 1);
 
-    // Wooden Slats Seat
-    ctx.fillStyle = '#b45309';
+    // Traditional Crimson Tea-House Seat Cushion Runner
+    ctx.fillStyle = '#b91c1c';
     ctx.fillRect(2, 12, 28, 4);
-    ctx.fillStyle = '#f59e0b';
+    ctx.fillStyle = '#ef4444';
     ctx.fillRect(2, 12, 28, 1);
+    ctx.fillStyle = '#facc15'; // Gold edge trim
+    ctx.fillRect(2, 15, 28, 1);
 
     this.cache.set(key, c);
     return c;
