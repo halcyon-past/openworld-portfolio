@@ -689,10 +689,10 @@ export class SpriteGenerator {
   }
 
   /**
-   * Generates a cute retro pixel-art swimming rubber/mallard duck (20x18 px) with subtle water ripple
+   * Generates a cute retro pixel-art swimming duck Pokémon (Psyduck / Farfetch'd) with water ripple
    */
   public getDuckSprite(direction: 'left' | 'right', frame: number = 0, variant: 'yellow' | 'mallard' = 'yellow'): HTMLCanvasElement {
-    const key = `duck_${variant}_${direction}_${frame % 2}`;
+    const key = `duck_poke_${variant}_${direction}_${frame % 2}`;
     if (this.cache.has(key)) return this.cache.get(key)!;
 
     const [c, ctx] = this.createCanvas(24, 20);
@@ -705,82 +705,107 @@ export class SpriteGenerator {
       ctx.scale(-1, 1);
     }
 
-    // 1. Water wake / ripple underneath duck
-    ctx.strokeStyle = 'rgba(224, 242, 254, 0.6)';
+    // 1. Water wake / ripple underneath Pokémon
+    ctx.strokeStyle = 'rgba(224, 242, 254, 0.65)';
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.ellipse(12, 16, 8 + (frame % 2), 3, 0, 0, Math.PI * 2);
     ctx.stroke();
 
-    // 2. Duck Body (Plump round waterbird)
     if (variant === 'mallard') {
-      // Emerald / brown mallard
+      // Farfetch'd (Brown duck Pokémon with white belly, V-brow, and green leek!)
       ctx.fillStyle = '#78350f'; // Warm brown plumage
       ctx.beginPath();
-      ctx.ellipse(12, 11 + bob, 7, 5, 0, 0, Math.PI * 2);
+      ctx.ellipse(13, 11 + bob, 6.5, 4.8, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      // Wing winglet feather
+      // Cream/white breast
+      ctx.fillStyle = '#fef3c7';
+      ctx.fillRect(8, 11 + bob, 4, 4);
+
+      // Wing & green leek stalk tucked under wing
       ctx.fillStyle = '#451a03';
       ctx.fillRect(11, 10 + bob, 5, 3);
+      ctx.fillStyle = '#22c55e'; // Green leek stalk
+      ctx.fillRect(10, 7 + bob, 2, 5);
+      ctx.fillStyle = '#f8fafc'; // White leek bulb end
+      ctx.fillRect(10, 12 + bob, 2, 2);
 
-      // Iridescent Emerald Green Head
-      ctx.fillStyle = '#047857';
+      // Brown Head with spiky crest & black V-mark
+      ctx.fillStyle = '#78350f';
       ctx.beginPath();
-      ctx.arc(6, 7 + bob, 4.5, 0, Math.PI * 2);
+      ctx.arc(7, 7 + bob, 4.3, 0, Math.PI * 2);
       ctx.fill();
+      ctx.fillRect(7, 2 + bob, 2, 2); // Crest feathers
 
-      // White neck collar band
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(5, 10 + bob, 4, 1.5);
+      // Black V-marking on forehead
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(5, 4 + bob, 3, 1.5);
 
-      // Yellow-orange beak
+      // Yellow-orange duck bill
       ctx.fillStyle = '#f59e0b';
-      ctx.fillRect(1, 7 + bob, 3, 2.5);
-    } else {
-      // Classic Cute Bright Yellow Duckling
-      ctx.fillStyle = '#facc15'; // Vibrant sunny yellow body
+      ctx.fillRect(1, 7 + bob, 4, 2.5);
+
+      // Sharp determined eye
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(5, 6 + bob, 2.5, 2);
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(5, 6 + bob, 1.5, 1.5);
+
+      // Tail feathers
+      ctx.fillStyle = '#451a03';
       ctx.beginPath();
-      ctx.ellipse(12, 11 + bob, 7, 5, 0, 0, Math.PI * 2);
+      ctx.moveTo(18, 10 + bob);
+      ctx.lineTo(22, 6 + bob);
+      ctx.lineTo(20, 12 + bob);
+      ctx.closePath();
+      ctx.fill();
+    } else {
+      // Psyduck (Vibrant yellow duck Pokémon with 3 black head hairs & wide cream bill)
+      ctx.fillStyle = '#facc15';
+      ctx.beginPath();
+      ctx.ellipse(13, 11 + bob, 6.5, 4.8, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      // Wing fold
+      // Stubby yellow wing holding head / swimming
       ctx.fillStyle = '#eab308';
       ctx.fillRect(11, 10 + bob, 5, 3);
       ctx.fillStyle = '#fef08a';
-      ctx.fillRect(10, 9 + bob, 4, 1.5);
+      ctx.fillRect(11, 9 + bob, 4, 1.5);
 
-      // Head
+      // Round yellow Psyduck head
       ctx.fillStyle = '#facc15';
       ctx.beginPath();
-      ctx.arc(6, 7 + bob, 4.5, 0, Math.PI * 2);
+      ctx.arc(7, 7 + bob, 4.8, 0, Math.PI * 2);
       ctx.fill();
 
-      // Fluffy cheek tuft
-      ctx.fillStyle = '#fef08a';
-      ctx.fillRect(7, 7 + bob, 2, 2);
+      // 3 spiky black hairs on top of head
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(6, 1 + bob, 1, 2);
+      ctx.fillRect(8, 1 + bob, 1, 2);
+      ctx.fillRect(10, 2 + bob, 1, 1.5);
 
-      // Bright orange bill / beak
-      ctx.fillStyle = '#ea580c';
-      ctx.fillRect(1, 7 + bob, 3, 2.5);
-      ctx.fillStyle = '#fb923c';
-      ctx.fillRect(1, 7 + bob, 3, 1);
+      // Wide flat cream/tan duck bill
+      ctx.fillStyle = '#fde68a';
+      ctx.fillRect(0, 7 + bob, 4.5, 3);
+      ctx.fillStyle = '#d97706';
+      ctx.fillRect(0, 8 + bob, 4, 1);
+
+      // Classic blank Psyduck white eyes with tiny pinpoint pupil
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(4, 5 + bob, 3, 2.5);
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(5, 6 + bob, 1, 1);
+
+      // Yellow tail
+      ctx.fillStyle = '#eab308';
+      ctx.beginPath();
+      ctx.moveTo(18, 10 + bob);
+      ctx.lineTo(22, 7 + bob);
+      ctx.lineTo(20, 12 + bob);
+      ctx.closePath();
+      ctx.fill();
     }
-
-    // Eye (Glossy black dot with tiny white catchlight)
-    ctx.fillStyle = '#0f172a';
-    ctx.fillRect(5, 6 + bob, 1.5, 2);
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(5, 6 + bob, 1, 1);
-
-    // Cute upturned tail feathers
-    ctx.fillStyle = variant === 'mallard' ? '#451a03' : '#eab308';
-    ctx.beginPath();
-    ctx.moveTo(17, 10 + bob);
-    ctx.lineTo(21, 6 + bob);
-    ctx.lineTo(19, 12 + bob);
-    ctx.closePath();
-    ctx.fill();
 
     ctx.restore();
 
@@ -791,7 +816,13 @@ export class SpriteGenerator {
   // --- Character Sprites (Player & NPCs) ---
 
   /**
-   * Generates a high-detail stylized 2.5D character sprite in 4 directions with natural walk animation
+   * Generates a high-detail stylized 2.5D anime character sprite in 4 directions with natural walk animation:
+   * - player: Monkey D. Luffy (One Piece)
+   * - scientist: Naruto Uzumaki (Naruto)
+   * - nurse: Tsunade (Naruto)
+   * - clerk: Makima (Chainsaw Man)
+   * - gymleader: Ichigo Kurosaki (Bleach)
+   * - arcade: Satoru Gojo (Jujutsu Kaisen)
    */
   public getCharacterSprite(
     type: string,
@@ -802,12 +833,10 @@ export class SpriteGenerator {
       return this.getPetSprite(direction, stepFrame);
     }
 
-    const key = `char_hd_${type}_${direction}_${stepFrame % 4}`;
+    const key = `char_anime_${type}_${direction}_${stepFrame % 4}`;
     if (this.cache.has(key)) return this.cache.get(key)!;
 
     const [c, ctx] = this.createCanvas(32, 36);
-
-    // Config colors per character type
     const palette = this.getCharacterPalette(type);
 
     // Step cycle: 0=idle, 1=left foot forward, 2=idle, 3=right foot forward
@@ -823,266 +852,523 @@ export class SpriteGenerator {
     ctx.fill();
 
     if (direction === 'down') {
-      // --- LEGS & PANTS ---
-      ctx.fillStyle = palette.pants;
-      ctx.fillRect(10 + legOffset, 20 + bob, 5, 8);
-      ctx.fillRect(17 - legOffset, 20 + bob, 5, 8);
-      // Pants creases / inner shadow
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.25)';
-      ctx.fillRect(13 + legOffset, 20 + bob, 2, 8);
-      ctx.fillRect(17 - legOffset, 20 + bob, 2, 8);
-
-      // --- SNEAKERS / SHOES ---
-      // Left shoe
-      ctx.fillStyle = palette.shoes;
-      ctx.fillRect(9 + legOffset, 27 + bob, 6, 4);
-      ctx.fillStyle = '#cbd5e1';
-      ctx.fillRect(9 + legOffset, 29 + bob, 6, 2); // White rubber sole
-      ctx.fillStyle = '#dc2626';
-      ctx.fillRect(11 + legOffset, 28 + bob, 2, 1); // Shoe accent lace
-
-      // Right shoe
-      ctx.fillStyle = palette.shoes;
-      ctx.fillRect(17 - legOffset, 27 + bob, 6, 4);
-      ctx.fillStyle = '#cbd5e1';
-      ctx.fillRect(17 - legOffset, 29 + bob, 6, 2);
-      ctx.fillStyle = '#dc2626';
-      ctx.fillRect(19 - legOffset, 28 + bob, 2, 1);
-
-      // --- TORSO / JACKET ---
-      // Outer Jacket
-      ctx.fillStyle = palette.shirt;
-      ctx.fillRect(8, 13 + bob, 16, 8);
-
-      // Jacket Left Highlight (Lit side)
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.25)';
-      ctx.fillRect(9, 13 + bob, 4, 8);
-
-      // Jacket Right Shadow
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.25)';
-      ctx.fillRect(20, 13 + bob, 4, 8);
-
-      // Inner Shirt / Undershirt
-      ctx.fillStyle = palette.accent;
-      ctx.fillRect(14, 14 + bob, 4, 7);
-
-      // Belt with silver buckle
-      ctx.fillStyle = '#1e293b';
-      ctx.fillRect(9, 20 + bob, 14, 2);
-      ctx.fillStyle = '#f59e0b';
-      ctx.fillRect(15, 20 + bob, 2, 2);
-
-      // Swinging Arms & Hands
-      ctx.fillStyle = palette.shirt;
-      ctx.fillRect(6, 14 + bob - armSwing, 3, 5);
-      ctx.fillRect(23, 14 + bob + armSwing, 3, 5);
-      ctx.fillStyle = palette.skin;
-      ctx.fillRect(6, 19 + bob - armSwing, 3, 3); // Hands
-      ctx.fillRect(23, 19 + bob + armSwing, 3, 3);
-
-      // --- HEAD & FACE ---
-      // Neck
-      ctx.fillStyle = palette.skin;
-      ctx.fillRect(14, 12 + bob, 4, 2);
-
-      // Face base
-      ctx.fillStyle = palette.skin;
-      ctx.fillRect(9, 6 + bob, 14, 8);
-
-      // Cheek blush
-      ctx.fillStyle = 'rgba(244, 63, 94, 0.35)';
-      ctx.fillRect(10, 10 + bob, 3, 2);
-      ctx.fillRect(19, 10 + bob, 3, 2);
-
-      // Expressive Anime Eyes with Catchlight
-      ctx.fillStyle = '#0f172a'; // Eye contour
-      ctx.fillRect(11, 8 + bob, 3, 4);
-      ctx.fillRect(18, 8 + bob, 3, 4);
-      ctx.fillStyle = '#38bdf8'; // Iris
-      ctx.fillRect(12, 9 + bob, 2, 3);
-      ctx.fillRect(19, 9 + bob, 2, 3);
-      ctx.fillStyle = '#ffffff'; // White catchlight
-      ctx.fillRect(12, 8 + bob, 1, 2);
-      ctx.fillRect(19, 8 + bob, 1, 2);
-
-      // Smile
-      ctx.fillStyle = '#9a3412';
-      ctx.fillRect(15, 12 + bob, 2, 1);
-
-      // Sideburn hair locks
-      ctx.fillStyle = palette.hair;
-      ctx.fillRect(8, 7 + bob, 2, 5);
-      ctx.fillRect(22, 7 + bob, 2, 5);
-
-      // --- 2.5D TRAINER CAP / HAIR ---
-      // Volumetric Cap Crown
-      ctx.fillStyle = palette.hat;
-      ctx.fillRect(7, 2 + bob, 18, 5);
-      ctx.fillRect(9, 1 + bob, 14, 2);
-
-      // Cap lit highlight
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.3)';
-      ctx.fillRect(9, 2 + bob, 6, 4);
-
-      // Cap shadow side
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.25)';
-      ctx.fillRect(20, 2 + bob, 5, 5);
-
-      // Front Curved Visor Brim (Casts shadow on forehead)
-      ctx.fillStyle = palette.hatBrim;
-      ctx.fillRect(6, 6 + bob, 20, 2);
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.25)';
-      ctx.fillRect(9, 7 + bob, 14, 1); // Drop shadow on forehead
-
-      // White Pokéball emblem on cap
-      ctx.fillStyle = '#ffffff';
-      ctx.beginPath();
-      ctx.arc(16, 4 + bob, 2.5, 0, Math.PI * 2);
-      ctx.fill();
+      this.drawAnimeLegsDown(ctx, type, palette, legOffset, bob);
+      this.drawAnimeTorsoDown(ctx, type, palette, bob, armSwing);
+      this.drawAnimeHeadDown(ctx, type, palette, bob);
     } else if (direction === 'up') {
-      // --- BACK VIEW (Shows 3D Travel Pack) ---
-      // Pants & Shoes
-      ctx.fillStyle = palette.pants;
-      ctx.fillRect(10 - legOffset, 20 + bob, 5, 8);
-      ctx.fillRect(17 + legOffset, 20 + bob, 5, 8);
-      ctx.fillStyle = palette.shoes;
-      ctx.fillRect(9 - legOffset, 27 + bob, 6, 4);
-      ctx.fillRect(17 + legOffset, 27 + bob, 6, 4);
-
-      // Jacket Back
-      ctx.fillStyle = palette.shirt;
-      ctx.fillRect(8, 13 + bob, 16, 8);
-
-      // 3D Bulging Backpack
-      ctx.fillStyle = palette.accent;
-      ctx.fillRect(10, 13 + bob, 12, 8);
-      // Backpack side shadow
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.25)';
-      ctx.fillRect(18, 13 + bob, 4, 8);
-      // Zipper pocket & straps
-      ctx.fillStyle = '#f8fafc';
-      ctx.fillRect(12, 17 + bob, 8, 2);
-      ctx.fillStyle = '#334155';
-      ctx.fillRect(10, 13 + bob, 2, 8);
-      ctx.fillRect(20, 13 + bob, 2, 8);
-
-      // Arms swinging
-      ctx.fillStyle = palette.shirt;
-      ctx.fillRect(6, 14 + bob + armSwing, 3, 6);
-      ctx.fillRect(23, 14 + bob - armSwing, 3, 6);
-
-      // Back of head & spiky hair
-      ctx.fillStyle = palette.hair;
-      ctx.fillRect(9, 7 + bob, 14, 6);
-      ctx.fillRect(8, 10 + bob, 2, 4);
-      ctx.fillRect(22, 10 + bob, 2, 4);
-
-      // Back of Cap with adjustment strap
-      ctx.fillStyle = palette.hat;
-      ctx.fillRect(8, 2 + bob, 16, 6);
-      ctx.fillStyle = '#0f172a';
-      ctx.fillRect(14, 6 + bob, 4, 2); // Strap hole
+      this.drawAnimeLegsUp(ctx, type, palette, legOffset, bob);
+      this.drawAnimeTorsoUp(ctx, type, palette, bob, armSwing);
+      this.drawAnimeHeadUp(ctx, type, palette, bob);
     } else if (direction === 'left') {
-      // --- LEFT PROFILE VIEW ---
-      // Pants & Shoes
-      ctx.fillStyle = palette.pants;
-      ctx.fillRect(12 + legOffset, 20 + bob, 6, 8);
-      ctx.fillStyle = palette.shoes;
-      ctx.fillRect(9 + legOffset, 27 + bob, 8, 4);
-
-      // Torso & Arm
-      ctx.fillStyle = palette.shirt;
-      ctx.fillRect(11, 13 + bob, 10, 8);
-      // Backpack on rear
-      ctx.fillStyle = palette.accent;
-      ctx.fillRect(18, 13 + bob, 5, 8);
-
-      // Left Arm
-      ctx.fillStyle = palette.shirt;
-      ctx.fillRect(12, 14 + bob + armSwing, 4, 5);
-      ctx.fillStyle = palette.skin;
-      ctx.fillRect(12, 19 + bob + armSwing, 3, 3);
-
-      // Head & Left Eye
-      ctx.fillStyle = palette.skin;
-      ctx.fillRect(10, 6 + bob, 10, 8);
-      ctx.fillStyle = '#0f172a';
-      ctx.fillRect(11, 8 + bob, 2, 4);
-      ctx.fillStyle = '#38bdf8';
-      ctx.fillRect(11, 9 + bob, 2, 2);
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(11, 8 + bob, 1, 1);
-
-      // Hair
-      ctx.fillStyle = palette.hair;
-      ctx.fillRect(15, 7 + bob, 5, 6);
-
-      // Cap with prominent forward visor
-      ctx.fillStyle = palette.hat;
-      ctx.fillRect(9, 2 + bob, 12, 5);
-      ctx.fillStyle = palette.hatBrim;
-      ctx.fillRect(6, 6 + bob, 11, 2); // Sticking out left
-    } else if (direction === 'right') {
-      // --- RIGHT PROFILE VIEW (Lit Side) ---
-      // Pants & Shoes
-      ctx.fillStyle = palette.pants;
-      ctx.fillRect(14 - legOffset, 20 + bob, 6, 8);
-      ctx.fillStyle = palette.shoes;
-      ctx.fillRect(15 - legOffset, 27 + bob, 8, 4);
-
-      // Torso & Arm
-      ctx.fillStyle = palette.shirt;
-      ctx.fillRect(11, 13 + bob, 10, 8);
-      // Backpack on rear (far side)
-      ctx.fillStyle = palette.accent;
-      ctx.fillRect(9, 13 + bob, 4, 8);
-
-      // Right Arm
-      ctx.fillStyle = palette.shirt;
-      ctx.fillRect(16, 14 + bob - armSwing, 4, 5);
-      ctx.fillStyle = palette.skin;
-      ctx.fillRect(17, 19 + bob - armSwing, 3, 3);
-
-      // Head & Right Eye
-      ctx.fillStyle = palette.skin;
-      ctx.fillRect(12, 6 + bob, 10, 8);
-      ctx.fillStyle = '#0f172a';
-      ctx.fillRect(19, 8 + bob, 2, 4);
-      ctx.fillStyle = '#38bdf8';
-      ctx.fillRect(19, 9 + bob, 2, 2);
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(19, 8 + bob, 1, 1);
-
-      // Hair
-      ctx.fillStyle = palette.hair;
-      ctx.fillRect(12, 7 + bob, 5, 6);
-
-      // Cap with prominent forward visor
-      ctx.fillStyle = palette.hat;
-      ctx.fillRect(11, 2 + bob, 12, 5);
-      ctx.fillStyle = palette.hatBrim;
-      ctx.fillRect(15, 6 + bob, 11, 2); // Sticking out right
+      this.drawAnimeSide(ctx, type, palette, 'left', legOffset, bob, armSwing);
+    } else {
+      this.drawAnimeSide(ctx, type, palette, 'right', legOffset, bob, armSwing);
     }
 
     this.cache.set(key, c);
     return c;
   }
 
+  private drawAnimeLegsDown(
+    ctx: CanvasRenderingContext2D,
+    type: string,
+    palette: ReturnType<SpriteGenerator['getCharacterPalette']>,
+    legOffset: number,
+    bob: number
+  ) {
+    if (type === 'player') {
+      // Luffy: Blue denim shorts with white furled cuffs & bare shins + sandals
+      ctx.fillStyle = palette.pants;
+      ctx.fillRect(10 + legOffset, 20 + bob, 5, 5);
+      ctx.fillRect(17 - legOffset, 20 + bob, 5, 5);
+      ctx.fillStyle = '#f8fafc'; // White cuff
+      ctx.fillRect(10 + legOffset, 24 + bob, 5, 2);
+      ctx.fillRect(17 - legOffset, 24 + bob, 5, 2);
+      ctx.fillStyle = palette.skin; // Lower legs
+      ctx.fillRect(11 + legOffset, 26 + bob, 3, 2);
+      ctx.fillRect(18 - legOffset, 26 + bob, 3, 2);
+      // Brown sandals
+      ctx.fillStyle = palette.shoes;
+      ctx.fillRect(10 + legOffset, 28 + bob, 5, 3);
+      ctx.fillRect(17 - legOffset, 28 + bob, 5, 3);
+      return;
+    }
+
+    // Standard anime pants/hakama
+    ctx.fillStyle = palette.pants;
+    ctx.fillRect(10 + legOffset, 20 + bob, 5, 8);
+    ctx.fillRect(17 - legOffset, 20 + bob, 5, 8);
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.25)';
+    ctx.fillRect(13 + legOffset, 20 + bob, 2, 8);
+    ctx.fillRect(17 - legOffset, 20 + bob, 2, 8);
+
+    // Naruto white shin bandage on right leg
+    if (type === 'scientist') {
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(18 - legOffset, 23 + bob, 4, 3);
+    }
+
+    // Shoes / Sandals
+    ctx.fillStyle = palette.shoes;
+    ctx.fillRect(9 + legOffset, 27 + bob, 6, 4);
+    ctx.fillRect(17 - legOffset, 27 + bob, 6, 4);
+    if (type === 'gymleader') {
+      // Ichigo white tabi socks
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(10 + legOffset, 27 + bob, 4, 2);
+      ctx.fillRect(18 - legOffset, 27 + bob, 4, 2);
+    }
+  }
+
+  private drawAnimeTorsoDown(
+    ctx: CanvasRenderingContext2D,
+    type: string,
+    palette: ReturnType<SpriteGenerator['getCharacterPalette']>,
+    bob: number,
+    armSwing: number
+  ) {
+    // Ichigo Zangetsu sword hilt peeking over left shoulder
+    if (type === 'gymleader') {
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(21, 5 + bob, 3, 9);
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillRect(22, 6 + bob, 1, 7);
+    }
+
+    // Outer coat / vest / shirt
+    ctx.fillStyle = palette.shirt;
+    ctx.fillRect(8, 13 + bob, 16, 8);
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
+    ctx.fillRect(9, 13 + bob, 4, 8);
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.22)';
+    ctx.fillRect(20, 13 + bob, 4, 8);
+
+    if (type === 'player') {
+      // Luffy: Open red vest showing chest + X-scar + yellow waist sash
+      ctx.fillStyle = palette.skin;
+      ctx.fillRect(13, 13 + bob, 6, 6);
+      ctx.fillStyle = '#b45309'; // X scar hint
+      ctx.fillRect(15, 15 + bob, 2, 2);
+      ctx.fillStyle = palette.accent; // Yellow waist sash
+      ctx.fillRect(8, 19 + bob, 16, 2);
+    } else if (type === 'scientist') {
+      // Naruto: Black upper chest & orange lower tracksuit + zipper
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(8, 13 + bob, 16, 4);
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillRect(15, 13 + bob, 2, 7);
+    } else if (type === 'nurse') {
+      // Tsunade: Green haori open over grey kimono & navy obi sash
+      ctx.fillStyle = '#475569';
+      ctx.fillRect(12, 13 + bob, 8, 7);
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(11, 18 + bob, 10, 3);
+    } else if (type === 'clerk') {
+      // Makima: Crisp white shirt + black tie + dark trench coat sides
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(12, 13 + bob, 8, 8);
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(15, 14 + bob, 2, 6);
+    } else if (type === 'gymleader') {
+      // Ichigo: White kimono collar + diagonal red/white strap
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(14, 13 + bob, 4, 2);
+      ctx.fillStyle = '#dc2626';
+      ctx.fillRect(10, 14 + bob, 3, 2);
+      ctx.fillRect(13, 16 + bob, 3, 2);
+      ctx.fillRect(16, 18 + bob, 3, 2);
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(9, 19 + bob, 14, 2);
+    } else if (type === 'arcade') {
+      // Gojo: Sleek high-collar dark jujutsu jacket + gold button
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(12, 12 + bob, 8, 2);
+      ctx.fillStyle = '#facc15';
+      ctx.fillRect(15, 15 + bob, 2, 2);
+    }
+
+    // Swinging Arms & Hands
+    ctx.fillStyle = type === 'player' ? palette.skin : palette.shirt;
+    ctx.fillRect(6, 14 + bob - armSwing, 3, 5);
+    ctx.fillRect(23, 14 + bob + armSwing, 3, 5);
+    ctx.fillStyle = palette.skin;
+    ctx.fillRect(6, 19 + bob - armSwing, 3, 3);
+    ctx.fillRect(23, 19 + bob + armSwing, 3, 3);
+  }
+
+  private drawAnimeHeadDown(
+    ctx: CanvasRenderingContext2D,
+    type: string,
+    palette: ReturnType<SpriteGenerator['getCharacterPalette']>,
+    bob: number
+  ) {
+    // Neck & Face base
+    ctx.fillStyle = palette.skin;
+    ctx.fillRect(14, 12 + bob, 4, 2);
+    ctx.fillRect(9, 6 + bob, 14, 8);
+
+    // Eyes / Blindfold
+    if (type === 'arcade') {
+      // Gojo's iconic pitch-black blindfold
+      ctx.fillStyle = '#090d16';
+      ctx.fillRect(9, 7 + bob, 14, 4);
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(10, 8 + bob, 12, 1);
+    } else {
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(11, 8 + bob, 3, 3);
+      ctx.fillRect(18, 8 + bob, 3, 3);
+      ctx.fillStyle = palette.eyeColor;
+      ctx.fillRect(12, 9 + bob, 2, 2);
+      ctx.fillRect(19, 9 + bob, 2, 2);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(12, 8 + bob, 1, 1);
+      ctx.fillRect(19, 8 + bob, 1, 1);
+    }
+
+    // Character-specific facial marks
+    if (type === 'player') {
+      // Luffy scar under left eye + big grin
+      ctx.fillStyle = '#9a3412';
+      ctx.fillRect(18, 11 + bob, 2, 1);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(14, 12 + bob, 4, 1);
+    } else if (type === 'scientist') {
+      // Naruto's 3 whisker marks per cheek
+      ctx.fillStyle = '#9a3412';
+      ctx.fillRect(9, 10 + bob, 2, 1);
+      ctx.fillRect(9, 12 + bob, 2, 1);
+      ctx.fillRect(21, 10 + bob, 2, 1);
+      ctx.fillRect(21, 12 + bob, 2, 1);
+    } else if (type === 'nurse') {
+      // Tsunade's purple Byakugo diamond seal on forehead
+      ctx.fillStyle = '#9333ea';
+      ctx.fillRect(15, 6 + bob, 2, 2);
+    } else {
+      ctx.fillStyle = '#9a3412';
+      ctx.fillRect(15, 12 + bob, 2, 1);
+    }
+
+    // Side locks / hair framing face
+    ctx.fillStyle = palette.hair;
+    ctx.fillRect(8, 7 + bob, 2, 6);
+    ctx.fillRect(22, 7 + bob, 2, 6);
+    if (type === 'nurse' || type === 'clerk') {
+      // Longer side hair for Tsunade & Makima
+      ctx.fillRect(7, 9 + bob, 2, 7);
+      ctx.fillRect(23, 9 + bob, 2, 7);
+    }
+
+    // Hair & Headgear
+    if (type === 'player') {
+      // Luffy's Straw Hat with red band
+      ctx.fillStyle = palette.hat; // Straw yellow
+      ctx.fillRect(8, 2 + bob, 16, 4);
+      ctx.fillRect(10, 1 + bob, 12, 2);
+      ctx.fillStyle = palette.accent; // Red ribbon
+      ctx.fillRect(8, 4 + bob, 16, 2);
+      ctx.fillStyle = palette.hatBrim; // Wide brim
+      ctx.fillRect(5, 5 + bob, 22, 2);
+      // Black bangs peeking under hat
+      ctx.fillStyle = palette.hair;
+      ctx.fillRect(10, 6 + bob, 3, 2);
+      ctx.fillRect(15, 6 + bob, 3, 2);
+      ctx.fillRect(19, 6 + bob, 3, 2);
+    } else if (type === 'scientist') {
+      // Naruto spiky yellow hair + Konoha forehead protector
+      ctx.fillStyle = palette.hair;
+      ctx.fillRect(7, 1 + bob, 4, 4);
+      ctx.fillRect(11, 0 + bob, 4, 4);
+      ctx.fillRect(16, 0 + bob, 4, 4);
+      ctx.fillRect(21, 1 + bob, 4, 4);
+      // Navy headband + silver plate
+      ctx.fillStyle = '#1e3a8a';
+      ctx.fillRect(8, 4 + bob, 16, 3);
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillRect(12, 4 + bob, 8, 2);
+    } else if (type === 'nurse') {
+      // Tsunade blonde hair crown + center part
+      ctx.fillStyle = palette.hair;
+      ctx.fillRect(8, 2 + bob, 16, 5);
+      ctx.fillRect(10, 1 + bob, 12, 2);
+      ctx.fillRect(9, 6 + bob, 4, 2);
+      ctx.fillRect(19, 6 + bob, 4, 2);
+    } else if (type === 'clerk') {
+      // Makima coral-red hair with neat bangs
+      ctx.fillStyle = palette.hair;
+      ctx.fillRect(8, 2 + bob, 16, 5);
+      ctx.fillRect(10, 1 + bob, 12, 2);
+      ctx.fillRect(9, 6 + bob, 14, 2);
+    } else if (type === 'gymleader') {
+      // Ichigo's unmistakable spiky orange hair
+      ctx.fillStyle = palette.hair;
+      ctx.fillRect(8, 2 + bob, 16, 5);
+      ctx.fillRect(7, 0 + bob, 4, 4);
+      ctx.fillRect(12, 0 + bob, 3, 3);
+      ctx.fillRect(16, 0 + bob, 4, 3);
+      ctx.fillRect(21, 1 + bob, 4, 4);
+      ctx.fillRect(10, 6 + bob, 3, 2);
+      ctx.fillRect(18, 6 + bob, 3, 2);
+    } else if (type === 'arcade') {
+      // Gojo's tall spiky snow-white hair
+      ctx.fillStyle = palette.hair;
+      ctx.fillRect(8, 1 + bob, 16, 6);
+      ctx.fillRect(7, 0 + bob, 3, 3);
+      ctx.fillRect(11, 0 + bob, 4, 2);
+      ctx.fillRect(16, 0 + bob, 4, 2);
+      ctx.fillRect(21, 0 + bob, 4, 3);
+    }
+  }
+
+  private drawAnimeLegsUp(
+    ctx: CanvasRenderingContext2D,
+    type: string,
+    palette: ReturnType<SpriteGenerator['getCharacterPalette']>,
+    legOffset: number,
+    bob: number
+  ) {
+    ctx.fillStyle = palette.pants;
+    ctx.fillRect(10 - legOffset, 20 + bob, 5, 8);
+    ctx.fillRect(17 + legOffset, 20 + bob, 5, 8);
+    if (type === 'player') {
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(10 - legOffset, 24 + bob, 5, 2);
+      ctx.fillRect(17 + legOffset, 24 + bob, 5, 2);
+      ctx.fillStyle = palette.skin;
+      ctx.fillRect(11 - legOffset, 26 + bob, 3, 2);
+      ctx.fillRect(18 + legOffset, 26 + bob, 3, 2);
+    }
+    ctx.fillStyle = palette.shoes;
+    ctx.fillRect(9 - legOffset, 27 + bob, 6, 4);
+    ctx.fillRect(17 + legOffset, 27 + bob, 6, 4);
+  }
+
+  private drawAnimeTorsoUp(
+    ctx: CanvasRenderingContext2D,
+    type: string,
+    palette: ReturnType<SpriteGenerator['getCharacterPalette']>,
+    bob: number,
+    armSwing: number
+  ) {
+    // Torso
+    ctx.fillStyle = palette.shirt;
+    ctx.fillRect(8, 13 + bob, 16, 8);
+
+    if (type === 'player') {
+      // Luffy yellow waist sash
+      ctx.fillStyle = palette.accent;
+      ctx.fillRect(8, 19 + bob, 16, 2);
+    } else if (type === 'scientist') {
+      // Naruto black upper + Uzumaki red swirl on back
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(8, 13 + bob, 16, 4);
+      ctx.fillStyle = '#ef4444';
+      ctx.fillRect(14, 15 + bob, 4, 4);
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(15, 16 + bob, 2, 2);
+    } else if (type === 'nurse') {
+      // Tsunade's green coat with dark gamble mark on back
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(14, 15 + bob, 4, 4);
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(15, 16 + bob, 2, 2);
+    } else if (type === 'gymleader') {
+      // Ichigo's Zangetsu blade diagonally across back
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(20, 4 + bob, 3, 6);
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(17, 10 + bob, 4, 6);
+      ctx.fillRect(13, 15 + bob, 5, 6);
+      ctx.fillRect(10, 19 + bob, 4, 5);
+      ctx.fillStyle = '#cbd5e1'; // Blade edge glint
+      ctx.fillRect(18, 10 + bob, 1, 5);
+      ctx.fillRect(14, 15 + bob, 1, 5);
+    }
+
+    // Arms swinging
+    ctx.fillStyle = type === 'player' ? palette.skin : palette.shirt;
+    ctx.fillRect(6, 14 + bob + armSwing, 3, 6);
+    ctx.fillRect(23, 14 + bob - armSwing, 3, 6);
+  }
+
+  private drawAnimeHeadUp(
+    ctx: CanvasRenderingContext2D,
+    type: string,
+    palette: ReturnType<SpriteGenerator['getCharacterPalette']>,
+    bob: number
+  ) {
+    if (type === 'player') {
+      // Back of Luffy's Straw Hat & black hair
+      ctx.fillStyle = palette.hair;
+      ctx.fillRect(9, 8 + bob, 14, 5);
+      ctx.fillStyle = palette.hat;
+      ctx.fillRect(8, 2 + bob, 16, 4);
+      ctx.fillRect(10, 1 + bob, 12, 2);
+      ctx.fillStyle = palette.accent;
+      ctx.fillRect(8, 4 + bob, 16, 2);
+      ctx.fillStyle = palette.hatBrim;
+      ctx.fillRect(5, 5 + bob, 22, 2);
+      return;
+    }
+
+    // Back of hair
+    ctx.fillStyle = palette.hair;
+    ctx.fillRect(8, 2 + bob, 16, 11);
+    ctx.fillRect(10, 1 + bob, 12, 2);
+
+    if (type === 'scientist') {
+      // Naruto spikes + headband tie on back
+      ctx.fillRect(7, 0 + bob, 4, 4);
+      ctx.fillRect(21, 0 + bob, 4, 4);
+      ctx.fillStyle = '#1e3a8a';
+      ctx.fillRect(8, 5 + bob, 16, 2);
+      ctx.fillRect(14, 7 + bob, 4, 4);
+    } else if (type === 'nurse') {
+      // Tsunade twin low blonde ponytails
+      ctx.fillStyle = palette.hair;
+      ctx.fillRect(7, 10 + bob, 3, 6);
+      ctx.fillRect(22, 10 + bob, 3, 6);
+    } else if (type === 'clerk') {
+      // Makima long red braided ponytail down the back
+      ctx.fillStyle = palette.hair;
+      ctx.fillRect(14, 12 + bob, 4, 10);
+      ctx.fillStyle = '#9f1239';
+      ctx.fillRect(15, 14 + bob, 2, 2);
+      ctx.fillRect(15, 18 + bob, 2, 2);
+    } else if (type === 'gymleader') {
+      // Ichigo spiky orange back
+      ctx.fillRect(7, 0 + bob, 4, 4);
+      ctx.fillRect(12, 0 + bob, 4, 3);
+      ctx.fillRect(21, 0 + bob, 4, 4);
+    } else if (type === 'arcade') {
+      // Gojo tall white spikes + black blindfold strap
+      ctx.fillRect(7, 0 + bob, 4, 3);
+      ctx.fillRect(21, 0 + bob, 4, 3);
+      ctx.fillStyle = '#090d16';
+      ctx.fillRect(8, 7 + bob, 16, 3);
+    }
+  }
+
+  private drawAnimeSide(
+    ctx: CanvasRenderingContext2D,
+    type: string,
+    palette: ReturnType<SpriteGenerator['getCharacterPalette']>,
+    side: 'left' | 'right',
+    legOffset: number,
+    bob: number,
+    armSwing: number
+  ) {
+    ctx.save();
+    if (side === 'right') {
+      ctx.translate(32, 0);
+      ctx.scale(-1, 1);
+    }
+
+    // --- Drawn facing LEFT, mirrored for RIGHT ---
+    // Legs & Shoes
+    ctx.fillStyle = palette.pants;
+    ctx.fillRect(12 + legOffset, 20 + bob, 6, 8);
+    if (type === 'player') {
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(12 + legOffset, 24 + bob, 6, 2);
+      ctx.fillStyle = palette.skin;
+      ctx.fillRect(13 + legOffset, 26 + bob, 4, 2);
+    }
+    ctx.fillStyle = palette.shoes;
+    ctx.fillRect(9 + legOffset, 27 + bob, 8, 4);
+
+    // Ichigo Zangetsu sword on back (right side when facing left)
+    if (type === 'gymleader') {
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(20, 5 + bob, 3, 14);
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillRect(21, 6 + bob, 1, 12);
+    }
+
+    // Torso
+    ctx.fillStyle = palette.shirt;
+    ctx.fillRect(11, 13 + bob, 10, 8);
+    if (type === 'player') {
+      ctx.fillStyle = palette.accent;
+      ctx.fillRect(11, 19 + bob, 10, 2);
+    } else if (type === 'scientist') {
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(11, 13 + bob, 10, 4);
+    } else if (type === 'clerk') {
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(11, 13 + bob, 4, 7);
+    }
+
+    // Arm
+    ctx.fillStyle = type === 'player' ? palette.skin : palette.shirt;
+    ctx.fillRect(12, 14 + bob + armSwing, 4, 5);
+    ctx.fillStyle = palette.skin;
+    ctx.fillRect(12, 19 + bob + armSwing, 3, 3);
+
+    // Head & Eye
+    ctx.fillStyle = palette.skin;
+    ctx.fillRect(10, 6 + bob, 10, 8);
+
+    if (type === 'arcade') {
+      ctx.fillStyle = '#090d16';
+      ctx.fillRect(10, 7 + bob, 10, 4);
+    } else {
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(11, 8 + bob, 2, 3);
+      ctx.fillStyle = palette.eyeColor;
+      ctx.fillRect(11, 9 + bob, 2, 2);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(11, 8 + bob, 1, 1);
+    }
+
+    // Hair / Hat in profile
+    if (type === 'player') {
+      ctx.fillStyle = palette.hair;
+      ctx.fillRect(15, 7 + bob, 5, 6);
+      ctx.fillStyle = palette.hat;
+      ctx.fillRect(9, 2 + bob, 12, 4);
+      ctx.fillStyle = palette.accent;
+      ctx.fillRect(9, 4 + bob, 12, 2);
+      ctx.fillStyle = palette.hatBrim;
+      ctx.fillRect(5, 5 + bob, 17, 2);
+    } else {
+      ctx.fillStyle = palette.hair;
+      ctx.fillRect(14, 2 + bob, 7, 11);
+      ctx.fillRect(10, 2 + bob, 10, 4);
+      if (type === 'scientist') {
+        ctx.fillRect(12, 0 + bob, 6, 3);
+        ctx.fillStyle = '#1e3a8a';
+        ctx.fillRect(10, 4 + bob, 11, 3);
+        ctx.fillStyle = '#cbd5e1';
+        ctx.fillRect(10, 4 + bob, 4, 2);
+      } else if (type === 'gymleader' || type === 'arcade') {
+        ctx.fillRect(11, 0 + bob, 7, 3);
+      } else if (type === 'clerk') {
+        // Makima braided ponytail in back
+        ctx.fillRect(19, 11 + bob, 3, 9);
+      } else if (type === 'nurse') {
+        // Tsunade ponytail
+        ctx.fillRect(19, 10 + bob, 3, 6);
+      }
+    }
+
+    ctx.restore();
+  }
+
   /**
-   * Generates an authentic 4-legged golden puppy / canine companion (Pixel Pup)
-   * Featuring floppy ears, animated paws, wagging tail, shiny eyes, and red collar
+   * Generates a cute 4-legged Growlithe Pokémon companion sprite
+   * Featuring warm orange-amber fur, black tiger stripes, fluffy cream chest/head-tuft, and wagging tail
    */
   public getPetSprite(
     direction: 'down' | 'up' | 'left' | 'right',
     stepFrame: number
   ): HTMLCanvasElement {
     const frame = stepFrame % 4;
-    const key = `char_hd_pixelpup_${direction}_${frame}`;
+    const key = `char_poke_growlithe_${direction}_${frame}`;
     if (this.cache.has(key)) return this.cache.get(key)!;
 
     const [c, ctx] = this.createCanvas(32, 36);
 
-    // Dynamic animation offsets
     const bob = frame === 1 || frame === 3 ? -1 : 0;
     const pawOffset = frame === 1 ? -2 : frame === 3 ? 2 : 0;
     const tailWag = frame === 1 ? -2 : frame === 3 ? 2 : 0;
@@ -1093,234 +1379,166 @@ export class SpriteGenerator {
     ctx.ellipse(16, 32, 10, 4, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Color Palette - Golden Retriever / Puppy tones
-    const furMain = '#f59e0b';      // Rich golden amber fur
-    const furHighlight = '#fbbf24'; // Light top coat highlight
-    const furDark = '#b45309';      // Underbelly / deep shading
-    const furCream = '#fef3c7';     // Muzzle & chest cream fluff
-    const collarRed = '#ef4444';    // Vibrant red collar
-    const collarTag = '#facc15';    // Gold bell / medal tag
-    const noseBlack = '#1e1b4b';    // Dark nose & eye outline
+    // Growlithe Color Palette
+    const furMain = '#f97316';      // Vibrant orange-amber coat
+    const furHighlight = '#fb923c'; // Light coat highlight
+    const furDark = '#c2410c';      // Deep burnt-orange shading
+    const furCream = '#fef3c7';     // Fluffy cream mane, head-tuft & tail
+    const stripeBlack = '#1e293b';  // Signature black tiger stripes
+    const noseBlack = '#0f172a';    // Dark nose & eyes
 
     if (direction === 'down') {
-      // Wagging tail visible in background behind body
-      ctx.fillStyle = furDark;
-      ctx.fillRect(15 + tailWag, 18, 3, 5);
+      // Fluffy cream tail wagging behind
+      ctx.fillStyle = furCream;
+      ctx.fillRect(14 + tailWag, 15, 4, 5);
 
       // Back paws
       ctx.fillStyle = furDark;
       ctx.fillRect(8, 27 + bob, 4, 4);
       ctx.fillRect(20, 27 + bob, 4, 4);
 
-      // Puppy Torso / Body (compact quadruped form)
+      // Torso with black tiger stripes
       ctx.fillStyle = furMain;
       ctx.beginPath();
       ctx.roundRect(9, 18 + bob, 14, 11, 4);
       ctx.fill();
+      ctx.fillStyle = stripeBlack;
+      ctx.fillRect(9, 21 + bob, 3, 2);
+      ctx.fillRect(20, 21 + bob, 3, 2);
 
-      // Fluffy Cream Chest
+      // Fluffy Cream Mane / Chest Ruff
       ctx.fillStyle = furCream;
       ctx.beginPath();
-      ctx.roundRect(12, 19 + bob, 8, 8, 3);
+      ctx.roundRect(11, 17 + bob, 10, 9, 4);
       ctx.fill();
 
-      // Front 2 Paws (animated walk cycle)
+      // Front 2 Paws
       ctx.fillStyle = furHighlight;
       ctx.fillRect(10 + pawOffset, 27 + bob, 4, 4);
       ctx.fillRect(18 - pawOffset, 27 + bob, 4, 4);
-      // Paw pads / claws accent
-      ctx.fillStyle = furDark;
-      ctx.fillRect(10 + pawOffset, 30 + bob, 4, 1);
-      ctx.fillRect(18 - pawOffset, 30 + bob, 4, 1);
 
-      // Red Collar & Golden Tag
-      ctx.fillStyle = collarRed;
-      ctx.fillRect(10, 16 + bob, 12, 3);
-      ctx.fillStyle = collarTag;
-      ctx.fillRect(15, 18 + bob, 2, 2);
-
-      // Big Cute Puppy Head
+      // Growlithe Head
       ctx.fillStyle = furMain;
       ctx.beginPath();
       ctx.roundRect(8, 8 + bob, 16, 11, 5);
       ctx.fill();
 
-      // Head top coat highlight
-      ctx.fillStyle = furHighlight;
-      ctx.fillRect(11, 8 + bob, 10, 3);
-
-      // Floppy Puppy Ears (hanging down at sides)
-      ctx.fillStyle = furDark;
-      ctx.beginPath();
-      ctx.roundRect(6, 9 + bob, 4, 9, 2); // Left ear
-      ctx.roundRect(22, 9 + bob, 4, 9, 2); // Right ear
-      ctx.fill();
-
-      // Cream Muzzle / Snout
+      // Fluffy Cream Head Tuft (Signature Growlithe crest)
       ctx.fillStyle = furCream;
       ctx.beginPath();
-      ctx.roundRect(11, 13 + bob, 10, 5, 3);
+      ctx.roundRect(11, 5 + bob, 10, 5, 3);
       ctx.fill();
 
-      // Cute Black Button Nose
-      ctx.fillStyle = noseBlack;
-      ctx.fillRect(14, 13 + bob, 4, 2);
-      ctx.fillStyle = '#f43f5e'; // Tiny pink tongue tip
-      ctx.fillRect(15, 16 + bob, 2, 1);
+      // Rounded Alert Ears with dark interior
+      ctx.fillStyle = furDark;
+      ctx.fillRect(7, 8 + bob, 3, 5);
+      ctx.fillRect(22, 8 + bob, 3, 5);
 
-      // Big Sparkling Puppy Eyes
+      // Snout & Cute Black Nose
+      ctx.fillStyle = furCream;
+      ctx.beginPath();
+      ctx.roundRect(12, 13 + bob, 8, 4, 2);
+      ctx.fill();
+      ctx.fillStyle = noseBlack;
+      ctx.fillRect(15, 13 + bob, 2, 2);
+
+      // Sparkling Eyes
       ctx.fillStyle = noseBlack;
       ctx.fillRect(11, 11 + bob, 3, 3);
       ctx.fillRect(18, 11 + bob, 3, 3);
-      // Eye Highlights (Kawaii sparkle)
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(11, 11 + bob, 1, 1);
       ctx.fillRect(18, 11 + bob, 1, 1);
     } else if (direction === 'up') {
-      // Tail prominently standing up and wagging
-      ctx.fillStyle = furMain;
-      ctx.fillRect(14 + tailWag, 14, 4, 7);
-      ctx.fillStyle = furHighlight;
-      ctx.fillRect(15 + tailWag, 12, 3, 4);
+      // Fluffy Cream Tail
+      ctx.fillStyle = furCream;
+      ctx.beginPath();
+      ctx.roundRect(13 + tailWag, 12, 6, 8, 3);
+      ctx.fill();
 
-      // Rear quadruped body
-      ctx.fillStyle = furDark;
+      // Rear Body with Tiger Stripes
+      ctx.fillStyle = furMain;
       ctx.beginPath();
       ctx.roundRect(9, 18 + bob, 14, 10, 4);
       ctx.fill();
+      ctx.fillStyle = stripeBlack;
+      ctx.fillRect(10, 20 + bob, 4, 2);
+      ctx.fillRect(18, 20 + bob, 4, 2);
+      ctx.fillRect(12, 24 + bob, 8, 2);
 
-      // 4 Paws walking from behind
+      // Paws
       ctx.fillStyle = furHighlight;
       ctx.fillRect(8 - pawOffset, 27 + bob, 4, 4);
       ctx.fillRect(20 + pawOffset, 27 + bob, 4, 4);
-      ctx.fillStyle = furDark;
-      ctx.fillRect(11 + pawOffset, 26 + bob, 4, 4);
-      ctx.fillRect(17 - pawOffset, 26 + bob, 4, 4);
 
-      // Red Collar rim
-      ctx.fillStyle = collarRed;
-      ctx.fillRect(10, 16 + bob, 12, 3);
-
-      // Back of Puppy Head & Ears
+      // Back of Head & Cream Head Tuft
       ctx.fillStyle = furMain;
       ctx.beginPath();
       ctx.roundRect(8, 7 + bob, 16, 11, 5);
       ctx.fill();
-
-      ctx.fillStyle = furHighlight;
-      ctx.fillRect(11, 8 + bob, 10, 4);
-
-      // Floppy Ears visible from behind
+      ctx.fillStyle = furCream;
+      ctx.fillRect(12, 5 + bob, 8, 4);
       ctx.fillStyle = furDark;
+      ctx.fillRect(7, 8 + bob, 3, 5);
+      ctx.fillRect(22, 8 + bob, 3, 5);
+    } else {
+      ctx.save();
+      if (direction === 'right') {
+        ctx.translate(32, 0);
+        ctx.scale(-1, 1);
+      }
+
+      // Fluffy Cream Tail pointing back
+      ctx.fillStyle = furCream;
       ctx.beginPath();
-      ctx.roundRect(6, 8 + bob, 4, 9, 2);
-      ctx.roundRect(22, 8 + bob, 4, 9, 2);
+      ctx.roundRect(22, 14 + bob + tailWag, 6, 6, 3);
       ctx.fill();
-    } else if (direction === 'left') {
-      // Wagging tail pointing back to right
-      ctx.fillStyle = furMain;
-      ctx.fillRect(22, 17 + bob + tailWag, 5, 4);
-      ctx.fillStyle = furHighlight;
-      ctx.fillRect(24, 16 + bob + tailWag, 4, 3);
 
-      // Quadruped Horizontal Body
-      ctx.fillStyle = furDark;
-      ctx.fillRect(12, 19 + bob, 12, 8);
+      // Horizontal Body with Tiger Stripes
       ctx.fillStyle = furMain;
       ctx.beginPath();
       ctx.roundRect(10, 17 + bob, 13, 9, 3);
       ctx.fill();
+      ctx.fillStyle = stripeBlack;
+      ctx.fillRect(14, 18 + bob, 2, 5);
+      ctx.fillRect(18, 18 + bob, 2, 5);
 
-      // Front & Back 4 Paws in profile
+      // Fluffy Cream Chest Ruff
+      ctx.fillStyle = furCream;
+      ctx.fillRect(8, 17 + bob, 5, 7);
+
+      // 4 Paws in profile
       ctx.fillStyle = furDark;
-      ctx.fillRect(10 - pawOffset, 26 + bob, 3, 5); // Back leg 1
-      ctx.fillRect(21 + pawOffset, 26 + bob, 3, 5); // Back leg 2
+      ctx.fillRect(10 - pawOffset, 26 + bob, 3, 5);
+      ctx.fillRect(20 + pawOffset, 26 + bob, 3, 5);
       ctx.fillStyle = furHighlight;
-      ctx.fillRect(8 + pawOffset, 27 + bob, 4, 4);  // Front leg 1
-      ctx.fillRect(19 - pawOffset, 27 + bob, 4, 4); // Front leg 2
+      ctx.fillRect(8 + pawOffset, 27 + bob, 4, 4);
+      ctx.fillRect(19 - pawOffset, 27 + bob, 4, 4);
 
-      // Red Collar
-      ctx.fillStyle = collarRed;
-      ctx.fillRect(11, 16 + bob, 3, 7);
-      ctx.fillStyle = collarTag;
-      ctx.fillRect(10, 19 + bob, 2, 2);
-
-      // Puppy Head facing left
+      // Head facing left
       ctx.fillStyle = furMain;
       ctx.beginPath();
       ctx.roundRect(6, 9 + bob, 12, 10, 4);
       ctx.fill();
-
-      // Floppy Ear hanging back
-      ctx.fillStyle = furDark;
-      ctx.beginPath();
-      ctx.roundRect(13, 9 + bob, 4, 9, 2);
-      ctx.fill();
-
-      // Left Snout & Nose
+      // Cream Head Tuft & Ear
       ctx.fillStyle = furCream;
-      ctx.fillRect(3, 14 + bob, 5, 4);
-      ctx.fillStyle = noseBlack;
-      ctx.fillRect(2, 13 + bob, 3, 3);
+      ctx.fillRect(7, 6 + bob, 8, 4);
+      ctx.fillStyle = furDark;
+      ctx.fillRect(14, 9 + bob, 3, 6);
 
-      // Left Big Eye
+      // Snout & Black Nose
+      ctx.fillStyle = furCream;
+      ctx.fillRect(3, 14 + bob, 4, 4);
+      ctx.fillStyle = noseBlack;
+      ctx.fillRect(2, 13 + bob, 3, 2);
+
+      // Eye
       ctx.fillStyle = noseBlack;
       ctx.fillRect(7, 11 + bob, 3, 3);
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(7, 11 + bob, 1, 1);
-    } else {
-      // direction === 'right'
-      // Wagging tail pointing back to left
-      ctx.fillStyle = furMain;
-      ctx.fillRect(5, 17 + bob + tailWag, 5, 4);
-      ctx.fillStyle = furHighlight;
-      ctx.fillRect(4, 16 + bob + tailWag, 4, 3);
 
-      // Quadruped Horizontal Body
-      ctx.fillStyle = furDark;
-      ctx.fillRect(8, 19 + bob, 12, 8);
-      ctx.fillStyle = furMain;
-      ctx.beginPath();
-      ctx.roundRect(9, 17 + bob, 13, 9, 3);
-      ctx.fill();
-
-      // Front & Back 4 Paws in profile
-      ctx.fillStyle = furDark;
-      ctx.fillRect(19 + pawOffset, 26 + bob, 3, 5); // Back leg 1
-      ctx.fillRect(8 - pawOffset, 26 + bob, 3, 5);  // Back leg 2
-      ctx.fillStyle = furHighlight;
-      ctx.fillRect(20 - pawOffset, 27 + bob, 4, 4); // Front leg 1
-      ctx.fillRect(9 + pawOffset, 27 + bob, 4, 4);  // Front leg 2
-
-      // Red Collar
-      ctx.fillStyle = collarRed;
-      ctx.fillRect(18, 16 + bob, 3, 7);
-      ctx.fillStyle = collarTag;
-      ctx.fillRect(20, 19 + bob, 2, 2);
-
-      // Puppy Head facing right
-      ctx.fillStyle = furMain;
-      ctx.beginPath();
-      ctx.roundRect(14, 9 + bob, 12, 10, 4);
-      ctx.fill();
-
-      // Floppy Ear hanging back
-      ctx.fillStyle = furDark;
-      ctx.beginPath();
-      ctx.roundRect(15, 9 + bob, 4, 9, 2);
-      ctx.fill();
-
-      // Right Snout & Nose
-      ctx.fillStyle = furCream;
-      ctx.fillRect(24, 14 + bob, 5, 4);
-      ctx.fillStyle = noseBlack;
-      ctx.fillRect(27, 13 + bob, 3, 3);
-
-      // Right Big Eye
-      ctx.fillStyle = noseBlack;
-      ctx.fillRect(22, 11 + bob, 3, 3);
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(23, 11 + bob, 1, 1);
+      ctx.restore();
     }
 
     this.cache.set(key, c);
@@ -1329,82 +1547,77 @@ export class SpriteGenerator {
 
   private getCharacterPalette(type: string) {
     switch (type) {
-      case 'player': // Red / Brendan style trainer
+      case 'player': // Monkey D. Luffy (One Piece)
         return {
-          hat: '#ef4444',
-          hatBrim: '#ffffff',
-          hair: '#1e293b',
+          hat: '#facc15',      // Straw Hat yellow
+          hatBrim: '#eab308',  // Straw Hat brim
+          hair: '#0f172a',     // Jet black hair
           skin: '#fed7aa',
-          shirt: '#ef4444',
-          accent: '#ffffff',
-          pants: '#1e3a8a',
-          shoes: '#f8fafc',
+          shirt: '#dc2626',    // Red open vest
+          accent: '#facc15',   // Yellow waist sash
+          pants: '#1d4ed8',    // Blue denim shorts
+          shoes: '#92400e',    // Brown sandals
+          eyeColor: '#0f172a',
         };
-      case 'scientist': // Prof. Oak style
+      case 'scientist': // Naruto Uzumaki (Naruto)
         return {
-          hat: '#f1f5f9',
-          hatBrim: '#94a3b8',
-          hair: '#94a3b8',
+          hat: '#1e3a8a',
+          hatBrim: '#cbd5e1',
+          hair: '#facc15',     // Spiky golden hair
           skin: '#fed7aa',
-          shirt: '#ffffff',
-          accent: '#dc2626', // red tie
-          pants: '#475569',
-          shoes: '#0f172a',
+          shirt: '#f97316',    // Shippuden orange jumpsuit
+          accent: '#0f172a',   // Black shoulders
+          pants: '#f97316',
+          shoes: '#1e3a8a',    // Blue ninja sandals
+          eyeColor: '#38bdf8', // Blue eyes
         };
-      case 'nurse': // Joy style receptionist
+      case 'nurse': // Tsunade (Naruto)
         return {
-          hat: '#ffffff',
-          hatBrim: '#f43f5e',
-          hair: '#f43f5e', // Pink hair
+          hat: '#22c55e',
+          hatBrim: '#16a34a',
+          hair: '#fde047',     // Blonde twin ponytails
           skin: '#ffedd5',
-          shirt: '#ffffff',
-          accent: '#fb7185',
-          pants: '#fda4af',
-          shoes: '#ffffff',
+          shirt: '#22c55e',    // Lime-green haori coat
+          accent: '#475569',   // Grey kimono
+          pants: '#475569',
+          shoes: '#1e293b',
+          eyeColor: '#b45309', // Warm amber eyes
         };
-      case 'clerk': // Poké Mart clerk
+      case 'clerk': // Makima (Chainsaw Man)
         return {
-          hat: '#3b82f6',
-          hatBrim: '#1d4ed8',
-          hair: '#475569',
-          skin: '#fed7aa',
-          shirt: '#22c55e', // Green apron
-          accent: '#15803d',
-          pants: '#1e293b',
-          shoes: '#334155',
+          hat: '#e11d48',
+          hatBrim: '#9f1239',
+          hair: '#e11d48',     // Coral-red braided hair
+          skin: '#ffedd5',
+          shirt: '#1e293b',    // Dark trench coat
+          accent: '#f8fafc',   // White dress shirt
+          pants: '#0f172a',    // Black suit trousers
+          shoes: '#0f172a',
+          eyeColor: '#facc15', // Golden ringed eyes
         };
-      case 'gymleader': // BMS Leader / Tech Champ
+      case 'gymleader': // Ichigo Kurosaki (Bleach)
         return {
           hat: '#0f172a',
-          hatBrim: '#3b82f6',
-          hair: '#0f172a',
+          hatBrim: '#f97316',
+          hair: '#f97316',     // Spiky vibrant orange hair
           skin: '#fed7aa',
-          shirt: '#1e293b', // Navy blazer
-          accent: '#38bdf8', // Blue tech lanyard
+          shirt: '#0f172a',    // Black Shihakusho robes
+          accent: '#dc2626',   // Red Zangetsu strap
+          pants: '#0f172a',    // Wide black hakama
+          shoes: '#92400e',    // Straw sandals
+          eyeColor: '#b45309', // Brown-amber eyes
+        };
+      case 'arcade': // Satoru Gojo (Jujutsu Kaisen)
+        return {
+          hat: '#090d16',
+          hatBrim: '#1e293b',
+          hair: '#f8fafc',     // Snow-white spiky hair
+          skin: '#ffedd5',
+          shirt: '#1e293b',    // Dark navy jujutsu uniform
+          accent: '#facc15',   // Gold uniform button
           pants: '#0f172a',
-          shoes: '#0284c7',
-        };
-      case 'arcade': // Arcade Gamer
-        return {
-          hat: '#8b5cf6',
-          hatBrim: '#ec4899',
-          hair: '#312e81',
-          skin: '#fed7aa',
-          shirt: '#6366f1',
-          accent: '#eab308',
-          pants: '#1e1b4b',
-          shoes: '#f43f5e',
-        };
-      case 'pet': // Eevee / Dog companion
-        return {
-          hat: '#b45309',
-          hatBrim: '#d97706',
-          hair: '#78350f',
-          skin: '#fef3c7',
-          shirt: '#b45309',
-          accent: '#fde68a',
-          pants: '#92400e',
-          shoes: '#78350f',
+          shoes: '#090d16',
+          eyeColor: '#38bdf8',
         };
       default:
         return {
@@ -1416,6 +1629,7 @@ export class SpriteGenerator {
           accent: '#38bdf8',
           pants: '#1e293b',
           shoes: '#0f172a',
+          eyeColor: '#38bdf8',
         };
     }
   }
