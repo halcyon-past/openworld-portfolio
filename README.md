@@ -16,18 +16,19 @@ An interactive **3D open-world developer portfolio** set in **Pallet Cloud**, bu
 ### 🎮 3D Three.js Open-World Engine (`src/game/engine3d/`)
 - **PBR Environment & ACES Filmic Pipeline**:
   - `EffectComposer` with conditional MSAA (`4x` on High, bypassed when Bloom is off), `UnrealBloomPass`, and `ACESFilmicToneMapping` (`OutputPass`).
-  - Dynamic **Day / Sunset / Night** lighting cycle with procedural sky dome, PMREM environment IBL, `PCFSoftShadowMap` directional sunlight, night starfield, 6 plaza streetlamps, `360m × 360m` valley & mountain horizon, and soft-fading volumetric sun shafts.
-  - Per-pixel terrain texture splatting (meadow turf, cobblestone paths with mortar relief, cliff rock, wet shoreline sheen) with PBR roughness modulation.
-- **Planar-Reflected Pond & Flowing Fountain**:
+  - Dynamic **Day / Sunset (default) / Night** lighting cycle with procedural sky dome, PMREM environment IBL, `PCFSoftShadowMap` directional sunlight, night starfield, 6 plaza streetlamps + cliff-top lantern, warm building porch lights, self-lit signboards, Sunset/Night fireflies, `360m × 360m` valley & mountain horizon, and soft-fading volumetric sun shafts.
+  - Per-pixel terrain texture splatting (multi-scale meadow grass blades & clover, cobblestone paths with mortar relief, cliff rock, wet shoreline sheen) with PBR roughness modulation, plus alpha-cutout foliage cards for trees, bushes, and swaying wildflowers.
+  - Custom PBR buildings with terracotta brick masonry, corrugated steel cladding, climbing ivy vines, framed double-leaf doors, and location-specific corkboard **Notice Boards**.
+- **Planar-Reflected Pond, Flowing Fountain & Cliff Waterfall**:
   - South-West Pond with `Reflector` planar reflections, organic rough shoreline noise, directional current streaks, subtle shallow caustics, and swimming ducks.
-  - Wishing Fountain with 4 parabolic flowing water arcs and animated cascade curtains, plus a North-East cliff waterfall.
+  - Wishing Fountain on a travertine stone plaza pad with 4 parabolic flowing water arcs and animated cascade curtains, plus a curved 3D North-East cliff waterfall with a stone-rimmed plunge pool and damp shoreline collar.
 - **Rigged 3D Characters & Procedural Locomotion**:
   - Playable **Luffy** (`luffy.glb`) with `idle`/`run` animation blending, upright bench-sitting leg IK, turn banking, and terrain slope alignment.
   - Anime NPCs (`minato.glb`, `sakura.glb`, `hinata.glb`, `naruto.glb`, `kakashi.glb`, `pikachu.glb`) with native idle clips, conversational gestures, and gentle local patrol.
 - **Collision, Physics & Controls**:
   - Spatial-hashed AABB/capsule sliding collision for buildings, trees, water borders, cliffs, props, and NPCs, plus walkable North-East cliff stairs.
-  - Physics-driven kickable football (`football.glb`) with goalpost upright bounce, goal detection + confetti, and live goal scoreboard.
-  - **1-Click Guided Tour** (`TOUR` with floating `PREV` / `NEXT` / `STOP` controls), **Photo Mode** (`24mm` / `50mm` / `85mm` lens presets + PNG export with retro-pixel watermark), **World Explorer Quests**, and a live `36×30` **SVG Minimap Radar**.
+  - Physics-driven kickable football (`football.glb`) with 3D arc/bounce physics, goal-assist aim, goalpost upright bounce, goal detection + confetti, and live goal scoreboard.
+  - **1-Click Guided Tour** (`TOUR` with floating `PREV` / `NEXT` / `STOP` controls), **Photo Mode** (`24mm` / `50mm` / `85mm` lens presets + PNG export with retro-pixel watermark), **World Explorer Quests**, centered bottom location dock, and a live `36×30` **SVG Minimap Radar**.
   - Desktop (`WASD`/Arrows + `Shift` sprint + `Q/E` or mouse-drag camera orbit + wheel zoom + `Enter`/`Space` interact + `Escape` close) and mobile (`VirtualGamepad` + tappable bottom prompt pill).
 
 ---
