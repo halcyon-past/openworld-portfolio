@@ -97,6 +97,7 @@ export class GameEngine3D {
   private lastPromptText: string | null = null;
   private grassStepAccum = 0;
   private footstepAccum = 0;
+  private kickCooldown = 0;
   private readonly _tmpVec2 = new THREE.Vector2();
   private readonly _tmpVec3 = new THREE.Vector3();
   private readonly _tmpAxis = new THREE.Vector3();
@@ -784,16 +785,32 @@ export class GameEngine3D {
 
   private kickFootball() {
     soundManager.playFanfare();
-    let dx = this.ballPos.x - this.playerPos.x;
-    let dz = this.ballPos.z - this.playerPos.z;
-    const len = Math.hypot(dx, dz) || 1;
-    dx /= len;
-    dz /= len;
-
     const fx = Math.sin(this.playerYaw);
     const fz = Math.cos(this.playerYaw);
-    const force = 11.0;
-    this.ballVel.set((fx * 0.65 + dx * 0.35) * force, 0, (fz * 0.65 + dz * 0.35) * force);
+
+    // Normalized facing direction with subtle goal-assist when aiming near the goalpost
+    let dirX = fx;
+    let dirZ = fz;
+    if (this.env?.goalBox) {
+      const gb = this.env.goalBox;
+      const gx = (gb.minX + gb.maxX) * 0.5 - this.ballPos.x;
+      const gz = (gb.minZ + gb.maxZ) * 0.5 - this.ballPos.z;
+      const gLen = Math.hypot(gx, gz) || 1;
+      const gnx = gx / gLen;
+      const gnz = gz / gLen;
+      const align = fx * gnx + fz * gnz;
+      if (align > 0.78) {
+        dirX = fx * 0.7 + gnx * 0.3;
+        dirZ = fz * 0.7 + gnz * 0.3;
+      }
+    }
+    const dLen = Math.hypot(dirX, dirZ) || 1;
+    dirX /= dLen;
+    dirZ /= dLen;
+
+    const force = 12.2;
+    this.kickCooldown = 0.25;
+    this.ballVel.set(dirX * force, 4.1, dirZ * force);
 
     if (!this.hasKickedFootball && this.onDialogue) {
       this.hasKickedFootball = true;
@@ -1110,12 +1127,24 @@ export class GameEngine3D {
       npcIdx++;
     }
 
-    // 3. Football Physics & Bump-Kick
+    // 3. Football Physics & Responsive Dribble / Bump-Kick
+    if (this.kickCooldown > 0) this.kickCooldown -= dt;
     const distBall = Math.hypot(this.playerPos.x - this.ballPos.x, this.playerPos.z - this.ballPos.z);
-    if (distBall < 0.68 && actualSpeed > 0.3) {
-      const kx = (this.ballPos.x - this.playerPos.x) / (distBall || 1);
-      const kz = (this.ballPos.z - this.playerPos.z) / (distBall || 1);
-      this.ballVel.set(kx * Math.max(5.5, actualSpeed * 1.4), 0, kz * Math.max(5.5, actualSpeed * 1.4));
+    if (distBall < 0.70 && actualSpeed > 0.35 && this.kickCooldown <= 0) {
+      this.kickCooldown = 0.16;
+      const cx = (this.ballPos.x - this.playerPos.x) / (distBall || 1);
+      const cz = (this.ballPos.z - this.playerPos.z) / (distBall || 1);
+      const fx = Math.sin(this.playerYaw);
+      const fz = Math.cos(this.playerYaw);
+      // Steer mostly along player's running direction so dribbling feels predictable
+      let kx = fx * 0.68 + cx * 0.32;
+      let kz = fz * 0.68 + cz * 0.32;
+      const kLen = Math.hypot(kx, kz) || 1;
+      kx /= kLen;
+      kz /= kLen;
+      const kickSpeed = isSprinting ? Math.max(7.2, actualSpeed * 1.45) : Math.max(3.6, actualSpeed * 1.15);
+      const loft = isSprinting ? 1.7 : 0.35;
+      this.ballVel.set(kx * kickSpeed, loft, kz * kickSpeed);
       soundManager.playSelect();
     }
     const ballDist = this.collisionWorld.stepFootball(this.ballPos, this.ballVel, dt, 0.24);

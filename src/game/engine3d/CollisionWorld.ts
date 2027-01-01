@@ -200,19 +200,36 @@ export class CollisionWorld {
     dt: number,
     ballRadius = 0.24
   ): number {
-    const speed = Math.hypot(ballVel.x, ballVel.z);
-    if (speed < 0.02) {
+    const horizSpeed = Math.hypot(ballVel.x, ballVel.z);
+    const groundY = getTerrainHeight(ballPos.x, ballPos.z) + ballRadius;
+    const isAirborne = ballPos.y > groundY + 0.015 || Math.abs(ballVel.y) > 0.15;
+
+    if (horizSpeed < 0.03 && !isAirborne) {
       ballVel.set(0, 0, 0);
-      ballPos.y = getTerrainHeight(ballPos.x, ballPos.z) + ballRadius;
+      ballPos.y = groundY;
       return 0;
     }
 
     ballPos.x += ballVel.x * dt;
     ballPos.z += ballVel.z * dt;
 
-    // Bounce off AABBs
+    // 3D arc gravity + ground bounce
+    ballVel.y -= 15.0 * dt;
+    ballPos.y += ballVel.y * dt;
+    const nextGroundY = getTerrainHeight(ballPos.x, ballPos.z) + ballRadius;
+    if (ballPos.y <= nextGroundY) {
+      ballPos.y = nextGroundY;
+      if (ballVel.y < -1.1) {
+        ballVel.y = -ballVel.y * 0.52;
+      } else {
+        ballVel.y = 0;
+      }
+    }
+
+    // Bounce off AABBs (buildings, posts, benches, borders)
     const candidates = this.queryNearby(ballPos.x, ballPos.z, ballRadius + 0.5);
     for (const b of candidates) {
+      if (ballPos.y - ballRadius > b.maxY) continue;
       const closestX = Math.max(b.minX, Math.min(ballPos.x, b.maxX));
       const closestZ = Math.max(b.minZ, Math.min(ballPos.z, b.maxZ));
       const dx = ballPos.x - closestX;
@@ -232,13 +249,17 @@ export class CollisionWorld {
       }
     }
 
-    // Grass rolling friction
-    const damping = Math.exp(-2.6 * dt);
+    // Clamp inside world borders
+    ballPos.x = Math.max(TILE_SIZE_3D + ballRadius, Math.min(WORLD_WIDTH - TILE_SIZE_3D - ballRadius, ballPos.x));
+    ballPos.z = Math.max(TILE_SIZE_3D + ballRadius, Math.min(WORLD_HEIGHT - TILE_SIZE_3D - ballRadius, ballPos.z));
+
+    // Lighter air drag when airborne, natural grass rolling friction on ground
+    const onGround = ballPos.y <= nextGroundY + 0.02;
+    const damping = Math.exp((onGround ? -2.2 : -0.45) * dt);
     ballVel.x *= damping;
     ballVel.z *= damping;
 
-    ballPos.y = getTerrainHeight(ballPos.x, ballPos.z) + ballRadius;
-    return speed * dt;
+    return horizSpeed * dt;
   }
 
   /**
