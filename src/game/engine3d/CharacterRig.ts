@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { GLTFLoader, GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
 import * as SkeletonUtils from 'three/examples/jsm/utils/SkeletonUtils.js';
-import { getTerrainHeight, getTerrainNormal } from './constants';
+import { getTerrainHeight, getTerrainNormal, WATER_LEVEL } from './constants';
 
 export type CharacterAppearance =
   | 'player'
@@ -86,7 +86,9 @@ export class CharacterRig {
   private runAction: THREE.AnimationAction | null = null;
   private bones: Record<string, BoneControl> = {};
   public isSitting = false;
+  public isSwimming = false;
   private luffyHipHeight = 0.85;
+  private shadowDisc: THREE.Mesh;
 
   private gaitPhase = 0;
   private prevYaw = 0;
@@ -114,6 +116,7 @@ export class CharacterRig {
         depthWrite: false,
       })
     );
+    this.shadowDisc = shadowDisc;
     shadowDisc.rotation.x = -Math.PI / 2;
     shadowDisc.position.y = 0.02;
     this.root.add(shadowDisc);
@@ -492,6 +495,30 @@ export class CharacterRig {
     this.modelAnchor.rotation.z = this.smoothLeanRoll;
 
     if (this.appearance === 'player') {
+      this.shadowDisc.visible = !this.isSwimming;
+      if (this.isSwimming) {
+        // Swimming in pond: keep head & shoulders above WATER_LEVEL, tilt forward when moving
+        const swimBob = Math.sin(this.gaitPhase * 2.2) * 0.035;
+        this.gaitPhase += dt * (speed > 0.3 ? 3.2 : 1.5);
+        this.root.position.y = WATER_LEVEL - 0.14 + swimBob;
+        this.modelAnchor.position.y = -0.34;
+        if (speed > 0.35) {
+          this.modelAnchor.rotation.x = THREE.MathUtils.lerp(this.modelAnchor.rotation.x, 0.82, Math.min(1, dt * 8));
+          this.modelAnchor.rotation.z = Math.sin(this.gaitPhase * 2.0) * 0.14;
+          if (this.idleAction) this.idleAction.setEffectiveWeight(0.15);
+          if (this.runAction) {
+            this.runAction.setEffectiveWeight(0.85);
+            this.runAction.setEffectiveTimeScale(0.75);
+          }
+        } else {
+          this.modelAnchor.rotation.x = THREE.MathUtils.lerp(this.modelAnchor.rotation.x, 0.08, Math.min(1, dt * 8));
+          this.modelAnchor.rotation.z = THREE.MathUtils.lerp(this.modelAnchor.rotation.z, 0, Math.min(1, dt * 8));
+          if (this.idleAction) this.idleAction.setEffectiveWeight(1);
+          if (this.runAction) this.runAction.setEffectiveWeight(0);
+        }
+        this.mixer?.update(dt);
+        return;
+      }
       if (this.isSitting) {
         // Upright seated pose: lower modelAnchor so hips rest flush on the 0.50m bench seat
         this.root.position.y = groundY;

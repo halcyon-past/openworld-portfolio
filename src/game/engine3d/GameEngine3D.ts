@@ -58,6 +58,8 @@ export class GameEngine3D {
   public onTourChange?: (active: boolean) => void;
   public onGoalChange?: (goals: number) => void;
   public onCharactersReady?: () => void;
+  public onSwimPrompt?: () => void;
+  public isSwimming = false;
 
   public isTourActive = false;
   private tourStep = 0;
@@ -584,8 +586,55 @@ export class GameEngine3D {
     soundManager.playWarp();
   }
 
+  public isAtPondSouthShore(): boolean {
+    return (
+      !this.isSwimming &&
+      this.playerPos.x >= 3.4 &&
+      this.playerPos.x <= 8.6 &&
+      this.playerPos.z >= 55.4 &&
+      this.playerPos.z <= 57.6
+    );
+  }
+
+  public isAtPondSouthExit(): boolean {
+    return (
+      this.isSwimming &&
+      this.playerPos.x >= 3.6 &&
+      this.playerPos.x <= 8.4 &&
+      this.playerPos.z >= 54.4
+    );
+  }
+
+  public enterPond() {
+    this.isSwimming = true;
+    if (this.playerRig) this.playerRig.isSwimming = true;
+    this.clickTarget = null;
+    this.playerPos.set(6.0, WATER_LEVEL, 54.6);
+    this.playerYaw = Math.PI; // face North into the pond
+    soundManager.playSelect();
+  }
+
+  public exitPond() {
+    this.isSwimming = false;
+    if (this.playerRig) this.playerRig.isSwimming = false;
+    this.clickTarget = null;
+    const exitX = THREE.MathUtils.clamp(this.playerPos.x, 4.2, 7.8);
+    this.playerPos.set(exitX, getTerrainHeight(exitX, 56.5), 56.5);
+    this.playerYaw = 0; // face South onto shore
+    soundManager.playSelect();
+  }
+
   private handleInteract() {
     if (this.isDialogueActive || this.isModalActive) return;
+
+    if (this.isAtPondSouthExit()) {
+      this.exitPond();
+      return;
+    }
+    if (this.isAtPondSouthShore()) {
+      this.onSwimPrompt?.();
+      return;
+    }
 
     const tile = worldToTile(this.playerPos.x, this.playerPos.z);
     const dir = this.state.player.direction;
@@ -996,20 +1045,28 @@ export class GameEngine3D {
       this.playerPos.x += worldDirX * this.playerSpeed * dt;
       this.playerPos.z += worldDirZ * this.playerSpeed * dt;
 
-      const npcList = Array.from(this.npcRigs.values()).map((n) => ({
-        x: n.pos.x,
-        z: n.pos.z,
-        radius: 0.45,
-      }));
-      const hitWall = this.collisionWorld.resolvePlayerMovement(this.playerPos, 0.42, npcList);
-      actualSpeed = Math.hypot(this.playerPos.x - prevX, this.playerPos.z - prevZ) / Math.max(0.001, dt);
+      if (this.isSwimming) {
+        // Keep player inside the organic pond water; can only exit from the south dock via Enter/Space
+        this.playerPos.x = THREE.MathUtils.clamp(this.playerPos.x, 2.8, 9.0);
+        this.playerPos.z = THREE.MathUtils.clamp(this.playerPos.z, 43.2, 55.2);
+        this.playerPos.y = WATER_LEVEL;
+        actualSpeed = Math.hypot(this.playerPos.x - prevX, this.playerPos.z - prevZ) / Math.max(0.001, dt);
+      } else {
+        const npcList = Array.from(this.npcRigs.values()).map((n) => ({
+          x: n.pos.x,
+          z: n.pos.z,
+          radius: 0.45,
+        }));
+        const hitWall = this.collisionWorld.resolvePlayerMovement(this.playerPos, 0.42, npcList);
+        actualSpeed = Math.hypot(this.playerPos.x - prevX, this.playerPos.z - prevZ) / Math.max(0.001, dt);
 
-      if (hitWall && actualSpeed < 0.4 && this.elapsed - this.lastBumpTime > 0.45) {
-        soundManager.playBump();
-        this.lastBumpTime = this.elapsed;
+        if (hitWall && actualSpeed < 0.4 && this.elapsed - this.lastBumpTime > 0.45) {
+          soundManager.playBump();
+          this.lastBumpTime = this.elapsed;
+        }
+
+        this.playerPos.y = getTerrainHeight(this.playerPos.x, this.playerPos.z);
       }
-
-      this.playerPos.y = getTerrainHeight(this.playerPos.x, this.playerPos.z);
     } else {
       this.playerSpeed = 0;
     }
@@ -1067,7 +1124,11 @@ export class GameEngine3D {
         }
       }
 
-      if (standingDoor && standingDoor.targetModal && standingDoor.type !== 'tv') {
+      if (this.isAtPondSouthExit()) {
+        nextPrompt = 'Press [ENTER / SPACE] to climb out of the Pond';
+      } else if (this.isAtPondSouthShore()) {
+        nextPrompt = 'Press [ENTER / SPACE] to swim in the Pond';
+      } else if (standingDoor && standingDoor.targetModal && standingDoor.type !== 'tv') {
         nextPrompt = `Press [ENTER / SPACE] to enter ${standingDoor.name}`;
       } else if (nearNpc) {
         nextPrompt = `Press [ENTER / SPACE] to talk to ${nearNpc.name}`;
@@ -1200,22 +1261,51 @@ export class GameEngine3D {
       this.env.waterNormalTex.offset.x = (this.elapsed * 0.035) % 1;
       this.env.waterNormalTex.offset.y = (this.elapsed * 0.022) % 1;
 
-      // Swimming ducks
+      // Swimming ducks (flee from player whenever player is swimming in the pond)
       for (const d of this.env.ducks) {
+        let fleeSpeedMult = 1;
+        const playerDist = this.isSwimming
+          ? Math.hypot(d.x - this.playerPos.x, d.z - this.playerPos.z)
+          : Infinity;
+
+        if (this.isSwimming && playerDist < 7.5) {
+          fleeSpeedMult = 2.8;
+          const safeDist = Math.max(0.05, playerDist);
+          const awayX = (d.x - this.playerPos.x) / safeDist;
+          const awayZ = (d.z - this.playerPos.z) / safeDist;
+          // Add slight tangential drift so ducks don't get stuck in pond corners
+          const tanX = -awayZ * 0.35;
+          const tanZ = awayX * 0.35;
+          d.targetX = THREE.MathUtils.clamp(d.x + (awayX + tanX) * 3.5, 2.6, 9.3);
+          d.targetZ = THREE.MathUtils.clamp(d.z + (awayZ + tanZ) * 3.5, 42.6, 55.1);
+        }
+
         const dx = d.targetX - d.x;
         const dz = d.targetZ - d.z;
         const dist = Math.hypot(dx, dz);
-        if (dist < 0.4) {
+        if (dist < 0.4 && !(this.isSwimming && playerDist < 7.5)) {
           d.targetX = 2.8 + Math.random() * 6.0;
-          d.targetZ = 43.5 + Math.random() * 13.0;
-        } else {
-          d.x += (dx / dist) * d.speed * dt;
-          d.z += (dz / dist) * d.speed * dt;
+          d.targetZ = 43.0 + Math.random() * 11.5;
+        } else if (dist > 0.05) {
+          d.x = THREE.MathUtils.clamp(d.x + (dx / dist) * d.speed * fleeSpeedMult * dt, 2.8, 9.0);
+          d.z = THREE.MathUtils.clamp(d.z + (dz / dist) * d.speed * fleeSpeedMult * dt, 43.2, 55.0);
           const targetAngle = Math.atan2(-dz, dx);
           d.group.rotation.y = targetAngle;
         }
+        // Keep fleeing ducks separated so they never overlap in corners
+        for (const other of this.env.ducks) {
+          if (other === d) continue;
+          const ox = d.x - other.x;
+          const oz = d.z - other.z;
+          const od = Math.hypot(ox, oz);
+          if (od < 0.75 && od > 0.001) {
+            const push = (0.75 - od) * 0.5;
+            d.x = THREE.MathUtils.clamp(d.x + (ox / od) * push, 2.8, 9.0);
+            d.z = THREE.MathUtils.clamp(d.z + (oz / od) * push, 43.2, 55.0);
+          }
+        }
         d.group.position.set(d.x, WATER_LEVEL + 0.04 + Math.sin(this.elapsed * 3.2 + d.phase) * 0.015, d.z);
-        const rScale = 1 + ((this.elapsed * 0.9 + d.phase) % 1.4);
+        const rScale = 1 + ((this.elapsed * (fleeSpeedMult > 1 ? 1.8 : 0.9) + d.phase) % 1.4);
         d.rippleMesh.scale.setScalar(rScale);
       }
 

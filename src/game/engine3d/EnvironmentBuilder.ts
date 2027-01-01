@@ -525,9 +525,9 @@ export function buildEnvironment(
 
   // 4. South-West Lake (Planar Reflector + Animated Waves + Underwater Caustics + Flow-Map)
   const lakeW = 4.2 * TILE_SIZE_3D;
-  const lakeH = 8.2 * TILE_SIZE_3D;
+  const lakeH = 7.2 * TILE_SIZE_3D;
   const lakeCenterX = 3.0 * TILE_SIZE_3D;
-  const lakeCenterZ = 25.0 * TILE_SIZE_3D;
+  const lakeCenterZ = 24.5 * TILE_SIZE_3D;
 
   let waterReflector: Reflector | null = null;
   if (enableWaterReflections) {
@@ -1395,6 +1395,23 @@ export function buildEnvironment(
     bg.position.set(wp.x, getTerrainHeight(wp.x, wp.z), wp.z);
     scene.add(bg);
   });
+
+  // 9b. Wooden Swim Entry Dock on South Shore of Pond (x=6.0, z=56.05)
+  const dockGroup = new THREE.Group();
+  const dockDeck = new THREE.Mesh(track(createBeveledBox(2.2, 0.12, 1.3, 0.02, 1)), benchMat);
+  dockDeck.position.set(0, 0.12, 0);
+  dockDeck.castShadow = true;
+  dockDeck.receiveShadow = true;
+  dockGroup.add(dockDeck);
+  const dockPostGeom = track(createBeveledBox(0.14, 0.45, 0.14, 0.02, 1));
+  for (const [px, pz] of [[-0.95, -0.52], [0.95, -0.52], [-0.95, 0.52], [0.95, 0.52]]) {
+    const post = new THREE.Mesh(dockPostGeom, tvSteelMat);
+    post.position.set(px, 0.22, pz);
+    post.castShadow = true;
+    dockGroup.add(post);
+  }
+  dockGroup.position.set(6.0, 0, 56.05);
+  scene.add(dockGroup);
 
   // 10. Load Custom Sculta GLB Hero Props + Pikachu
   const footballMesh = new THREE.Group();
