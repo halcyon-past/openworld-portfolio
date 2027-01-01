@@ -147,8 +147,8 @@ export const TopHUD: React.FC<TopHUDProps> = ({
             <rect x="17" y="14" width="4" height="3" fill="#2563eb" stroke="#93c5fd" strokeWidth="0.35" />
             {/* Arcade */}
             <rect x="26" y="14" width="4" height="3" fill="#7c3aed" stroke="#c4b5fd" strokeWidth="0.35" />
-            {/* Silicon Gym */}
-            <rect x="14" y="22" width="5" height="4" fill="#ea580c" stroke="#fdba74" strokeWidth="0.35" />
+            {/* Silicon Gym (pushed back to y: 23..26) */}
+            <rect x="14" y="23" width="5" height="4" fill="#ea580c" stroke="#fdba74" strokeWidth="0.35" />
 
             {/* Fountain & Giant TV landmarks */}
             <circle cx="12" cy="6.5" r="0.9" fill="#38bdf8" />

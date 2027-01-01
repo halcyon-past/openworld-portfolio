@@ -105,7 +105,7 @@ export class TileMap {
 
     // 6. Signposts
     const signs: [number, number][] = [
-      [8, 8], [15, 8], [10, 18], [22, 18], [15, 27]
+      [8, 8], [15, 8], [10, 18], [22, 18], [14, 21]
     ];
     for (const [sx, sy] of signs) {
       this.grid[sy][sx] = { type: 'sign', solid: true };
@@ -122,8 +122,8 @@ export class TileMap {
     this.markSolidBox(17, 14, 4, 3);
     // Arcade (4x3): x: 26..29, y: 14..16
     this.markSolidBox(26, 14, 4, 3);
-    // Gym (5x4): x: 14..18, y: 22..25
-    this.markSolidBox(14, 22, 5, 4);
+    // Gym (5x4, facing North toward city): x: 14..18, y: 23..26
+    this.markSolidBox(14, 23, 5, 4);
 
     // 8. Mark minimal accurate solid footprints for new interactive town scenery
     // Mega Jumbotron TV: exactly 3x1 pillar base at x: 11..13, y: 14 (rows 12, 13, 15, 16, 17, 18 completely open!)
@@ -215,12 +215,12 @@ export class TileMap {
           "Choose a retro minigame: Developer Speed Test or Minimalist Python Snake!"
         ]
       },
-      // Silicon Gym door trigger (x: 16, y: 26)
+      // Silicon Gym door trigger (North-facing entrance at x: 16, y: 22)
       {
         id: 'gym_door',
         name: "Silicon Gym (BMS Arena)",
         x: 16,
-        y: 26,
+        y: 22,
         type: 'gym',
         targetModal: 'gymbattle',
         dialogueText: [
@@ -281,8 +281,8 @@ export class TileMap {
       {
         id: 'sign_gym',
         name: 'Notice Board',
-        x: 15,
-        y: 27,
+        x: 14,
+        y: 21,
         type: 'sign',
         dialogueText: [
           "NOTICE: Silicon Gym - Bristol Myers Squibb.",
@@ -432,8 +432,8 @@ export class TileMap {
         id: 'npc_gymlead',
         name: 'Aritro Saha (Tech Lead)',
         x: 17,
-        y: 27,
-        direction: 'down',
+        y: 21,
+        direction: 'up',
         spriteType: 'gymleader',
         isMoving: false,
         interactable: true,

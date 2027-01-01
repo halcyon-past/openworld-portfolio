@@ -67,7 +67,7 @@ export const TownMapModal: React.FC<TownMapModalProps> = ({ onWarp, onClose }) =
       zone: 'South Enterprise Summit',
       desc: "Playable Turn-Based Gym Battle against Leader Aritro, Quarantine, and Lambda-Spark!",
       x: 16,
-      y: 27,
+      y: 22,
       color: '#f59e0b',
       icon: '⚡'
     },

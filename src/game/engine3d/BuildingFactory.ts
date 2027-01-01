@@ -864,7 +864,9 @@ export function buildAllTownBuildings(
     addPokeballCrest(g, 0, 5.25, d / 2 + 0.78, 0.52);
     addSignboard(g, 0, 4.15, d / 2 + 0.80, 4.9, 0.78, 'SILICON GYM • BMS', '8 BADGES • BOSS BATTLE', '#451a03', '#fef3c7', '#f59e0b');
 
-    g.position.set(16.5 * TILE_SIZE_3D, 0, 24.0 * TILE_SIZE_3D);
+    // Face North (-Z) toward Town Square and push back 1 tile (y: 23..26)
+    g.rotation.y = Math.PI;
+    g.position.set(16.5 * TILE_SIZE_3D, 0, 25.0 * TILE_SIZE_3D);
     scene.add(g);
   }
 

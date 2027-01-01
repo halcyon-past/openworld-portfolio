@@ -902,7 +902,7 @@ export function buildEnvironment(
     [10.2, 5.2], [13.8, 5.2],
     [18.6, 7.2], [24.2, 7.2],
     [4.6, 17.2], [8.8, 17.2],
-    [13.6, 26.2], [19.4, 26.2],
+    [13.6, 23.2], [19.4, 23.2],
   ];
   decorBushes.forEach(([bx, bz], i) => {
     const wx = bx * TILE_SIZE_3D;
@@ -1575,7 +1575,7 @@ export function buildEnvironment(
     scene.add(centerMon);
 
     const gymMon = centerMon.clone();
-    gymMon.position.set(13.6 * TILE_SIZE_3D, 0, 25.5 * TILE_SIZE_3D);
+    gymMon.position.set(13.6 * TILE_SIZE_3D, 0, 22.8 * TILE_SIZE_3D);
     scene.add(gymMon);
   });
 
@@ -1624,7 +1624,7 @@ export function buildEnvironment(
     { coords: [15, 8], title: 'AI RESEARCH LAB', l1: 'LangGraph & Gemini', l2: 'Trainer Card Inside', accent: '#0f766e' },
     { coords: [10, 18], title: 'TOWN SQUARE', l1: 'Pokédex Projects Hub', l2: 'Jumbotron Showcase', accent: '#be123c' },
     { coords: [22, 18], title: 'TECH & ARCADE', l1: 'Skills Mart & Games', l2: 'Snake & Speed Test', accent: '#7c3aed' },
-    { coords: [15, 27], title: 'SILICON GYM', l1: 'BMS Arena • 8 Badges', l2: 'Challenge Aritro!', accent: '#b45309' },
+    { coords: [14, 21], title: 'SILICON GYM', l1: 'BMS Arena • 8 Badges', l2: 'Challenge Aritro!', accent: '#b45309' },
   ];
 
   signs.forEach(({ coords: [sx, sy], title, l1, l2, accent }) => {
@@ -2272,15 +2272,15 @@ export function buildEnvironment(
 
   // 14. Warm Building Porch Lights (all 6 buildings so doors & nearby NPCs are well-lit at dusk/night)
   const porchLanternGeom = track(new THREE.BoxGeometry(0.24, 0.32, 0.24));
-  const porchCoords: Array<[number, number, number]> = [
-    [5.0, 7.35, 2.7],   // Aritro's House (illuminates Pikachu & entrance)
-    [21.0, 7.35, 2.8],  // AI Research Lab (illuminates Minato & entrance)
-    [7.2, 17.35, 2.8],  // Innovation Projects Center (illuminates Sakura & entrance)
-    [18.8, 17.35, 2.8], // Tech Stack Mart (illuminates Hinata & entrance)
-    [28.0, 17.35, 2.8], // Developer Arcade Corner (illuminates Naruto & entrance)
-    [16.5, 26.35, 3.0], // Silicon Gym (illuminates Aritro & entrance)
+  const porchCoords: Array<[number, number, number, number]> = [
+    [5.0, 7.35, 2.7, 1],    // Aritro's House (illuminates Pikachu & entrance)
+    [21.0, 7.35, 2.8, 1],   // AI Research Lab (illuminates Minato & entrance)
+    [7.2, 17.35, 2.8, 1],   // Innovation Projects Center (illuminates Sakura & entrance)
+    [18.8, 17.35, 2.8, 1],  // Tech Stack Mart (illuminates Hinata & entrance)
+    [28.0, 17.35, 2.8, 1],  // Developer Arcade Corner (illuminates Naruto & entrance)
+    [16.5, 22.65, 3.0, -1], // Silicon Gym (facing North toward Town Square, illuminates Aritro & entrance)
   ];
-  porchCoords.forEach(([px, pz, py]) => {
+  porchCoords.forEach(([px, pz, py, dirZ]) => {
     const wx = px * TILE_SIZE_3D;
     const wz = pz * TILE_SIZE_3D;
     const wy = getTerrainHeight(wx, wz);
@@ -2289,7 +2289,7 @@ export function buildEnvironment(
     scene.add(lantern);
 
     const pLight = new THREE.PointLight('#ffd27d', 0, 15, 1.45);
-    pLight.position.set(wx, wy + py - 0.15, wz + 0.6);
+    pLight.position.set(wx, wy + py - 0.15, wz + dirZ * 0.6);
     lampLights.push(pLight);
     scene.add(pLight);
   });

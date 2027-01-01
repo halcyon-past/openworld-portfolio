@@ -65,7 +65,8 @@ export class CollisionWorld {
     this.addTileBox('bldg_center', 5, 14, 4, 3, 5.5, 'building');
     this.addTileBox('bldg_mart', 17, 14, 4, 3, 5.2, 'building');
     this.addTileBox('bldg_arcade', 26, 14, 4, 3, 5.4, 'building');
-    this.addTileBox('bldg_gym', 14, 22, 5, 4, 6.2, 'building');
+    // Gym (5x4, pushed back to y: 23..26, facing North toward city)
+    this.addTileBox('bldg_gym', 14, 23, 5, 4, 6.2, 'building');
 
     // 3. South-West Lake water border (tx: 1..4, ty: 21..28)
     this.addTileBox('lake_sw', 1, 21, 4, 8, 0.2, 'water', 0.08);
@@ -91,7 +92,7 @@ export class CollisionWorld {
 
     // 6. Signposts
     const signs: [number, number][] = [
-      [8, 8], [15, 8], [10, 18], [22, 18], [15, 27]
+      [8, 8], [15, 8], [10, 18], [22, 18], [14, 21]
     ];
     signs.forEach(([sx, sy], i) => {
       this.addTileBox(`sign_${i}`, sx, sy, 1, 1, 1.8, 'prop', 0.45);

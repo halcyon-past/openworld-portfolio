@@ -433,7 +433,7 @@ export class GameEngine3D {
 
   public tourPrev() {
     if (!this.isTourActive) return;
-    const majorIndices = [0, 3, 4, 7, 11];
+    const majorIndices = [0, 3, 4, 7, 9];
     const prevIdx = majorIndices.slice().reverse().find((i) => i < this.tourStep);
     this.tourStep = prevIdx !== undefined ? prevIdx : majorIndices[0];
     this.tourPauseTimer = 0;
@@ -444,7 +444,7 @@ export class GameEngine3D {
 
   public tourNext() {
     if (!this.isTourActive) return;
-    const majorIndices = [0, 3, 4, 7, 11];
+    const majorIndices = [0, 3, 4, 7, 9];
     const nextIdx = majorIndices.find((i) => i > this.tourStep);
     if (nextIdx !== undefined) {
       this.tourStep = nextIdx;
@@ -899,10 +899,7 @@ export class GameEngine3D {
         { x: 15, y: 10 },
         { x: 21, y: 8, label: 'AI Research Lab — LangGraph, Gemini & Trainer Card' },
         { x: 15, y: 10 },
-        { x: 15, y: 20 },
-        { x: 20, y: 20 },
-        { x: 20, y: 27 },
-        { x: 16, y: 27, label: 'Silicon Gym (BMS Arena) — Engineering Achievements' },
+        { x: 16, y: 22, label: 'Silicon Gym (BMS Arena) — Engineering Achievements' },
       ];
       const stop = tourStops[this.tourStep % tourStops.length];
       const targetWp = tileToWorld(stop.x, stop.y);

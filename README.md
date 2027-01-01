@@ -41,7 +41,7 @@ An interactive **3D open-world developer portfolio** set in **Pallet Cloud**, bu
 | **🏥 Innovation Projects Center** | `x: 5..8, y: 14..16` | Domed crimson center; opens full project showcase (*Byakugan Scan*, *SutraKey*, *Quarantine*, *Structurify*, *PAWsitive*, *GlideConnect*, *Luffy Laser Dodge*, *EduHelper*). |
 | **🛒 Tech Stack Mart** | `x: 17..20, y: 14..16` | Interactive skills & tech stack requisition cart with email dispatch. |
 | **🕹️ Developer Arcade Corner** | `x: 26..29, y: 14..16` | Neon-trimmed arcade; play **Developer Speed Typing** and **Minimalist Python Snake**. |
-| **🏟️ Silicon Gym (BMS Arena)** | `x: 14..18, y: 22..25` | 6-column arena with floodlights; challenge **Aritro Saha** & inspect 8 Engineering Badges. |
+| **🏟️ Silicon Gym (BMS Arena)** | `x: 14..18, y: 23..26` | 6-column arena facing the plaza with floodlights; challenge **Aritro Saha** & inspect 8 Engineering Badges. |
 | **📺 Town Square Mega Jumbotron** | `x: 11..13, y: 14` | `1024×600` anti-glare display cycling live project previews (click screen directly or press `Enter`/`Space`). |
 | **⛲ Wishing Fountain & 🪑 Benches** | `x: 11..12, y: 6` & benches | Flowing fountain streams + sit down on any park bench by pressing `Enter`/`Space` in front of it. |
 
