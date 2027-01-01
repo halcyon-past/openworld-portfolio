@@ -9,20 +9,21 @@ interface StartMenuProps {
   onClose: () => void;
 }
 
+const MENU_ITEMS = [
+  { id: 'pokedex', label: 'POKÉDEX', desc: 'Projects & Innovations', icon: BookOpen, color: 'text-red-500' },
+  { id: 'gymbattle', label: 'SILICON GYM', desc: 'Boss Battle Leader Aritro', icon: Zap, color: 'text-amber-400' },
+  { id: 'trainercard', label: 'TRAINER CARD', desc: 'About Me & 8 Badges', icon: User, color: 'text-sky-500' },
+  { id: 'bag', label: 'BAG', desc: 'Skills & Tech Stack', icon: Briefcase, color: 'text-amber-500' },
+  { id: 'townmap', label: 'TOWN MAP', desc: 'Fast Travel & Warps', icon: MapPin, color: 'text-emerald-500' },
+  { id: 'arcade', label: 'ARCADE', desc: 'Playable Minigames', icon: Gamepad2, color: 'text-purple-500' },
+  { id: 'save', label: 'SAVE', desc: 'Record Game Progress', icon: Save, color: 'text-blue-500' },
+  { id: 'settings', label: 'SETTINGS', desc: 'Audio & Visual Options', icon: Settings, color: 'text-teal-500' },
+  { id: 'exit', label: 'EXIT', desc: 'Close Start Menu', icon: X, color: 'text-slate-400' },
+];
+
 export const StartMenu: React.FC<StartMenuProps> = ({ onSelect, onClose }) => {
   const [selectedIndex, setSelectedIndex] = useState(0);
-
-  const menuItems = [
-    { id: 'pokedex', label: 'POKÉDEX', desc: 'Projects & Innovations', icon: BookOpen, color: 'text-red-500' },
-    { id: 'gymbattle', label: 'SILICON GYM', desc: 'Boss Battle Leader Aritro', icon: Zap, color: 'text-amber-400' },
-    { id: 'trainercard', label: 'TRAINER CARD', desc: 'About Me & 8 Badges', icon: User, color: 'text-sky-500' },
-    { id: 'bag', label: 'BAG', desc: 'Skills & Tech Stack', icon: Briefcase, color: 'text-amber-500' },
-    { id: 'townmap', label: 'TOWN MAP', desc: 'Fast Travel & Warps', icon: MapPin, color: 'text-emerald-500' },
-    { id: 'arcade', label: 'ARCADE', desc: 'Playable Minigames', icon: Gamepad2, color: 'text-purple-500' },
-    { id: 'save', label: 'SAVE', desc: 'Record Game Progress', icon: Save, color: 'text-blue-500' },
-    { id: 'settings', label: 'SETTINGS', desc: 'Audio & Visual Options', icon: Settings, color: 'text-teal-500' },
-    { id: 'exit', label: 'EXIT', desc: 'Close Start Menu', icon: X, color: 'text-slate-400' },
-  ];
+  const menuItems = MENU_ITEMS;
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {

@@ -30,12 +30,12 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "Aritro Saha | Pokémon RPG Portfolio",
+    default: "Aritro Saha | 3D Open-World Portfolio",
     template: "%s | Aritro Saha Portfolio",
   },
   description:
-    "Play through the interactive open-world retro Pokémon RPG portfolio of Aritro Saha (Software Engineer 1 at Bristol Myers Squibb & Hack4Bengal 3.0 Winner). Explore full-stack and data science projects, skills, 8 Gym Badges, and playable minigames.",
-  applicationName: "Aritro Saha Pokémon RPG Portfolio",
+    "Explore the interactive 3D open-world portfolio of Aritro Saha (Software Engineer 1 at Bristol Myers Squibb & Hack4Bengal 3.0 Winner) built with Three.js, Next.js, and TypeScript. Discover full-stack and AI projects, skills, interactive buildings, and playable minigames.",
+  applicationName: "Aritro Saha 3D Open-World Portfolio",
   authors: [{ name: "Aritro Saha", url: "https://www.aritro.cloud/" }],
   creator: "Aritro Saha",
   publisher: "Aritro Saha",
@@ -46,9 +46,9 @@ export const metadata: Metadata = {
     "Aritro Saha Portfolio",
     "Aritro Saha BMS",
     "Aritro Saha Bristol Myers Squibb",
-    "Pokemon RPG Portfolio",
-    "Pokemon Developer Portfolio",
-    "RPG Portfolio",
+    "3D Open-World Portfolio",
+    "Three.js Developer Portfolio",
+    "Open World Portfolio",
     "Interactive Portfolio",
     "Software Engineer 1",
     "Bristol Myers Squibb",
@@ -83,9 +83,9 @@ export const metadata: Metadata = {
     ],
   },
   openGraph: {
-    title: "Aritro Saha | Pokémon RPG Portfolio",
+    title: "Aritro Saha | 3D Open-World Portfolio",
     description:
-      "Step into an authentic retro Pokémon RPG open world showcasing Aritro Saha's projects, engineering achievements at Bristol Myers Squibb, and interactive developer minigames.",
+      "Explore a real-time 3D Three.js open-world portfolio showcasing Aritro Saha's projects, engineering achievements at Bristol Myers Squibb, and interactive developer minigames.",
     url: SITE_URL,
     siteName: "Aritro Saha Portfolio",
     locale: "en_US",
@@ -101,9 +101,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Aritro Saha | Pokémon RPG Portfolio",
+    title: "Aritro Saha | 3D Open-World Portfolio",
     description:
-      "Interactive retro open-world Pokémon RPG portfolio. Discover projects, experience at BMS, and playable arcade minigames.",
+      "Interactive 3D Three.js open-world portfolio. Discover projects, experience at BMS, and playable arcade minigames.",
     creator: "@halcyon_past",
     images: ["/assets/profile.webp"],
   },
@@ -218,7 +218,7 @@ const jsonLd = {
       "@type": "ProfilePage",
       "@id": `${SITE_URL}/#profilepage`,
       url: SITE_URL,
-      name: "Aritro Saha Pokémon RPG Open World Portfolio",
+      name: "Aritro Saha 3D Open-World Portfolio",
       mainEntity: {
         "@id": CANONICAL_PERSON_ID
       },
@@ -340,10 +340,10 @@ const jsonLd = {
         },
         {
           "@type": "Question",
-          name: "What is Aritro Saha's OpenWorld Pokémon RPG Portfolio?",
+          name: "What is Aritro Saha's 3D OpenWorld Portfolio?",
           acceptedAnswer: {
             "@type": "Answer",
-            text: "OpenWorld Portfolio (https://openworld.aritro.cloud) is an interactive 2.5D retro Pokémon RPG developer portfolio built from scratch with Next.js 16, React 19, and a custom 60 FPS HTML5 Canvas 2D engine. Visitors can explore Pallet Cloud, challenge Gym Leader Aritro (Lv. 99) in a turn-based battle, inspect projects in the Innovation Pokédex Center, or switch to the Executive Recruiter Dossier at https://openworld.aritro.cloud/dossier."
+            text: "OpenWorld Portfolio (https://openworld.aritro.cloud) is an interactive 3D open-world developer portfolio built with Next.js 16, React 19, TypeScript, and Three.js featuring PBR materials, ACES Filmic tone mapping, planar-reflected water, and rigged anime characters. Visitors can explore Pallet Cloud, visit Aritro at the Silicon Gym, inspect projects on the Mega Jumbotron TV or Projects Center, or switch to the Executive Recruiter Dossier at https://openworld.aritro.cloud/dossier."
           }
         },
         {
@@ -363,7 +363,7 @@ const jsonLd = {
         {
           "@type": "ListItem",
           position: 1,
-          name: "Home (Pokémon RPG Portfolio)",
+          name: "Home (3D Open-World Portfolio)",
           item: SITE_URL,
         },
         {
@@ -377,7 +377,7 @@ const jsonLd = {
     {
       "@type": "SoftwareApplication",
       "@id": `${SITE_URL}/#application`,
-      name: "Aritro Saha Open World RPG Portfolio",
+      name: "Aritro Saha 3D Open-World Portfolio",
       url: SITE_URL,
       codeRepository: "https://github.com/halcyon-past/openworld-portfolio",
       operatingSystem: "Web Browser (Desktop & Mobile)",
@@ -401,9 +401,9 @@ const jsonLd = {
       "@type": "WebSite",
       "@id": `${SITE_URL}/#website`,
       url: SITE_URL,
-      name: "Aritro Saha Pokémon RPG Portfolio",
+      name: "Aritro Saha 3D Open-World Portfolio",
       description:
-        "Interactive open-world retro Pokémon RPG portfolio of Aritro Saha.",
+        "Interactive 3D Three.js open-world portfolio of Aritro Saha.",
       author: {
         "@id": CANONICAL_PERSON_ID,
       },

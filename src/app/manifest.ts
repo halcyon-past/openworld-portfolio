@@ -2,10 +2,10 @@ import type { MetadataRoute } from 'next';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'Aritro Saha | Pokémon RPG Portfolio',
-    short_name: 'Aritro RPG',
-    id: 'aritro-saha-rpg-portfolio',
-    description: 'Interactive open-world Pokémon RPG portfolio of Aritro Saha (Software Engineer 1 @ BMS).',
+    name: 'Aritro Saha | 3D Open-World Portfolio',
+    short_name: 'Aritro World',
+    id: 'aritro-saha-openworld-portfolio',
+    description: 'Interactive 3D open-world portfolio of Aritro Saha (Software Engineer 1 @ BMS).',
     start_url: '/',
     display: 'standalone',
     orientation: 'any',

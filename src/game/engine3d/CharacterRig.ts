@@ -1,0 +1,396 @@
+import * as THREE from 'three';
+import { GLTFLoader, GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
+import * as SkeletonUtils from 'three/examples/jsm/utils/SkeletonUtils.js';
+import { getTerrainHeight, getTerrainNormal } from './constants';
+
+export type CharacterAppearance =
+  | 'player'
+  | 'scientist'
+  | 'nurse'
+  | 'clerk'
+  | 'gymleader'
+  | 'arcade'
+  | 'pet';
+
+const NPC_MODEL_PATHS: Record<Exclude<CharacterAppearance, 'player' | 'pet'>, string> = {
+  gymleader: '/models/kakashi.glb', // Aritro Saha (Tech Lead) -> Kakashi Hatake
+  nurse: '/models/sakura.glb',      // Nurse Joy -> Sakura Haruno
+  scientist: '/models/minato.glb',  // Prof. Oak -> Minato Namikaze
+  clerk: '/models/hinata.glb',      // Mart Clerk -> Hinata Hyuga
+  arcade: '/models/naruto.glb',     // Arcade Host -> Naruto Uzumaki
+};
+
+const dracoLoader = new DRACOLoader();
+dracoLoader.setDecoderPath('/draco/');
+const loader = new GLTFLoader();
+loader.setDRACOLoader(dracoLoader);
+const gltfCache = new Map<string, Promise<GLTF>>();
+
+function loadCachedGLTF(path: string): Promise<GLTF> {
+  let p = gltfCache.get(path);
+  if (!p) {
+    p = loader.loadAsync(path);
+    gltfCache.set(path, p);
+  }
+  return p;
+}
+
+interface BoneControl {
+  bone: THREE.Object3D;
+  restQuat: THREE.Quaternion;
+  parentXAxis: THREE.Vector3;
+  parentYAxis: THREE.Vector3;
+  parentZAxis: THREE.Vector3;
+}
+
+export class CharacterRig {
+  public readonly root = new THREE.Group();
+  private readonly modelAnchor = new THREE.Group();
+  private readonly appearance: CharacterAppearance;
+
+  private mixer: THREE.AnimationMixer | null = null;
+  private idleAction: THREE.AnimationAction | null = null;
+  private runAction: THREE.AnimationAction | null = null;
+  private bones: Record<string, BoneControl> = {};
+  public isSitting = false;
+
+  private gaitPhase = 0;
+  private prevYaw = 0;
+  private prevSpeed = 0;
+  private smoothLeanPitch = 0;
+  private smoothLeanRoll = 0;
+  private smoothHipY = 0;
+  private footInitialized = false;
+
+  private readonly _tmpN = new THREE.Vector3();
+  private readonly _q1 = new THREE.Quaternion();
+  private readonly _q2 = new THREE.Quaternion();
+
+  constructor(appearance: CharacterAppearance, loadDelayMs = 0) {
+    this.appearance = appearance;
+
+    const shadowDisc = new THREE.Mesh(
+      new THREE.CircleGeometry(0.42, 24),
+      new THREE.MeshBasicMaterial({ color: '#000000', transparent: true, opacity: 0.28, depthWrite: false })
+    );
+    shadowDisc.rotation.x = -Math.PI / 2;
+    shadowDisc.position.y = 0.02;
+    this.root.add(shadowDisc);
+    this.root.add(this.modelAnchor);
+
+    if (loadDelayMs > 0) {
+      setTimeout(() => this.loadRiggedModel(), loadDelayMs);
+    } else {
+      this.loadRiggedModel();
+    }
+  }
+
+  private normalizeLitMaterials(root: THREE.Object3D) {
+    root.traverse((obj) => {
+      if ((obj as THREE.Mesh).isMesh) {
+        const mesh = obj as THREE.Mesh;
+        if (!mesh.visible) return;
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+
+        const srcMat = Array.isArray(mesh.material) ? mesh.material[0] : mesh.material;
+        const map = (srcMat as THREE.MeshStandardMaterial | undefined)?.map || null;
+        if (map) {
+          map.colorSpace = THREE.SRGBColorSpace;
+        }
+        mesh.material = new THREE.MeshStandardMaterial({
+          map,
+          color: map ? new THREE.Color('#dfdfdf') : new THREE.Color('#cccccc'),
+          roughness: 0.78,
+          metalness: 0.02,
+          envMapIntensity: 0.45,
+        });
+      }
+    });
+  }
+
+  private normalizeHeight(model: THREE.Object3D, targetHeight = 1.72) {
+    model.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(model);
+    const size = new THREE.Vector3();
+    box.getSize(size);
+    if (size.y > 0.001) {
+      const s = targetHeight / size.y;
+      model.scale.setScalar(s);
+      model.updateMatrixWorld(true);
+      const box2 = new THREE.Box3().setFromObject(model);
+      model.position.y -= box2.min.y;
+    }
+  }
+
+  private async loadRiggedModel() {
+    try {
+      if (this.appearance === 'pet') {
+        const gltf = await loadCachedGLTF('/models/pikachu.glb');
+        const clone = SkeletonUtils.clone(gltf.scene);
+        clone.scale.setScalar(0.75);
+        clone.traverse((obj) => {
+          if ((obj as THREE.Mesh).isMesh) {
+            obj.castShadow = true;
+            obj.receiveShadow = true;
+          }
+        });
+        this.modelAnchor.add(clone);
+        return;
+      }
+
+      if (this.appearance === 'player') {
+        const gltf = await loadCachedGLTF('/models/luffy.glb');
+        const luffy = SkeletonUtils.clone(gltf.scene);
+        const hiddenNodeNames = new Set([
+          'Object_8',  // face_attack
+          'Object_9',  // face_damage
+          'Object_14', // l_ele_arm
+          'Object_15', // l_hand_close
+          'Object_17', // l_sp_fore_arm
+          'Object_20', // r_ele_arm
+          'Object_21', // r_hand_close
+          'Object_24', // r_sp_fore_arm
+        ]);
+        luffy.traverse((obj) => {
+          if ((obj as THREE.Mesh).isMesh && hiddenNodeNames.has(obj.name)) {
+            obj.visible = false;
+          }
+        });
+        this.normalizeLitMaterials(luffy);
+        this.normalizeHeight(luffy, 1.72);
+        this.modelAnchor.add(luffy);
+        luffy.updateMatrixWorld(true);
+
+        // Bind Luffy's thigh & knee bones for proper upright bench sitting
+        const anchorInvL = new THREE.Quaternion();
+        this.modelAnchor.getWorldQuaternion(anchorInvL).invert();
+        for (const bn of ['l_leg1_ik_joint_07', 'l_leg2_ik_joint_08', 'r_leg1_ik_joint_022', 'r_leg2_ik_joint_023']) {
+          const bone = luffy.getObjectByName(bn);
+          if (bone && bone.parent) {
+            const pwQ = new THREE.Quaternion();
+            bone.parent.getWorldQuaternion(pwQ);
+            const pInChar = anchorInvL.clone().multiply(pwQ);
+            const invP = pInChar.clone().invert();
+            this.bones[bn] = {
+              bone,
+              restQuat: bone.quaternion.clone(),
+              parentXAxis: new THREE.Vector3(1, 0, 0).applyQuaternion(invP).normalize(),
+              parentYAxis: new THREE.Vector3(0, 1, 0).applyQuaternion(invP).normalize(),
+              parentZAxis: new THREE.Vector3(0, 0, 1).applyQuaternion(invP).normalize(),
+            };
+          }
+        }
+
+        this.mixer = new THREE.AnimationMixer(luffy);
+        const idleClip = THREE.AnimationClip.findByName(gltf.animations, 'pl_luffy_2yaf01_idle_a');
+        const runClip = THREE.AnimationClip.findByName(gltf.animations, 'pl_luffy_2yaf01_run');
+        if (idleClip) {
+          this.idleAction = this.mixer.clipAction(idleClip);
+          this.idleAction.play();
+        }
+        if (runClip) {
+          this.runAction = this.mixer.clipAction(runClip);
+          this.runAction.play();
+          this.runAction.setEffectiveWeight(0);
+        }
+        return;
+      }
+
+      // Anime Male & Female NPCs (Kakashi, Sakura, Minato, Hinata, Naruto)
+      const path = NPC_MODEL_PATHS[this.appearance];
+      const gltf = await loadCachedGLTF(path);
+      const npcModel = SkeletonUtils.clone(gltf.scene);
+      this.normalizeLitMaterials(npcModel);
+      this.normalizeHeight(npcModel, 1.70);
+      this.modelAnchor.add(npcModel);
+      npcModel.updateMatrixWorld(true);
+
+      // Play native Idle animation when standing
+      this.mixer = new THREE.AnimationMixer(npcModel);
+      const idleClip = THREE.AnimationClip.findByName(gltf.animations, 'Idle') || gltf.animations[0];
+      if (idleClip) {
+        this.idleAction = this.mixer.clipAction(idleClip);
+        this.idleAction.play();
+      }
+
+      // Bind skeletal bones for natural walking & head/hand/leg procedural layering
+      const anchorInv = new THREE.Quaternion();
+      this.modelAnchor.getWorldQuaternion(anchorInv).invert();
+      const boneNames = [
+        'Hips',
+        'Spine1',
+        'Head',
+        'LeftArm',
+        'LeftForeArm',
+        'RightArm',
+        'RightForeArm',
+        'LeftUpLeg',
+        'LeftLeg',
+        'LeftFoot',
+        'RightUpLeg',
+        'RightLeg',
+        'RightFoot',
+      ];
+      for (const n of boneNames) {
+        const bone = npcModel.getObjectByName(n);
+        if (bone && bone.parent) {
+          const parentWorldQ = new THREE.Quaternion();
+          bone.parent.getWorldQuaternion(parentWorldQ);
+          const parentInChar = anchorInv.clone().multiply(parentWorldQ);
+          const invParent = parentInChar.clone().invert();
+          this.bones[n] = {
+            bone,
+            restQuat: bone.quaternion.clone(),
+            parentXAxis: new THREE.Vector3(1, 0, 0).applyQuaternion(invParent).normalize(),
+            parentYAxis: new THREE.Vector3(0, 1, 0).applyQuaternion(invParent).normalize(),
+            parentZAxis: new THREE.Vector3(0, 0, 1).applyQuaternion(invParent).normalize(),
+          };
+        }
+      }
+    } catch (err) {
+      console.error('Failed to load anime character GLB:', err);
+    }
+  }
+
+  private addCharSpaceRot(name: string, pitchX = 0, yawY = 0, rollZ = 0, overrideRest = false) {
+    const ctrl = this.bones[name];
+    if (!ctrl) return;
+    const q = ctrl.bone.quaternion;
+    if (overrideRest) {
+      q.copy(ctrl.restQuat);
+    }
+    if (rollZ !== 0) {
+      this._q1.setFromAxisAngle(ctrl.parentZAxis, rollZ);
+      q.premultiply(this._q1);
+    }
+    if (pitchX !== 0) {
+      this._q2.setFromAxisAngle(ctrl.parentXAxis, pitchX);
+      q.premultiply(this._q2);
+    }
+    if (yawY !== 0) {
+      this._q1.setFromAxisAngle(ctrl.parentYAxis, yawY);
+      q.premultiply(this._q1);
+    }
+  }
+
+  public updateLocomotion(
+    dt: number,
+    worldPos: THREE.Vector3,
+    yaw: number,
+    speed: number,
+    maxSpeed: number,
+    idleSeed = 0
+  ) {
+    if (dt <= 0) return;
+
+    const groundY = getTerrainHeight(worldPos.x, worldPos.z);
+    if (!this.footInitialized) {
+      this.smoothHipY = groundY;
+      this.prevYaw = yaw;
+      this.footInitialized = true;
+    }
+
+    this.smoothHipY = THREE.MathUtils.lerp(this.smoothHipY, groundY, Math.min(1, dt * 16));
+    this.root.position.set(worldPos.x, this.smoothHipY, worldPos.z);
+    this.root.rotation.y = yaw;
+
+    if (this.appearance === 'pet') {
+      this.gaitPhase += dt * 4.5;
+      this.modelAnchor.position.y = Math.abs(Math.sin(this.gaitPhase)) * 0.04;
+      this.modelAnchor.rotation.z = Math.sin(this.gaitPhase * 0.5) * 0.05;
+      return;
+    }
+
+    // Turn lean + acceleration pitch
+    let dYaw = yaw - this.prevYaw;
+    while (dYaw > Math.PI) dYaw -= Math.PI * 2;
+    while (dYaw < -Math.PI) dYaw += Math.PI * 2;
+    const angVel = dYaw / dt;
+    const accel = (speed - this.prevSpeed) / dt;
+    this.prevYaw = yaw;
+    this.prevSpeed = speed;
+
+    const tPitch = THREE.MathUtils.clamp(speed * 0.02 + accel * 0.008, -0.12, 0.16);
+    const tRoll = THREE.MathUtils.clamp(-angVel * 0.028 * Math.min(1, speed / 2), -0.15, 0.15);
+    this.smoothLeanPitch = THREE.MathUtils.lerp(this.smoothLeanPitch, tPitch, Math.min(1, dt * 10));
+    this.smoothLeanRoll = THREE.MathUtils.lerp(this.smoothLeanRoll, tRoll, Math.min(1, dt * 10));
+    this.modelAnchor.rotation.x = this.smoothLeanPitch;
+    this.modelAnchor.rotation.z = this.smoothLeanRoll;
+
+    if (this.appearance === 'player') {
+      if (this.isSitting) {
+        // Upright seated pose: play normal idle on upper body, bend thighs forward & knees down 90 deg
+        this.root.position.y = groundY + 0.04;
+        this.modelAnchor.rotation.set(0, 0, 0);
+        if (this.idleAction) this.idleAction.setEffectiveWeight(1);
+        if (this.runAction) this.runAction.setEffectiveWeight(0);
+        this.mixer?.update(dt);
+
+        // Pose legs in character-space sagittal plane on top of idle pose
+        this.addCharSpaceRot('l_leg1_ik_joint_07', -Math.PI * 0.45, 0, 0, false);
+        this.addCharSpaceRot('l_leg2_ik_joint_08', Math.PI * 0.45, 0, 0, false);
+        this.addCharSpaceRot('r_leg1_ik_joint_022', -Math.PI * 0.45, 0, 0, false);
+        this.addCharSpaceRot('r_leg2_ik_joint_023', Math.PI * 0.45, 0, 0, false);
+        return;
+      }
+      const runW = THREE.MathUtils.clamp(speed / 3.8, 0, 1);
+      if (this.idleAction) this.idleAction.setEffectiveWeight(1 - runW);
+      if (this.runAction) {
+        this.runAction.setEffectiveWeight(runW);
+        this.runAction.setEffectiveTimeScale(THREE.MathUtils.clamp((speed / Math.max(1, maxSpeed)) * 1.15, 0.75, 1.35));
+      }
+      this.mixer?.update(dt);
+      return;
+    }
+
+    // Anime NPCs: blend native Idle clip when standing with natural procedural walk when strolling
+    const active = THREE.MathUtils.clamp(speed / 1.1, 0, 1);
+    if (this.idleAction) {
+      this.idleAction.setEffectiveWeight(1 - active);
+    }
+    this.mixer?.update(dt);
+
+    const speedRatio = THREE.MathUtils.clamp(speed / Math.max(0.1, maxSpeed), 0, 1.2);
+    const cadence = speed > 0.12 ? 6.5 + speedRatio * 4.5 : 1.6;
+    this.gaitPhase += dt * cadence;
+    const idleTime = this.gaitPhase + idleSeed * 1.9;
+
+    const swingSin = Math.sin(this.gaitPhase);
+    const swingCos = Math.cos(this.gaitPhase);
+
+    if (active > 0.05) {
+      // Walking patrol: procedural leg, arm, hip, spine & head motion
+      this.modelAnchor.position.y = Math.abs(swingSin) * 0.025 * active;
+      this.addCharSpaceRot('Hips', 0, swingSin * 0.08 * active, swingCos * 0.02 * active, true);
+      this.addCharSpaceRot('Spine1', 0.04 * active, -swingSin * 0.1 * active, 0, true);
+      this.addCharSpaceRot('Head', 0, Math.sin(idleTime * 0.5) * 0.08, 0, true);
+
+      const armAmp = 0.36 * active;
+      this.addCharSpaceRot('LeftArm', -swingSin * armAmp, 0, -0.15, true);
+      this.addCharSpaceRot('RightArm', swingSin * armAmp, 0, 0.15, true);
+      this.addCharSpaceRot('LeftForeArm', -0.2 - Math.max(0, -swingSin) * 0.25 * active, 0, 0, true);
+      this.addCharSpaceRot('RightForeArm', -0.2 - Math.max(0, swingSin) * 0.25 * active, 0, 0, true);
+
+      getTerrainNormal(worldPos.x, worldPos.z, this._tmpN);
+      const slopePitch = Math.asin(
+        THREE.MathUtils.clamp(this._tmpN.x * Math.sin(yaw) + this._tmpN.z * Math.cos(yaw), -0.5, 0.5)
+      );
+      const legAmp = 0.42 * active;
+      const lKnee = Math.max(0, -swingCos) * 0.55 * active;
+      const rKnee = Math.max(0, swingCos) * 0.55 * active;
+      this.addCharSpaceRot('LeftUpLeg', -swingSin * legAmp, 0, 0, true);
+      this.addCharSpaceRot('LeftLeg', lKnee, 0, 0, true);
+      this.addCharSpaceRot('LeftFoot', -lKnee * 0.4 - slopePitch * 0.5, 0, 0, true);
+      this.addCharSpaceRot('RightUpLeg', swingSin * legAmp, 0, 0, true);
+      this.addCharSpaceRot('RightLeg', rKnee, 0, 0, true);
+      this.addCharSpaceRot('RightFoot', -rKnee * 0.4 - slopePitch * 0.5, 0, 0, true);
+    } else {
+      // Standing Idle: layer subtle head look-around & conversational hand motion onto native Idle clip
+      this.modelAnchor.position.y = 0;
+      this.addCharSpaceRot('Head', Math.sin(idleTime * 0.65) * 0.04, Math.sin(idleTime * 0.4) * 0.18, 0, false);
+      this.addCharSpaceRot('LeftForeArm', Math.sin(idleTime * 0.85) * 0.08, 0, 0, false);
+    }
+  }
+}

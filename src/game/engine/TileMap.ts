@@ -397,7 +397,7 @@ export class TileMap {
     this.npcs = [
       {
         id: 'npc_oak',
-        name: 'Prof. Oak',
+        name: 'Minato Namikaze',
         x: 22,
         y: 8,
         direction: 'down',
@@ -408,9 +408,9 @@ export class TileMap {
       },
       {
         id: 'npc_joy',
-        name: 'Nurse Joy',
-        x: 8,
-        y: 17,
+        name: 'Sakura Haruno',
+        x: 9,
+        y: 18,
         direction: 'down',
         spriteType: 'nurse',
         isMoving: false,
@@ -419,7 +419,7 @@ export class TileMap {
       },
       {
         id: 'npc_clerk',
-        name: 'Mart Clerk',
+        name: 'Hinata Hyuga',
         x: 20,
         y: 18,
         direction: 'left',
@@ -441,7 +441,7 @@ export class TileMap {
       },
       {
         id: 'npc_arcade',
-        name: 'Arcade Host',
+        name: 'Naruto Uzumaki',
         x: 28,
         y: 18,
         direction: 'down',
@@ -452,7 +452,7 @@ export class TileMap {
       },
       {
         id: 'npc_pet',
-        name: 'Pixel Pup',
+        name: 'Pikachu',
         x: 4,
         y: 7,
         direction: 'right',

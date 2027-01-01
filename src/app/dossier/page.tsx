@@ -36,7 +36,7 @@ export default function DossierPage() {
   return (
     <RecruiterDossierView
       returnHref="/"
-      returnLabel="PLAY RETRO POKÉMON RPG"
+      returnLabel="EXPLORE 3D OPEN WORLD"
     />
   );
 }

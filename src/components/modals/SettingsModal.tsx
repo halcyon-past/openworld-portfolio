@@ -2,7 +2,8 @@
 
 import React, { useState, useEffect } from 'react';
 import { soundManager } from '@/game/audio/SoundManager';
-import { Settings, Volume2, VolumeX, Music, Mic, Tv, X } from 'lucide-react';
+import { gameEngine, GraphicsQuality, TimeOfDay } from '@/game/engine3d';
+import { Settings, Volume2, VolumeX, Music, Mic, Tv, Sparkles, Sun, X } from 'lucide-react';
 
 interface SettingsModalProps {
   showScanlines: boolean;
@@ -24,6 +25,15 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
   const [voiceVol, setVoiceVol] = useState(() => Math.round(soundManager.getVoiceVolume() * 100));
   const [voiceMuted, setVoiceMuted] = useState(() => soundManager.getVoiceMuted());
+
+  const [gfx, setGfx] = useState(() => ({ ...gameEngine.graphicsSettings }));
+
+  const updateGfx = (patch: Partial<typeof gfx>) => {
+    soundManager.playMenuCursor();
+    const next = { ...gfx, ...patch };
+    setGfx(next);
+    gameEngine.updateGraphicsSettings(next);
+  };
 
   // Close on Escape or X
   useEffect(() => {
@@ -224,7 +234,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               </span>
             </div>
             <div className="text-[9px] text-slate-500 font-silk">
-              Spoken dialogues for Prof. Oak, Aritro, Nurse Joy, and Shop Clerk.
+              Spoken dialogues for Minato, Aritro, Sakura, Hinata, and Naruto.
             </div>
           </div>
 
@@ -252,6 +262,83 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             >
               {showScanlines ? 'ON' : 'OFF'}
             </button>
+          </div>
+
+          {/* 5. 3D Graphics & Post-Processing FX */}
+          <div className="bg-slate-100/90 border border-slate-300 rounded-lg p-3.5 space-y-2.5">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Sparkles className="w-4 h-4 text-sky-600" />
+                <span className="text-xs font-bold text-slate-800">3D GRAPHICS & FX QUALITY</span>
+              </div>
+              <div className="flex gap-1">
+                {(['low', 'medium', 'high'] as GraphicsQuality[]).map((q) => (
+                  <button
+                    key={q}
+                    onClick={() =>
+                      updateGfx({
+                        quality: q,
+                        enableBloom: q !== 'low',
+                        enableShadows: q !== 'low',
+                        enableVolumetrics: q !== 'low',
+                        enableWaterReflections: q !== 'low',
+                      })
+                    }
+                    className={`px-2 py-1 rounded text-[9px] font-bold uppercase cursor-pointer border ${
+                      gfx.quality === q
+                        ? 'bg-sky-600 text-white border-sky-700'
+                        : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-200'
+                    }`}
+                  >
+                    {q}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="flex items-center justify-between pt-1 border-t border-slate-200">
+              <div className="flex items-center gap-1.5 text-[10px] font-bold text-slate-700">
+                <Sun className="w-3.5 h-3.5 text-amber-500" />
+                <span>TIME OF DAY</span>
+              </div>
+              <div className="flex gap-1">
+                {(['day', 'sunset', 'night'] as TimeOfDay[]).map((t) => (
+                  <button
+                    key={t}
+                    onClick={() => updateGfx({ timeOfDay: t })}
+                    className={`px-2 py-1 rounded text-[9px] font-bold uppercase cursor-pointer border ${
+                      gfx.timeOfDay === t
+                        ? 'bg-amber-500 text-slate-950 border-amber-600'
+                        : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-200'
+                    }`}
+                  >
+                    {t}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-1.5 text-[9px] font-silk">
+              {(
+                [
+                  ['enableBloom', 'Bloom & Glow'],
+                  ['enableShadows', 'Dynamic Shadows'],
+                  ['enableVolumetrics', 'Sun Shafts'],
+                  ['enableWaterReflections', 'Water Reflections'],
+                ] as const
+              ).map(([key, label]) => (
+                <button
+                  key={key}
+                  onClick={() => updateGfx({ [key]: !gfx[key] })}
+                  className={`px-2 py-1 rounded border text-left flex justify-between items-center cursor-pointer ${
+                    gfx[key]
+                      ? 'bg-emerald-50 border-emerald-300 text-emerald-800'
+                      : 'bg-slate-200/70 border-slate-300 text-slate-500'
+                  }`}
+                >
+                  <span>{label}</span>
+                  <span className="font-bold">{gfx[key] ? 'ON' : 'OFF'}</span>
+                </button>
+              ))}
+            </div>
           </div>
 
         </div>

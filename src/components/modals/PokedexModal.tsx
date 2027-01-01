@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import Image from 'next/image';
 import { PORTFOLIO_DATA, Project } from '@/data/portfolioData';
 import { soundManager } from '@/game/audio/SoundManager';
-import { ExternalLink, FileText, ChevronRight, X, Sparkles, Code2 } from 'lucide-react';
+import { ExternalLink, FileText, ChevronRight, X, Sparkles } from 'lucide-react';
 
 const GithubIcon = ({ className }: { className?: string }) => (
   <svg className={className} viewBox="0 0 24 24" fill="currentColor">

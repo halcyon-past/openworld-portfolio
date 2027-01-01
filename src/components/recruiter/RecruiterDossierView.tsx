@@ -85,7 +85,7 @@ interface RecruiterDossierViewProps {
 export const RecruiterDossierView: React.FC<RecruiterDossierViewProps> = ({
   onReturn,
   returnHref,
-  returnLabel = 'RETURN TO POKÉMON RPG',
+  returnLabel = 'RETURN TO 3D OPEN WORLD',
 }) => {
   return (
     <div className="min-h-screen w-full bg-[#0b0f17] text-slate-100 font-sans pb-16 overflow-y-auto">

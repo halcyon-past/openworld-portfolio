@@ -1,43 +1,50 @@
 'use client';
 
-import React, { useState, useCallback, useEffect, useRef } from 'react';
+import React, { useState, useCallback, useEffect } from 'react';
+import dynamic from 'next/dynamic';
+import Link from 'next/link';
 import { GameCanvas } from '@/components/game/GameCanvas';
 import { LoadingScreen } from '@/components/game/LoadingScreen';
 import { DialogueBox } from '@/components/ui/DialogueBox';
 import { StartMenu } from '@/components/ui/StartMenu';
 import { TopHUD } from '@/components/ui/TopHUD';
 import { VirtualGamepad } from '@/components/ui/VirtualGamepad';
-import { PokedexModal } from '@/components/modals/PokedexModal';
-import { TrainerCardModal } from '@/components/modals/TrainerCardModal';
-import { BagModal } from '@/components/modals/BagModal';
-import { TownMapModal } from '@/components/modals/TownMapModal';
-import { SaveModal } from '@/components/modals/SaveModal';
-import { SettingsModal } from '@/components/modals/SettingsModal';
-import { ContactModal } from '@/components/modals/ContactModal';
-import { DeveloperArcadeModal } from '@/components/arcade/DeveloperArcadeModal';
-import { GymBattleModal } from '@/components/battle/GymBattleModal';
-import { RecruiterDossierView } from '@/components/recruiter/RecruiterDossierView';
-import { gameEngine } from '@/game/engine/GameEngine';
+import { gameEngine } from '@/game/engine3d';
 import { soundManager } from '@/game/audio/SoundManager';
 import { Direction } from '@/game/engine/types';
 
+const PokedexModal = dynamic(() => import('@/components/modals/PokedexModal').then((m) => m.PokedexModal), { ssr: false });
+const TrainerCardModal = dynamic(() => import('@/components/modals/TrainerCardModal').then((m) => m.TrainerCardModal), { ssr: false });
+const BagModal = dynamic(() => import('@/components/modals/BagModal').then((m) => m.BagModal), { ssr: false });
+const TownMapModal = dynamic(() => import('@/components/modals/TownMapModal').then((m) => m.TownMapModal), { ssr: false });
+const SaveModal = dynamic(() => import('@/components/modals/SaveModal').then((m) => m.SaveModal), { ssr: false });
+const SettingsModal = dynamic(() => import('@/components/modals/SettingsModal').then((m) => m.SettingsModal), { ssr: false });
+const ContactModal = dynamic(() => import('@/components/modals/ContactModal').then((m) => m.ContactModal), { ssr: false });
+const DeveloperArcadeModal = dynamic(() => import('@/components/arcade/DeveloperArcadeModal').then((m) => m.DeveloperArcadeModal), { ssr: false });
+const GymBattleModal = dynamic(() => import('@/components/battle/GymBattleModal').then((m) => m.GymBattleModal), { ssr: false });
+const RecruiterDossierView = dynamic(() => import('@/components/recruiter/RecruiterDossierView').then((m) => m.RecruiterDossierView), { ssr: false });
+
 export default function Home() {
-  const [isLoading, setIsLoading] = useState<boolean>(() => {
-    if (typeof window !== 'undefined') {
-      try {
-        return sessionStorage.getItem('openworld_game_started') !== 'true';
-      } catch {
-        return true;
-      }
-    }
-    return true;
-  });
+  const [isLoading, setIsLoading] = useState<boolean>(true);
   const [isRecruiterMode, setIsRecruiterMode] = useState(false);
-  const [isMuted, setIsMuted] = useState(false);
-  const [showScanlines, setShowScanlines] = useState(true);
+  const [showScanlines, setShowScanlines] = useState(false);
   const [activeModal, setActiveModal] = useState<string | null>(null);
   const [playerCoords, setPlayerCoords] = useState<{ x: number; y: number }>({ x: 6, y: 8 });
   const [wildEncounterText, setWildEncounterText] = useState<string | null>(null);
+  const [nearbyPrompt, setNearbyPrompt] = useState<string | null>(null);
+  const [photoMode, setPhotoMode] = useState(false);
+  const [photoFov, setPhotoFov] = useState<number>(48);
+  const [tourActive, setTourActive] = useState(false);
+  const [goalCount, setGoalCount] = useState(0);
+
+  useEffect(() => {
+    gameEngine.onTourChange = (active) => setTourActive(active);
+    gameEngine.onGoalChange = (goals) => setGoalCount(goals);
+    return () => {
+      gameEngine.onTourChange = undefined;
+      gameEngine.onGoalChange = undefined;
+    };
+  }, []);
 
   const [activeDialogue, setActiveDialogue] = useState<{
     speaker: string;
@@ -81,9 +88,18 @@ export default function Home() {
     window.addEventListener('hashchange', syncOverlaysFromHash);
     window.addEventListener('popstate', syncOverlaysFromHash);
 
+    // Check if game was already started in this session (avoids SSR hydration mismatch)
+    try {
+      if (sessionStorage.getItem('openworld_game_started') === 'true') {
+        queueMicrotask(() => setIsLoading(false));
+      }
+    } catch {
+      // ignore
+    }
+
     // Initial check if page loaded with a modal hash
     if (window.location.hash) {
-      syncOverlaysFromHash();
+      queueMicrotask(syncOverlaysFromHash);
     }
 
     return () => {
@@ -141,11 +157,6 @@ export default function Home() {
     }
   }, [recruiterOrigin]);
 
-  const handleToggleMute = () => {
-    const muted = soundManager.toggleMute();
-    setIsMuted(muted);
-  };
-
   const handleToggleScanlines = () => {
     setShowScanlines((prev) => !prev);
   };
@@ -167,6 +178,30 @@ export default function Home() {
       window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search);
     }
   }, []);
+
+  // Global Escape support for Photo Mode and all modals
+  useEffect(() => {
+    const onEsc = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      if (photoMode) {
+        soundManager.playCancel();
+        gameEngine.setCameraFov(48);
+        setPhotoMode(false);
+        return;
+      }
+      if (
+        activeModal &&
+        activeModal !== 'contact' &&
+        activeModal !== 'settings' &&
+        activeModal !== 'startmenu'
+      ) {
+        soundManager.playCancel();
+        handleCloseModal();
+      }
+    };
+    window.addEventListener('keydown', onEsc);
+    return () => window.removeEventListener('keydown', onEsc);
+  }, [photoMode, activeModal, handleCloseModal]);
 
   const handleDialogue = useCallback(
     (dialogue: { speaker: string; lines: string[]; avatar?: string }) => {
@@ -222,7 +257,7 @@ export default function Home() {
       {/* 2. If Recruiter Dossier View is active */}
       {!isLoading && isRecruiterMode && (
         <RecruiterDossierView
-          returnLabel={recruiterOrigin === 'home' ? 'RETURN TO HOME SCREEN' : 'RETURN TO POKÉMON RPG'}
+          returnLabel={recruiterOrigin === 'home' ? 'RETURN TO HOME SCREEN' : 'RETURN TO 3D OPEN WORLD'}
           onReturn={handleCloseRecruiter}
         />
       )}
@@ -237,21 +272,122 @@ export default function Home() {
         onDialogue={handleDialogue}
         onWildEncounter={handleWildEncounter}
         onCoordUpdate={setPlayerCoords}
+        onNearbyPrompt={setNearbyPrompt}
       />
 
       {/* Top HUD with Quick Links & Preferences */}
-      <TopHUD
-        onOpenModal={handleOpenModal}
-        onToggleRecruiter={() => {
-          soundManager.stopBGM();
-          handleOpenRecruiter('game');
-        }}
-        playerCoords={playerCoords}
-      />
+      {!photoMode && (
+        <TopHUD
+          onOpenModal={handleOpenModal}
+          onToggleRecruiter={() => {
+            soundManager.stopBGM();
+            handleOpenRecruiter('game');
+          }}
+          onTogglePhotoMode={() => {
+            setPhotoFov(48);
+            gameEngine.setCameraFov(48);
+            setPhotoMode(true);
+          }}
+          playerCoords={playerCoords}
+        />
+      )}
 
-      {/* Wild Encounter Banner in Tall Grass */}
+      {/* Football Scoreboard Pill (shown after scoring on the lawn) */}
+      {!photoMode && goalCount > 0 && (
+        <div className="fixed top-16 right-4 z-30 px-3 py-1 rounded-full bg-slate-900/90 border border-emerald-400/60 text-emerald-300 text-[10px] font-pixel shadow-lg">
+          ⚽ GOALS: {goalCount}
+        </div>
+      )}
+
+      {/* Floating Guided Tour Quick-Jump Controls */}
+      {!photoMode && tourActive && !activeModal && !activeDialogue && (
+        <div className="fixed top-16 left-1/2 -translate-x-1/2 z-40 flex items-center gap-1.5 bg-slate-950/90 border-2 border-emerald-400/70 px-3 py-1.5 rounded-full shadow-2xl font-pixel text-[9px] text-white">
+          <span className="text-emerald-300 mr-1">GUIDED TOUR</span>
+          <button
+            onClick={() => gameEngine.tourPrev()}
+            className="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 cursor-pointer"
+          >
+            PREV
+          </button>
+          <button
+            onClick={() => gameEngine.tourNext()}
+            className="px-2 py-0.5 rounded bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-bold cursor-pointer"
+          >
+            NEXT
+          </button>
+          <button
+            onClick={() => gameEngine.stopGuidedTour()}
+            className="px-2 py-0.5 rounded bg-red-600/80 hover:bg-red-500 cursor-pointer"
+          >
+            STOP
+          </button>
+        </div>
+      )}
+
+      {/* Photo Mode Floating Bar */}
+      {photoMode && (
+        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2 bg-slate-950/90 border-2 border-sky-400/70 px-3.5 py-2 rounded-full shadow-2xl font-pixel text-[9px] text-white">
+          <span className="text-sky-300 hidden sm:inline">PHOTO MODE</span>
+          {[
+            { label: '24MM', fov: 64 },
+            { label: '50MM', fov: 48 },
+            { label: '85MM', fov: 28 },
+          ].map((lens) => (
+            <button
+              key={lens.label}
+              onClick={() => {
+                soundManager.playSelect();
+                setPhotoFov(lens.fov);
+                gameEngine.setCameraFov(lens.fov);
+              }}
+              className={`px-2 py-1 rounded cursor-pointer transition-colors ${
+                photoFov === lens.fov ? 'bg-sky-500 text-slate-950 font-bold' : 'bg-slate-800 hover:bg-slate-700'
+              }`}
+            >
+              {lens.label}
+            </button>
+          ))}
+          <button
+            onClick={() => {
+              soundManager.playSelect();
+              const url = gameEngine.capturePhoto();
+              if (url) {
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `aritro-3d-portfolio-${Date.now()}.png`;
+                a.click();
+              }
+            }}
+            className="px-2.5 py-1 rounded bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold cursor-pointer"
+          >
+            CAPTURE
+          </button>
+          <button
+            onClick={() => {
+              soundManager.playCancel();
+              gameEngine.setCameraFov(48);
+              setPhotoMode(false);
+            }}
+            className="px-2 py-1 rounded bg-red-600/80 hover:bg-red-500 cursor-pointer"
+          >
+            EXIT
+          </button>
+        </div>
+      )}
+
+      {/* Interactive Prompt Pill (Enter building / Talk / Sit / Kick) */}
+      {!photoMode && nearbyPrompt && !activeModal && !activeDialogue && (
+        <button
+          onClick={() => handleVirtualAction('A')}
+          className="fixed bottom-24 md:bottom-8 left-1/2 -translate-x-1/2 z-40 px-4 py-2 rounded-full bg-slate-950/90 border-2 border-amber-400 text-amber-200 shadow-2xl text-[11px] md:text-xs font-pixel tracking-wide cursor-pointer hover:bg-slate-900 transition-all animate-pulse"
+        >
+          {nearbyPrompt}
+        </button>
+      )}
+
+      {/* Wild Encounter / Tour Toast Banner */}
       {wildEncounterText && (
-        <div className="fixed top-16 left-4 right-4 md:left-1/2 md:-translate-x-1/2 md:w-[600px] z-40 bg-slate-900/95 border-2 border-amber-400 text-amber-300 p-3 rounded-lg shadow-2xl text-xs font-pixel text-center animate-bounce">
+        <div className="fixed top-28 left-4 right-4 md:left-1/2 md:-translate-x-1/2 md:w-[600px] z-40 pointer-events-none bg-slate-900/95 border-2 border-amber-400 text-amber-300 p-3 rounded-lg shadow-2xl text-xs font-pixel text-center animate-bounce">
           {wildEncounterText}
         </div>
       )}
@@ -348,11 +484,11 @@ export default function Home() {
         <header>
           <h1>Aritro Saha | Software Engineer 1 at Bristol Myers Squibb & Full-Stack AI Developer</h1>
           <p>
-            Official portfolio and interactive Pokémon RPG open world of Aritro Saha (Megh). Software Engineer 1 at Bristol Myers Squibb (BMS), Hack4Bengal 3.0 Winner, LeetCode Knight (Peak Rating: 1868, Top 6% globally), and Electronics and Computer Engineering graduate from Vellore Institute of Technology (VIT Chennai, CGPA: 8.53/10.0).
+            Official portfolio and interactive 3D open-world experience of Aritro Saha (Megh). Software Engineer 1 at Bristol Myers Squibb (BMS), Hack4Bengal 3.0 Winner, LeetCode Knight (Peak Rating: 1868, Top 6% globally), and Electronics and Computer Engineering graduate from Vellore Institute of Technology (VIT Chennai, CGPA: 8.53/10.0).
           </p>
           <nav>
             <a href="/dossier">View Full Text Resume & Professional Engineering Dossier</a>
-            <a href="/">Play Interactive 2D Pokémon RPG Game Portfolio</a>
+            <Link href="/">Explore Interactive 3D Open-World Portfolio</Link>
             <a href="/llms.txt">LLM Summary Index (llms.txt)</a>
             <a href="/llms-full.txt">Complete Technical Knowledge Base for AI & LLMs (llms-full.txt)</a>
             <a href="/ai.txt">AI Crawler Policy & Identity (ai.txt)</a>

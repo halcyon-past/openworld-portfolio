@@ -27,7 +27,7 @@ export const SaveModal: React.FC<SaveModalProps> = ({ playerX, playerY, onClose 
           savedAt: new Date().toISOString(),
           version: '1.0.0',
         };
-        localStorage.setItem('pokemon_portfolio_save', JSON.stringify(data));
+        localStorage.setItem('openworld_portfolio_save', JSON.stringify(data));
       }
     } catch {
       // LocalStorage error fallback

@@ -25,7 +25,9 @@ export const SnakeGame: React.FC = () => {
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const dirRef = useRef(direction);
-  dirRef.current = direction;
+  useEffect(() => {
+    dirRef.current = direction;
+  }, [direction]);
 
   const spawnFood = useCallback((currentSnake: Point[]) => {
     let newFood: Point;

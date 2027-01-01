@@ -190,14 +190,16 @@ export const ContactModal: React.FC<ContactModalProps> = ({ onClose }) => {
   // Metronome (90 BPM rhythm keeper)
   useEffect(() => {
     if (!isMetronomeActive) {
-      setMetronomeBeat(0);
-      return;
+      const resetTimer = setTimeout(() => setMetronomeBeat(0), 0);
+      return () => clearTimeout(resetTimer);
     }
     let beat = 0;
     const intervalMs = 60000 / 90; // ~666.6ms
 
-    soundManager.playMetronomeTick(true);
-    setMetronomeBeat(1);
+    const startTimer = setTimeout(() => {
+      soundManager.playMetronomeTick(true);
+      setMetronomeBeat(1);
+    }, 0);
 
     const timer = setInterval(() => {
       beat = (beat % 4) + 1;
@@ -205,7 +207,10 @@ export const ContactModal: React.FC<ContactModalProps> = ({ onClose }) => {
       soundManager.playMetronomeTick(beat === 1);
     }, intervalMs);
 
-    return () => clearInterval(timer);
+    return () => {
+      clearTimeout(startTimer);
+      clearInterval(timer);
+    };
   }, [isMetronomeActive]);
 
   return (

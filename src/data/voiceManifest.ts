@@ -194,5 +194,7 @@ export const VOICE_MANIFEST: Record<string, string> = {
   "sign:accessing project database: byakugan scan, quarantine, structurify, luffy laser dodge, glideconnect, pawsitive...": "/assets/audio/voices/sign_95e5025c8fb1.mp3",
   "sign:accessing project database byakugan scan, quarantine, structurify, luffy laser dodge, glideconnect, pawsitive...": "/assets/audio/voices/sign_95e5025c8fb1.mp3",
   "pokedex:accessing project database: byakugan scan, quarantine, structurify, luffy laser dodge, glideconnect, pawsitive...": "/assets/audio/voices/sign_95e5025c8fb1.mp3",
-  "pokedex:accessing project database byakugan scan, quarantine, structurify, luffy laser dodge, glideconnect, pawsitive...": "/assets/audio/voices/sign_95e5025c8fb1.mp3"
+  "pokedex:accessing project database byakugan scan, quarantine, structurify, luffy laser dodge, glideconnect, pawsitive...": "/assets/audio/voices/sign_95e5025c8fb1.mp3",
+  "scientist:he has won hack4bengal 3.0 and engineered tools like 'byakugan scan', 'sutrakey', and 'quarantine'.": "/assets/audio/voices/scientist_45635999a202.mp3",
+  "nurse:inspect our main terminal to launch live demos for byakugan scan, sutrakey, quarantine, and structurify!": "/assets/audio/voices/nurse_106de4e40c25.mp3",
 };

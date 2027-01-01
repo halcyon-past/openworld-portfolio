@@ -1361,6 +1361,64 @@ class SoundManager {
     playNextNote();
   }
 
+  private cachedFootstepBuffer: AudioBuffer | null = null;
+
+  public playFootstep(surface: 'grass' | 'path' | 'stairs' | 'water' = 'grass') {
+    if (this.isMuted || this.isSfxMuted || this.sfxVolume <= 0) return;
+    this.initContext();
+    const ctx = this.ctx;
+    if (!ctx || !this.sfxGain || ctx.state !== 'running') return;
+    try {
+      if (!this.cachedFootstepBuffer) {
+        const len = Math.floor(ctx.sampleRate * 0.045);
+        const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.35));
+        }
+        this.cachedFootstepBuffer = buf;
+      }
+
+      const now = ctx.currentTime;
+      const src = ctx.createBufferSource();
+      src.buffer = this.cachedFootstepBuffer;
+
+      const filter = ctx.createBiquadFilter();
+      const gain = ctx.createGain();
+      const baseVol = this.sfxVolume * 0.09;
+
+      if (surface === 'path') {
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(1100 + Math.random() * 220, now);
+        filter.Q.setValueAtTime(1.8, now);
+        gain.gain.setValueAtTime(baseVol * 1.15, now);
+      } else if (surface === 'stairs') {
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(750 + Math.random() * 140, now);
+        filter.Q.setValueAtTime(2.4, now);
+        gain.gain.setValueAtTime(baseVol * 1.25, now);
+      } else if (surface === 'water') {
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(1800 + Math.random() * 400, now);
+        filter.Q.setValueAtTime(0.9, now);
+        gain.gain.setValueAtTime(baseVol * 1.1, now);
+      } else {
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(680 + Math.random() * 160, now);
+        gain.gain.setValueAtTime(baseVol * 0.75, now);
+      }
+
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+      src.connect(filter);
+      filter.connect(gain);
+      gain.connect(this.sfxGain);
+      src.start(now);
+      src.stop(now + 0.046);
+    } catch {
+      // ignore audio context errors
+    }
+  }
+
   public stopBGM() {
     this.isBgmPlaying = false;
     if (this.bgmInterval) {
