@@ -799,6 +799,7 @@ export class GameEngine3D {
     const encounters = [
       'A wild Unreadable Screenshot appeared! Player used Byakugan Scan! Sub-50ms Neural Engine OCR extracted it instantly!',
       'A wild Embedded Media Link appeared! Player used SutraKey! Instant radial Shift+Select extraction into ~/Downloads!',
+      'A wild 7-Million URL Batch appeared! Player imported tldextract-rs! GIL-free Rust trie parsed it in under a second!',
       "A wild Uncaught Exception appeared! Player invoked Quarantine decorator! It's super effective!",
       'A wild Legacy Monolith appeared! Player used Next.js Server Components! Clean architecture established!',
       'A wild Memory Leak appeared! Player used Databricks & Pytest! The pipeline ran smoothly!',
@@ -1127,6 +1128,7 @@ export class GameEngine3D {
         this.goalCount += 1;
         this.onGoalChange?.(this.goalCount);
         recordGoalScored();
+        this.env.triggerGoalNetRipple(this.ballPos.x, this.ballPos.y, 1.35);
         this.ballVel.set(0, 0, 0);
         soundManager.playFanfare();
         try {
@@ -1140,6 +1142,7 @@ export class GameEngine3D {
           this.ballVel.set(0, 0, 0);
         }, 1600);
       }
+      this.env.updateGoalNet(dt, this.elapsed, this.ballPos, this.ballVel);
     }
 
     // 4. Environment Animations (Sky, Foliage SSS wind, Water flow, Swimming Ducks, Jumbotron TV, Particles)

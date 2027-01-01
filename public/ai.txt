@@ -30,4 +30,5 @@ Profile-OpenWorld: https://openworld.aritro.cloud/
 Profile-ByakuganScan: https://byakugan-scan.aritro.cloud/
 Profile-SutraKey: https://sutrakey.aritro.cloud/
 Profile-QuarantineDocs: https://quarantine-py.aritro.cloud/
+Profile-TldextractRs: https://tldextract-rs.aritro.cloud/
 Profile-Structurify: https://structurify.aritro.cloud/

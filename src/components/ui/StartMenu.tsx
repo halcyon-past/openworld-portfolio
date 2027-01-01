@@ -57,20 +57,20 @@ export const StartMenu: React.FC<StartMenuProps> = ({ onSelect, onClose }) => {
   }, [selectedIndex, menuItems, onSelect, onClose]);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-end p-4 md:p-8 pointer-events-auto font-pixel">
+    <div className="fixed inset-0 z-50 flex items-center justify-center sm:justify-end p-3 sm:p-4 md:p-8 pointer-events-auto font-pixel">
       {/* Dim backdrop */}
       <div className="absolute inset-0 bg-black/40 backdrop-blur-xs" onClick={onClose} />
 
       {/* Retro GBA Start Menu Window */}
-      <div className="relative z-10 w-72 bg-[#fcf8f2] border-4 border-[#2b3340] rounded shadow-[0_12px_40px_rgba(0,0,0,0.8)] overflow-hidden">
+      <div className="relative z-10 w-full max-w-[18rem] sm:w-72 max-h-[90dvh] flex flex-col bg-[#fcf8f2] border-4 border-[#2b3340] rounded shadow-[0_12px_40px_rgba(0,0,0,0.8)] overflow-hidden">
         {/* Header strip */}
-        <div className="bg-gradient-to-r from-red-600 to-rose-700 text-white px-3 py-2 text-xs flex justify-between items-center border-b-2 border-slate-800">
+        <div className="bg-gradient-to-r from-red-600 to-rose-700 text-white px-3 py-2 text-xs flex justify-between items-center border-b-2 border-slate-800 shrink-0">
           <span>START MENU</span>
           <span className="text-[9px] text-red-200">LV. 99</span>
         </div>
 
         {/* Menu list */}
-        <div className="p-2 space-y-1">
+        <div className="p-2 space-y-1 overflow-y-auto flex-1">
           {menuItems.map((item, idx) => {
             const isSelected = idx === selectedIndex;
             const Icon = item.icon;
@@ -114,7 +114,7 @@ export const StartMenu: React.FC<StartMenuProps> = ({ onSelect, onClose }) => {
         </div>
 
         {/* Controls footer */}
-        <div className="bg-slate-200 border-t border-slate-300 px-3 py-1.5 text-[8px] text-slate-600 flex justify-between font-silk">
+        <div className="bg-slate-200 border-t border-slate-300 px-3 py-1.5 text-[8px] text-slate-600 flex justify-between font-silk shrink-0">
           <span>▲▼: Navigate</span>
           <span>Z/Enter: Select</span>
         </div>

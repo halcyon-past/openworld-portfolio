@@ -532,6 +532,15 @@ export default function Home() {
               <a href="https://github.com/halcyon-past/quarantine">Quarantine GitHub Source Code</a>
             </li>
             <li>
+              <h3>tldextract-rs — Rust-Powered Public Suffix &amp; URL Domain Extraction for Python</h3>
+              <p>
+                Zero-dependency Rust drop-in replacement for Python&apos;s tldextract built with PyO3, maturin, and rayon. Compiles the Public Suffix List into a static binary trie (~0.83 ms cold start, 106x faster) with GIL-free multi-core batching at 7.15M+ URLs/sec and zero unsafe Rust code.
+              </p>
+              <a href="https://tldextract-rs.aritro.cloud/">tldextract-rs Official Website</a>
+              <a href="https://pypi.org/project/tldextract-rs/">tldextract-rs on PyPI</a>
+              <a href="https://github.com/halcyon-past/tldextract-rs">tldextract-rs GitHub Source Code</a>
+            </li>
+            <li>
               <h3>Structurify — Scalable Document to Relational AI Pipeline</h3>
               <p>
                 Production cloud pipeline transforming unstructured PDF/Docx files into relational SQL schemas via GCP Cloud Run, Pub/Sub, LangGraph, Gemini multimodal parsing, DuckDB, and Next.js.
@@ -608,7 +617,7 @@ export default function Home() {
 
         <section>
           <h2>Full Technology Stack</h2>
-          <p>Languages: Python, TypeScript, JavaScript, Swift 6.0, SQL, C++, C, HTML5, CSS3.</p>
+          <p>Languages: Python, TypeScript, JavaScript, Swift 6.0, Rust, SQL, C++, C, HTML5, CSS3.</p>
           <p>Web, macOS & Backend: Next.js, React, FastAPI, Node.js, Express, AppKit, SwiftUI, Three.js, Tailwind CSS, WebSockets, REST APIs.</p>
           <p>AI & Data Science: LangGraph, Google Gemini API, Apple Vision Framework, Apple Neural Engine, PyTorch, MediaPipe, Pandas, NumPy, OpenCV, RAG Pipelines.</p>
           <p>Cloud & DevOps: Amazon Web Services (AWS Lambda, S3, DynamoDB, Glue, Bedrock, SageMaker), Google Cloud Platform (Cloud Run, Pub/Sub), Databricks Apache Spark, Docker, Git, GitHub Actions, CI/CD, Azure DevOps.</p>

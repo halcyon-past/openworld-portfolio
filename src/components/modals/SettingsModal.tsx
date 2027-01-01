@@ -99,22 +99,22 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-xs font-pixel">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/75 backdrop-blur-xs font-pixel">
       {/* Retro Window Frame */}
-      <div className="relative w-full max-w-lg bg-[#fcf8f2] text-slate-900 border-4 border-[#2b3340] rounded-xl shadow-[0_20px_60px_rgba(0,0,0,0.9)] overflow-hidden">
+      <div className="relative w-full max-w-lg max-h-[92dvh] flex flex-col bg-[#fcf8f2] text-slate-900 border-4 border-[#2b3340] rounded-xl shadow-[0_20px_60px_rgba(0,0,0,0.9)] overflow-hidden">
         
         {/* Header Strip */}
-        <div className="bg-gradient-to-r from-teal-700 via-emerald-700 to-slate-800 text-white px-4 py-2.5 text-xs font-bold flex justify-between items-center border-b-2 border-slate-900">
-          <div className="flex items-center gap-2">
-            <Settings className="w-4 h-4 text-emerald-300" />
-            <span>GAME SETTINGS & AUDIO CHANNELS</span>
+        <div className="bg-gradient-to-r from-teal-700 via-emerald-700 to-slate-800 text-white px-3 sm:px-4 py-2.5 text-[10px] sm:text-xs font-bold flex justify-between items-center border-b-2 border-slate-900 shrink-0 gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <Settings className="w-4 h-4 text-emerald-300 shrink-0" />
+            <span className="truncate">GAME SETTINGS &amp; AUDIO</span>
           </div>
           <button
             onClick={() => {
               soundManager.playCancel();
               onClose();
             }}
-            className="p-1 rounded bg-slate-900/60 hover:bg-slate-900 text-white cursor-pointer transition-all"
+            className="p-1.5 rounded bg-slate-900/60 hover:bg-slate-900 text-white cursor-pointer transition-all shrink-0"
             title="Close Settings"
           >
             <X className="w-4 h-4" />
@@ -122,7 +122,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         </div>
 
         {/* Content Body */}
-        <div className="p-4 md:p-6 space-y-5">
+        <div className="p-3 sm:p-5 space-y-3.5 sm:space-y-4 overflow-y-auto flex-1">
           
           {/* 1. Background Music (BGM) */}
           <div className="bg-slate-100/90 border border-slate-300 rounded-lg p-3.5 space-y-2.5">
@@ -239,11 +239,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           </div>
 
           {/* 4. CRT Television Scanlines */}
-          <div className="bg-slate-100/90 border border-slate-300 rounded-lg p-3.5 flex items-center justify-between">
-            <div className="flex items-center gap-2.5">
-              <Tv className="w-4 h-4 text-purple-600" />
-              <div>
-                <div className="text-xs font-bold text-slate-800">RETRO CRT TV SCANLINES</div>
+          <div className="bg-slate-100/90 border border-slate-300 rounded-lg p-3 sm:p-3.5 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <Tv className="w-4 h-4 text-purple-600 shrink-0" />
+              <div className="min-w-0">
+                <div className="text-[11px] sm:text-xs font-bold text-slate-800">RETRO CRT TV SCANLINES</div>
                 <div className="text-[9px] text-slate-500 font-silk mt-0.5">
                   Simulates a classic CRT arcade monitor overlay
                 </div>
@@ -254,7 +254,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 soundManager.playMenuCursor();
                 onToggleScanlines();
               }}
-              className={`px-3 py-1.5 rounded text-[10px] font-bold transition-all cursor-pointer border ${
+              className={`px-3 py-1.5 rounded text-[10px] font-bold transition-all cursor-pointer border shrink-0 ${
                 showScanlines
                   ? 'bg-purple-500/20 text-purple-700 border-purple-400 hover:bg-purple-500/30'
                   : 'bg-slate-200 text-slate-500 border-slate-300 hover:bg-slate-300'
@@ -265,11 +265,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           </div>
 
           {/* 5. 3D Graphics & Post-Processing FX */}
-          <div className="bg-slate-100/90 border border-slate-300 rounded-lg p-3.5 space-y-2.5">
-            <div className="flex items-center justify-between">
+          <div className="bg-slate-100/90 border border-slate-300 rounded-lg p-3 sm:p-3.5 space-y-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-sky-600" />
-                <span className="text-xs font-bold text-slate-800">3D GRAPHICS & FX QUALITY</span>
+                <Sparkles className="w-4 h-4 text-sky-600 shrink-0" />
+                <span className="text-[11px] sm:text-xs font-bold text-slate-800">3D GRAPHICS &amp; FX</span>
               </div>
               <div className="flex gap-1">
                 {(['low', 'medium', 'high'] as GraphicsQuality[]).map((q) => (
@@ -295,9 +295,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 ))}
               </div>
             </div>
-            <div className="flex items-center justify-between pt-1 border-t border-slate-200">
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-slate-200">
               <div className="flex items-center gap-1.5 text-[10px] font-bold text-slate-700">
-                <Sun className="w-3.5 h-3.5 text-amber-500" />
+                <Sun className="w-3.5 h-3.5 text-amber-500 shrink-0" />
                 <span>TIME OF DAY</span>
               </div>
               <div className="flex gap-1">
@@ -316,7 +316,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 ))}
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-1.5 text-[9px] font-silk">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[9px] font-silk">
               {(
                 [
                   ['enableBloom', 'Bloom & Glow'],
@@ -328,7 +328,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 <button
                   key={key}
                   onClick={() => updateGfx({ [key]: !gfx[key] })}
-                  className={`px-2 py-1 rounded border text-left flex justify-between items-center cursor-pointer ${
+                  className={`px-2.5 py-1.5 rounded border text-left flex justify-between items-center cursor-pointer ${
                     gfx[key]
                       ? 'bg-emerald-50 border-emerald-300 text-emerald-800'
                       : 'bg-slate-200/70 border-slate-300 text-slate-500'
@@ -344,14 +344,14 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="bg-slate-200 border-t border-slate-300 px-4 py-2.5 flex justify-between items-center text-[9px] text-slate-600 font-silk">
-          <span>Settings automatically saved to browser storage.</span>
+        <div className="bg-slate-200 border-t border-slate-300 px-3 sm:px-4 py-2.5 flex justify-between items-center gap-2 text-[9px] text-slate-600 font-silk shrink-0">
+          <span className="truncate">Auto-saved to browser storage.</span>
           <button
             onClick={() => {
               soundManager.playSelect();
               onClose();
             }}
-            className="px-4 py-1 rounded bg-slate-900 text-white font-bold hover:bg-slate-800 cursor-pointer transition-all"
+            className="px-4 py-1.5 rounded bg-slate-900 text-white font-bold hover:bg-slate-800 cursor-pointer transition-all shrink-0"
           >
             CLOSE
           </button>

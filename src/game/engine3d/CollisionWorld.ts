@@ -84,10 +84,10 @@ export class CollisionWorld {
     this.addTileBox('prop_bench_garden', 14, 5, 1, 1, 1.1, 'prop', 0.2);
     this.addTileBox('prop_bench_lake', 5, 23, 1, 1, 1.1, 'prop', 0.2);
 
-    // Mini Soccer Goalpost uprights & back net (centered at x=21.5, z=7.6, w=2.6, d=0.9)
-    this.addBox({ id: 'goal_post_l', minX: 20.12, maxX: 20.28, minZ: 7.15, maxZ: 8.05, maxY: 1.5, kind: 'prop' });
-    this.addBox({ id: 'goal_post_r', minX: 22.72, maxX: 22.88, minZ: 7.15, maxZ: 8.05, maxY: 1.5, kind: 'prop' });
-    this.addBox({ id: 'goal_net_back', minX: 20.15, maxX: 22.85, minZ: 7.05, maxZ: 7.22, maxY: 1.5, kind: 'prop' });
+    // Mini Soccer Goalpost uprights & back net (centered at x=21.5, z=7.6, w=2.6, d=0.95)
+    this.addBox({ id: 'goal_post_l', minX: 20.12, maxX: 20.28, minZ: 6.65, maxZ: 7.68, maxY: 1.5, kind: 'prop' });
+    this.addBox({ id: 'goal_post_r', minX: 22.72, maxX: 22.88, minZ: 6.65, maxZ: 7.68, maxY: 1.5, kind: 'prop' });
+    this.addBox({ id: 'goal_net_back', minX: 20.15, maxX: 22.85, minZ: 6.57, maxZ: 6.73, maxY: 1.5, kind: 'prop' });
 
     // 6. Signposts
     const signs: [number, number][] = [

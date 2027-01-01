@@ -61,6 +61,8 @@ export const metadata: Metadata = {
     "PAWsitive",
     "Quarantine Python",
     "quarantine-py",
+    "tldextract-rs",
+    "Rust PyO3",
     "Structurify",
     "Luffy Laser Dodge",
     "KrishnaVision",
@@ -167,6 +169,7 @@ const jsonLd = {
         "https://linkedin.com/in/aritro-saha",
         "https://github.com/halcyon-past",
         "https://pypi.org/project/quarantine-py/",
+        "https://pypi.org/project/tldextract-rs/",
         "https://leetcode.com/u/AritroSaha/",
         "https://www.youtube.com/@veripyed",
         "https://instagram.com/halcyon-past",
@@ -175,6 +178,7 @@ const jsonLd = {
         "https://byakugan-scan.aritro.cloud/",
         "https://sutrakey.aritro.cloud/",
         "https://quarantine-py.aritro.cloud/",
+        "https://tldextract-rs.aritro.cloud/",
         "https://structurify.aritro.cloud/",
         "https://onepiece.aritro.cloud/",
         "https://ijirt.org/article?manuscript=180711",
@@ -199,6 +203,8 @@ const jsonLd = {
         "Python",
         "TypeScript",
         "Swift 6.0",
+        "Rust",
+        "PyO3",
         "Next.js",
         "React",
         "FastAPI",
@@ -277,6 +283,19 @@ const jsonLd = {
           position: 4,
           item: {
             "@type": "SoftwareApplication",
+            name: "tldextract-rs",
+            applicationCategory: "DeveloperApplication",
+            description: "Zero-dependency Rust drop-in replacement for Python's tldextract with compile-time Public Suffix List trie (106x faster cold start) and GIL-free rayon multi-core batching (7.15M+ URLs/sec).",
+            url: "https://tldextract-rs.aritro.cloud/",
+            sameAs: "https://github.com/halcyon-past/tldextract-rs",
+            author: { "@id": CANONICAL_PERSON_ID },
+          },
+        },
+        {
+          "@type": "ListItem",
+          position: 5,
+          item: {
+            "@type": "SoftwareApplication",
             name: "Structurify",
             applicationCategory: "BusinessApplication",
             description: "Scalable AI pipeline converting unstructured documents into relational formats utilizing GCP Cloud Run, Pub/Sub, LangGraph, and Next.js.",
@@ -287,7 +306,7 @@ const jsonLd = {
         },
         {
           "@type": "ListItem",
-          position: 5,
+          position: 6,
           item: {
             "@type": "SoftwareApplication",
             name: "Luffy Laser Dodge",
@@ -300,7 +319,7 @@ const jsonLd = {
         },
         {
           "@type": "ListItem",
-          position: 6,
+          position: 7,
           item: {
             "@type": "ScholarlyArticle",
             name: "KrishnaVision: Contactless Multimodal Virtual Interface",
@@ -313,7 +332,7 @@ const jsonLd = {
         },
         {
           "@type": "ListItem",
-          position: 7,
+          position: 8,
           item: {
             "@type": "SoftwareApplication",
             name: "PAWsitive",
@@ -433,6 +452,7 @@ export default function RootLayout({
         <link rel="me" href="https://github.com/halcyon-past" />
         <link rel="me" href="https://linkedin.com/in/aritro-saha" />
         <link rel="me" href="https://pypi.org/project/quarantine-py/" />
+        <link rel="me" href="https://pypi.org/project/tldextract-rs/" />
         <link rel="me" href="https://www.youtube.com/@veripyed" />
         <link rel="me" href="https://leetcode.com/u/AritroSaha/" />
         <link rel="me" href="https://instagram.com/halcyon-past" />
@@ -440,6 +460,7 @@ export default function RootLayout({
         <link rel="me" href="https://byakugan-scan.aritro.cloud/" />
         <link rel="me" href="https://sutrakey.aritro.cloud/" />
         <link rel="me" href="https://quarantine-py.aritro.cloud/" />
+        <link rel="me" href="https://tldextract-rs.aritro.cloud/" />
         <link rel="me" href="https://structurify.aritro.cloud/" />
         <script
           type="application/ld+json"

@@ -60,6 +60,8 @@ export interface BuiltEnvironment {
   volumetricGroup: THREE.Group;
   setTimeOfDay: (mode: 'day' | 'sunset' | 'night') => void;
   updateParticles: (dt: number, elapsed: number, playerPos: THREE.Vector3, isMoving: boolean, inTallGrass: boolean) => void;
+  updateGoalNet: (dt: number, elapsed: number, ballPos: THREE.Vector3, ballVel: THREE.Vector3) => void;
+  triggerGoalNetRipple: (worldX: number, worldY: number, strength?: number) => void;
   updateTVScreen: (proj: ShowcaseProject) => void;
   dispose: () => void;
 }
@@ -1633,36 +1635,347 @@ export function buildEnvironment(
   const goalCenterZ = 7.6;
   const goalW = 2.6;
   const goalH = 1.45;
-  const goalD = 0.9;
-  const postMat = track(new THREE.MeshStandardMaterial({ color: '#f8fafc', roughness: 0.35, metalness: 0.3 }));
-  const netMat = track(
-    new THREE.MeshBasicMaterial({ color: '#cbd5e1', wireframe: true, transparent: true, opacity: 0.55 })
+  const topD = 0.45;
+  const goalD = 0.95;
+  const goalTerrainY = getTerrainHeight(goalCenterX, goalCenterZ);
+
+  const postMat = track(
+    new THREE.MeshStandardMaterial({
+      color: '#f8fafc',
+      roughness: 0.28,
+      metalness: 0.38,
+    })
   );
+  const sleeveMat = track(
+    new THREE.MeshStandardMaterial({
+      color: '#1e293b',
+      roughness: 0.7,
+      metalness: 0.2,
+    })
+  );
+
+  // Procedural woven nylon net texture (crisp criss-cross cords with transparent cells)
+  const netCanvas = document.createElement('canvas');
+  netCanvas.width = 128;
+  netCanvas.height = 128;
+  const nCtx = netCanvas.getContext('2d')!;
+  nCtx.clearRect(0, 0, 128, 128);
+  const drawNetStrand = (x1: number, y1: number, x2: number, y2: number) => {
+    nCtx.strokeStyle = 'rgba(148, 163, 184, 0.7)';
+    nCtx.lineWidth = 7;
+    nCtx.beginPath();
+    nCtx.moveTo(x1, y1);
+    nCtx.lineTo(x2, y2);
+    nCtx.stroke();
+    nCtx.strokeStyle = 'rgba(248, 250, 252, 0.96)';
+    nCtx.lineWidth = 4;
+    nCtx.beginPath();
+    nCtx.moveTo(x1, y1);
+    nCtx.lineTo(x2, y2);
+    nCtx.stroke();
+  };
+  for (let i = -128; i <= 256; i += 32) {
+    drawNetStrand(i, 0, i + 128, 128);
+    drawNetStrand(i, 128, i + 128, 0);
+  }
+  const netTex = track(new THREE.CanvasTexture(netCanvas));
+  netTex.wrapS = THREE.RepeatWrapping;
+  netTex.wrapT = THREE.RepeatWrapping;
+  netTex.colorSpace = THREE.SRGBColorSpace;
+  netTex.anisotropy = 4;
+
+  const netMat = track(
+    new THREE.MeshStandardMaterial({
+      map: netTex,
+      transparent: true,
+      alphaTest: 0.22,
+      side: THREE.DoubleSide,
+      roughness: 0.85,
+      metalness: 0.04,
+      color: '#f1f5f9',
+    })
+  );
+
   const goalGroup = new THREE.Group();
-  const postGeom = track(new THREE.CylinderGeometry(0.055, 0.055, goalH, 10));
-  const barGeom = track(new THREE.CylinderGeometry(0.055, 0.055, goalW + 0.11, 10));
-  barGeom.rotateZ(Math.PI / 2);
-  const gPostL = new THREE.Mesh(postGeom, postMat);
-  gPostL.position.set(-goalW / 2, goalH / 2, 0);
-  const gPostR = new THREE.Mesh(postGeom, postMat);
-  gPostR.position.set(goalW / 2, goalH / 2, 0);
-  const gCross = new THREE.Mesh(barGeom, postMat);
-  gCross.position.set(0, goalH, 0);
-  const gNet = new THREE.Mesh(track(new THREE.BoxGeometry(goalW, goalH, goalD, 6, 4, 3)), netMat);
-  gNet.position.set(0, goalH / 2, -goalD / 2);
-  [gPostL, gPostR, gCross].forEach((m) => {
-    m.castShadow = true;
-    goalGroup.add(m);
-  });
-  goalGroup.add(gNet);
-  goalGroup.position.set(goalCenterX, getTerrainHeight(goalCenterX, goalCenterZ), goalCenterZ);
+  const postRadius = 0.052;
+  const backRadius = 0.036;
+
+  // Helper to create a cylinder segment between two 3D points
+  const makeTube = (a: THREE.Vector3, b: THREE.Vector3, radius: number, mat: THREE.Material) => {
+    const dir = new THREE.Vector3().subVectors(b, a);
+    const len = dir.length();
+    const geom = track(new THREE.CylinderGeometry(radius, radius, len, 12));
+    const mesh = new THREE.Mesh(geom, mat);
+    mesh.position.copy(a).addScaledVector(dir, 0.5);
+    mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    return mesh;
+  };
+
+  const pFL = new THREE.Vector3(-goalW / 2, 0, 0);
+  const pFR = new THREE.Vector3(goalW / 2, 0, 0);
+  const pTL = new THREE.Vector3(-goalW / 2, goalH, 0);
+  const pTR = new THREE.Vector3(goalW / 2, goalH, 0);
+  const pBTL = new THREE.Vector3(-goalW / 2, goalH, -topD);
+  const pBTR = new THREE.Vector3(goalW / 2, goalH, -topD);
+  const pBBL = new THREE.Vector3(-goalW / 2, 0.036, -goalD);
+  const pBBR = new THREE.Vector3(goalW / 2, 0.036, -goalD);
+  const pFBL = new THREE.Vector3(-goalW / 2, 0.036, 0);
+  const pFBR = new THREE.Vector3(goalW / 2, 0.036, 0);
+
+  // Rigid front uprights + crossbar + smooth corner elbows
+  goalGroup.add(makeTube(pFL, pTL, postRadius, postMat));
+  goalGroup.add(makeTube(pFR, pTR, postRadius, postMat));
+  goalGroup.add(makeTube(pTL, pTR, postRadius, postMat));
+
+  const cornerGeom = track(new THREE.SphereGeometry(postRadius * 1.03, 12, 12));
+  const backCornerGeom = track(new THREE.SphereGeometry(backRadius * 1.05, 10, 10));
+  for (const pt of [pTL, pTR]) {
+    const cMesh = new THREE.Mesh(cornerGeom, postMat);
+    cMesh.position.copy(pt);
+    cMesh.castShadow = true;
+    goalGroup.add(cMesh);
+  }
+  for (const pt of [pBTL, pBTR, pBBL, pBBR]) {
+    const cMesh = new THREE.Mesh(backCornerGeom, postMat);
+    cMesh.position.copy(pt);
+    cMesh.castShadow = true;
+    goalGroup.add(cMesh);
+  }
+
+  // Back top arms, angled stanchions, and ground base frame
+  goalGroup.add(makeTube(pTL, pBTL, backRadius, postMat));
+  goalGroup.add(makeTube(pTR, pBTR, backRadius, postMat));
+  goalGroup.add(makeTube(pBTL, pBBL, backRadius, postMat));
+  goalGroup.add(makeTube(pBTR, pBBR, backRadius, postMat));
+  goalGroup.add(makeTube(pFBL, pBBL, backRadius, postMat));
+  goalGroup.add(makeTube(pFBR, pBBR, backRadius, postMat));
+  goalGroup.add(makeTube(pBBL, pBBR, backRadius, postMat));
+
+  // Ground anchor collars at front posts
+  const collarGeom = track(new THREE.CylinderGeometry(0.068, 0.072, 0.07, 12));
+  for (const pt of [pFL, pFR]) {
+    const collar = new THREE.Mesh(collarGeom, sleeveMat);
+    collar.position.set(pt.x, 0.035, pt.z);
+    collar.castShadow = true;
+    goalGroup.add(collar);
+  }
+
+  // Subdivided Cloth Net Panels (Back, Top Roof, Left Side, Right Side)
+  interface NetClothPanel {
+    geom: THREE.BufferGeometry;
+    basePos: Float32Array;
+    weights: Float32Array;
+    normalDir: THREE.Vector3;
+  }
+  const netPanels: NetClothPanel[] = [];
+
+  const createNetPanel = (
+    segsX: number,
+    segsY: number,
+    uRepeat: number,
+    vRepeat: number,
+    evalPoint: (u: number, v: number) => { pos: THREE.Vector3; weight: number },
+    normalDir: THREE.Vector3
+  ) => {
+    const geom = track(new THREE.BufferGeometry());
+    const cols = segsX + 1;
+    const rows = segsY + 1;
+    const positions = new Float32Array(cols * rows * 3);
+    const uvs = new Float32Array(cols * rows * 2);
+    const weights = new Float32Array(cols * rows);
+    const indices: number[] = [];
+
+    for (let j = 0; j < rows; j++) {
+      const v = j / segsY;
+      for (let i = 0; i < cols; i++) {
+        const u = i / segsX;
+        const idx = j * cols + i;
+        const { pos, weight } = evalPoint(u, v);
+        positions[idx * 3] = pos.x;
+        positions[idx * 3 + 1] = pos.y;
+        positions[idx * 3 + 2] = pos.z;
+        uvs[idx * 2] = u * uRepeat;
+        uvs[idx * 2 + 1] = v * vRepeat;
+        weights[idx] = weight;
+      }
+    }
+
+    for (let j = 0; j < segsY; j++) {
+      for (let i = 0; i < segsX; i++) {
+        const a = j * cols + i;
+        const b = a + 1;
+        const c = (j + 1) * cols + i;
+        const d = c + 1;
+        indices.push(a, b, d, a, d, c);
+      }
+    }
+
+    geom.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    geom.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+    geom.setIndex(indices);
+    geom.computeVertexNormals();
+
+    const mesh = new THREE.Mesh(geom, netMat);
+    mesh.castShadow = false;
+    mesh.receiveShadow = true;
+    goalGroup.add(mesh);
+
+    netPanels.push({
+      geom,
+      basePos: new Float32Array(positions),
+      weights,
+      normalDir,
+    });
+  };
+
+  // Back sloped net panel (with gentle natural catenary sag)
+  createNetPanel(
+    18,
+    12,
+    8.5,
+    5.5,
+    (u, v) => {
+      const x = (u - 0.5) * goalW;
+      const y = 0.04 + v * (goalH - 0.04);
+      const slopeZ = -goalD + v * (goalD - topD);
+      const sag = Math.sin(u * Math.PI) * Math.sin(v * Math.PI) * 0.07;
+      const weight = Math.sin(u * Math.PI) * Math.sin(v * Math.PI);
+      return { pos: new THREE.Vector3(x, y, slopeZ - sag), weight };
+    },
+    new THREE.Vector3(0, 0.15, -1).normalize()
+  );
+
+  // Top roof net panel
+  createNetPanel(
+    18,
+    6,
+    8.5,
+    1.8,
+    (u, v) => {
+      const x = (u - 0.5) * goalW;
+      const z = -v * topD;
+      const sag = Math.sin(u * Math.PI) * Math.sin(v * Math.PI) * 0.035;
+      const weight = Math.sin(u * Math.PI) * Math.sin(v * Math.PI);
+      return { pos: new THREE.Vector3(x, goalH - sag, z), weight };
+    },
+    new THREE.Vector3(0, 1, 0)
+  );
+
+  // Left side trapezoidal net panel
+  createNetPanel(
+    8,
+    12,
+    3.0,
+    5.5,
+    (u, v) => {
+      const y = 0.04 + v * (goalH - 0.04);
+      const backZAtV = -goalD + v * (goalD - topD);
+      const z = u * backZAtV;
+      const sag = Math.sin(u * Math.PI) * Math.sin(v * Math.PI) * 0.035;
+      const weight = Math.sin(u * Math.PI) * Math.sin(v * Math.PI);
+      return { pos: new THREE.Vector3(-goalW / 2 - sag, y, z), weight };
+    },
+    new THREE.Vector3(-1, 0, 0)
+  );
+
+  // Right side trapezoidal net panel
+  createNetPanel(
+    8,
+    12,
+    3.0,
+    5.5,
+    (u, v) => {
+      const y = 0.04 + v * (goalH - 0.04);
+      const backZAtV = -goalD + v * (goalD - topD);
+      const z = u * backZAtV;
+      const sag = Math.sin(u * Math.PI) * Math.sin(v * Math.PI) * 0.035;
+      const weight = Math.sin(u * Math.PI) * Math.sin(v * Math.PI);
+      return { pos: new THREE.Vector3(goalW / 2 + sag, y, z), weight };
+    },
+    new THREE.Vector3(1, 0, 0)
+  );
+
+  goalGroup.position.set(goalCenterX, goalTerrainY, goalCenterZ);
   scene.add(goalGroup);
 
   const goalBox = {
     minX: goalCenterX - goalW / 2,
     maxX: goalCenterX + goalW / 2,
     minZ: goalCenterZ - goalD,
-    maxZ: goalCenterZ + 0.15,
+    maxZ: goalCenterZ + 0.12,
+  };
+
+  // Cloth net flex & impact ripple state
+  let netImpactTimer = 99;
+  let netImpactStrength = 0;
+  let netImpactLocalX = 0;
+  let netImpactLocalY = goalH * 0.35;
+
+  const triggerGoalNetRipple = (worldX: number, worldY: number, strength = 1.0) => {
+    netImpactTimer = 0;
+    netImpactStrength = Math.min(1.6, Math.max(0.35, strength));
+    netImpactLocalX = THREE.MathUtils.clamp(worldX - goalCenterX, -goalW * 0.45, goalW * 0.45);
+    netImpactLocalY = THREE.MathUtils.clamp(worldY - goalTerrainY, 0.15, goalH * 0.85);
+  };
+
+  const updateGoalNet = (dt: number, elapsed: number, ballPos: THREE.Vector3, ballVel: THREE.Vector3) => {
+    if (netImpactTimer < 4.0) {
+      netImpactTimer += dt;
+    }
+    const impactEnvelope =
+      netImpactTimer < 3.5
+        ? netImpactStrength * Math.exp(-netImpactTimer * 2.8) * Math.cos(netImpactTimer * 13.5)
+        : 0;
+
+    // Also flex softly if the ball is physically pressing near the net
+    const ballRelX = ballPos.x - goalCenterX;
+    const ballRelZ = ballPos.z - goalCenterZ;
+    const ballSpeed = Math.hypot(ballVel.x, ballVel.z);
+    const ballNearGoal =
+      Math.abs(ballRelX) < goalW * 0.65 && ballRelZ <= 0.15 && ballRelZ >= -goalD - 0.35;
+    if (ballNearGoal && ballSpeed > 1.2 && netImpactTimer > 0.25) {
+      triggerGoalNetRipple(ballPos.x, ballPos.y, Math.min(1.3, ballSpeed * 0.14));
+    }
+
+    for (const panel of netPanels) {
+      const posAttr = panel.geom.getAttribute('position') as THREE.BufferAttribute;
+      const arr = posAttr.array as Float32Array;
+      const base = panel.basePos;
+      const weights = panel.weights;
+
+      for (let i = 0; i < weights.length; i++) {
+        const w = weights[i];
+        if (w <= 0.001) continue;
+
+        const bx = base[i * 3];
+        const by = base[i * 3 + 1];
+        const bz = base[i * 3 + 2];
+
+        // Gentle wind flutter
+        const wind =
+          (Math.sin(elapsed * 2.4 + bx * 2.2 + by * 2.0 + bz * 1.7) * 0.014 +
+            Math.sin(elapsed * 4.1 + bx * 4.5 - by * 3.1) * 0.006) *
+          w;
+
+        // Localized impact bulge + ripple
+        let impactOffset = 0;
+        if (Math.abs(impactEnvelope) > 0.001) {
+          const distToImpact = Math.hypot(bx - netImpactLocalX, by - netImpactLocalY);
+          const falloff = Math.exp(-distToImpact * 1.6);
+          const rippleWave = Math.cos(distToImpact * 5.0 - netImpactTimer * 18.0);
+          impactOffset = impactEnvelope * w * (0.24 * falloff + 0.04 * falloff * rippleWave);
+        }
+
+        const totalDisp = wind + impactOffset;
+        arr[i * 3] = bx + panel.normalDir.x * totalDisp;
+        arr[i * 3 + 1] = by + panel.normalDir.y * totalDisp;
+        arr[i * 3 + 2] = bz + panel.normalDir.z * totalDisp;
+      }
+
+      posAttr.needsUpdate = true;
+    }
   };
 
   // 13. 6 Town Streetlamps with Dynamic Night/Sunset PointLights
@@ -1769,6 +2082,8 @@ export function buildEnvironment(
     volumetricGroup,
     setTimeOfDay,
     updateParticles,
+    updateGoalNet,
+    triggerGoalNetRipple,
     updateTVScreen,
     dispose: () => {
       disposables.forEach((d) => d.dispose());

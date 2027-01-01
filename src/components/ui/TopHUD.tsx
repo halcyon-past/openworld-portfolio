@@ -85,16 +85,16 @@ export const TopHUD: React.FC<TopHUDProps> = ({
   const playerPctY = Math.max(4, Math.min(96, (playerCoords.y / 29) * 100));
 
   return (
-    <header className="fixed top-2 left-2 right-2 md:top-3 md:left-4 md:right-4 z-30 flex items-center justify-between pointer-events-none font-pixel">
+    <header className="fixed top-2 left-2 right-2 md:top-3 md:left-4 md:right-4 z-30 flex flex-wrap items-center justify-between gap-1.5 sm:gap-2 pointer-events-none font-pixel">
       
       {/* Left: Player Badge, Live Minimap Radar & Coordinates */}
-      <div className="flex items-center gap-2.5 pointer-events-auto bg-[#1e2530]/90 border-2 border-slate-700 backdrop-blur-xs px-2.5 py-1.5 rounded-md shadow-lg text-white">
-        <div className="w-6 h-6 rounded bg-slate-900 border border-amber-400/50 p-0.5 shrink-0 flex items-center justify-center">
+      <div className="flex items-center gap-1.5 sm:gap-2.5 pointer-events-auto bg-[#1e2530]/90 border-2 border-slate-700 backdrop-blur-xs px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-md shadow-lg text-white min-w-0 max-w-full">
+        <div className="w-5 h-5 sm:w-6 sm:h-6 rounded bg-slate-900 border border-amber-400/50 p-0.5 shrink-0 flex items-center justify-center">
           <Image src="/logo.webp" alt="Logo" width={20} height={20} className="w-full h-full object-contain" />
         </div>
-        <div className="flex flex-col">
-          <span className="text-[10px] md:text-xs font-bold text-amber-300">ARITRO SAHA</span>
-          <span className="text-[8px] text-slate-400 font-silk">
+        <div className="flex flex-col min-w-0">
+          <span className="text-[9px] sm:text-[10px] md:text-xs font-bold text-amber-300 truncate">ARITRO SAHA</span>
+          <span className="text-[7px] sm:text-[8px] text-slate-400 font-silk truncate">
             PALLET CLOUD ({playerCoords.x},{playerCoords.y})
           </span>
         </div>
@@ -237,13 +237,13 @@ export const TopHUD: React.FC<TopHUDProps> = ({
       </div>
 
       {/* Right: Quick Action Controls */}
-      <div className="flex items-center gap-1.5 pointer-events-auto bg-[#1e2530]/90 border-2 border-slate-700 backdrop-blur-xs p-1 rounded-md shadow-lg text-slate-200">
+      <div className="flex flex-wrap items-center justify-end gap-1 sm:gap-1.5 pointer-events-auto bg-[#1e2530]/90 border-2 border-slate-700 backdrop-blur-xs p-1 rounded-md shadow-lg text-slate-200 max-w-full ml-auto">
 
         {/* Guided Tour Toggle */}
         <button
           onClick={toggleTour}
           title={tourActive ? 'Stop Guided Tour' : 'Start 1-Click Guided Portfolio Tour'}
-          className={`px-2 py-1 rounded text-[9px] font-bold flex items-center gap-1 transition-all cursor-pointer ${
+          className={`px-1.5 sm:px-2 py-1 rounded text-[9px] font-bold flex items-center gap-1 transition-all cursor-pointer shrink-0 ${
             tourActive
               ? 'bg-emerald-500 text-slate-950 animate-pulse'
               : 'bg-slate-700/80 hover:bg-slate-600 text-emerald-300'
@@ -254,21 +254,21 @@ export const TopHUD: React.FC<TopHUDProps> = ({
         </button>
 
         {/* Explorer Quests Popover Toggle */}
-        <div className="relative">
+        <div className="relative shrink-0">
           <button
             onClick={() => {
               soundManager.playSelect();
               setQuestsOpen((v) => !v);
             }}
             title="World Explorer Quests"
-            className="px-2 py-1 rounded bg-slate-700/80 hover:bg-slate-600 text-amber-300 text-[9px] font-bold flex items-center gap-1 transition-all cursor-pointer"
+            className="px-1.5 sm:px-2 py-1 rounded bg-slate-700/80 hover:bg-slate-600 text-amber-300 text-[9px] font-bold flex items-center gap-1 transition-all cursor-pointer"
           >
             <Trophy className="w-3 h-3" />
             <span>{completedCount}/{quests.length}</span>
           </button>
 
           {questsOpen && (
-            <div className="absolute right-0 mt-2 w-64 bg-[#161c26]/95 border-2 border-amber-400/60 rounded-lg shadow-2xl p-3 z-50 text-left">
+            <div className="fixed top-14 left-2 right-2 sm:absolute sm:top-auto sm:left-auto sm:right-0 sm:mt-2 sm:w-64 bg-[#161c26]/95 border-2 border-amber-400/60 rounded-lg shadow-2xl p-3 z-50 text-left max-h-[75dvh] overflow-y-auto">
               <div className="flex items-center justify-between border-b border-slate-700 pb-1.5 mb-2">
                 <span className="text-[10px] font-bold text-amber-300 flex items-center gap-1">
                   <Trophy className="w-3 h-3" /> WORLD EXPLORER QUESTS
@@ -325,9 +325,9 @@ export const TopHUD: React.FC<TopHUDProps> = ({
             onToggleRecruiter();
           }}
           title="Recruiter Fast View"
-          className="px-2.5 py-1 rounded bg-indigo-600 hover:bg-indigo-500 text-white text-[9px] font-bold flex items-center gap-1 transition-all cursor-pointer shadow-xs"
+          className="px-1.5 sm:px-2.5 py-1 rounded bg-indigo-600 hover:bg-indigo-500 text-white text-[9px] font-bold flex items-center gap-1 transition-all cursor-pointer shadow-xs shrink-0"
         >
-          <FileText className="w-3 h-3" />
+          <FileText className="w-3.5 h-3.5 sm:w-3 sm:h-3" />
           <span className="hidden sm:inline">RECRUITER VIEW</span>
         </button>
 

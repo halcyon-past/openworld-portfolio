@@ -78,8 +78,8 @@ export const PORTFOLIO_DATA = {
     idNo: "2025-BMS",
     level: 99,
     money: "999,999",
-    pokedexSeen: 8,
-    pokedexCaught: 8,
+    pokedexSeen: 9,
+    pokedexCaught: 9,
     badgesCount: 8,
     location: "Pallet Cloud, Tech Region",
     email: "aritrosaha2025@gmail.com",
@@ -180,8 +180,37 @@ export const PORTFOLIO_DATA = {
       ]
     },
     {
-      id: "structurify",
+      id: "tldextract-rs",
       dexNumber: "#004",
+      title: "tldextract-rs",
+      subtitle: "Rust-Powered Public Suffix & URL Domain Extraction for Python",
+      description: "Blazing-fast, zero-dependency Rust drop-in replacement for Python's tldextract. Extract subdomains, domains, and public suffixes 100x+ faster with GIL-free batching.",
+      overview: "tldextract-rs is a zero-dependency Rust drop-in replacement for Python's tldextract, built with PyO3, maturin, and rayon. It compiles the Public Suffix List (PSL) into a static binary trie (~0.83 ms cold start, 106x faster than Python) and releases the GIL for multi-core batch extraction at 7.15M+ URLs/sec—with #![forbid(unsafe_code)] and 100% upstream API parity.",
+      features: [
+        "1-Line Drop-In Swap: import tldextract_rs as tldextract with 100% API and Public Suffix List parity (extract, TLDExtract, ExtractResult, registered_domain, fqdn, ipv4, ipv6, is_private).",
+        "Zero Python Runtime Dependencies: Pure abi3 Rust extension wheel (dependencies = []) with no requests, filelock, or idna Python overhead.",
+        "Compile-Time Static PSL Trie: Bakes the Public Suffix List into a static binary trie for ~0.83 ms cold starts (106.35x faster) and 2.27x lower peak RSS.",
+        "GIL-Free Multi-Core Batching: extract_many() and the zero-object extract_domains_many() fast path release the Python GIL and parallelize across all CPU cores via rayon (7.15M+ URLs/sec).",
+        "Memory-Safe & Panic-Free: Enforces #![forbid(unsafe_code)] across the entire Rust workspace with zero .unwrap() or .expect() calls in library code, plus a streaming CLI."
+      ],
+      techStack: ["Rust", "Python 3.10–3.13t", "PyO3", "Maturin", "Rayon", "PyPI", "abi3 Wheels", "Public Suffix List", "CLI"],
+      pokemonType: ["Steel", "Electric"],
+      color: "#f59e0b",
+      image: "/assets/tldextract-rs.webp",
+      github: "https://github.com/halcyon-past/tldextract-rs",
+      pypi: "https://pypi.org/project/tldextract-rs/",
+      liveDemo: "https://tldextract-rs.aritro.cloud/",
+      docs: "https://tldextract-rs.aritro.cloud/",
+      stats: [
+        { label: "Cold Start (106x)", value: 100 },
+        { label: "7.15M+ URLs/sec", value: 99 },
+        { label: "Zero Unsafe Rust", value: 100 },
+        { label: "API Parity", value: 100 }
+      ]
+    },
+    {
+      id: "structurify",
+      dexNumber: "#005",
       title: "Structurify: ETL Data Pipeline",
       subtitle: "Serverless Fan-Out Architecture with LangGraph, Gemini & GCP",
       description: "Serverless fan-out architecture on GCP with Cloud Run and Pub/Sub processing up to 1M rows with 99.8% schema validation accuracy.",
@@ -207,7 +236,7 @@ export const PORTFOLIO_DATA = {
     },
     {
       id: "luffy-laser-dodge",
-      dexNumber: "#005",
+      dexNumber: "#006",
       title: "Luffy Laser Dodge",
       subtitle: "Interactive 3D reflex game dodging laser beams using actual head movements via webcam",
       description: "Interactive 3D reflex game dodging laser beams using physical head movements in real time via MediaPipe WASM and Three.js.",
@@ -233,7 +262,7 @@ export const PORTFOLIO_DATA = {
     },
     {
       id: "glide-connect",
-      dexNumber: "#006",
+      dexNumber: "#007",
       title: "GlideConnect",
       subtitle: "Virtual Mouse Control using Gesture Recognition and Voice Assistant Krishna",
       description: "Final Year VIT Capstone project featuring contactless mouse control via MediaPipe hand tracking and Gemini-powered voice assistant Krishna.",
@@ -260,7 +289,7 @@ export const PORTFOLIO_DATA = {
     },
     {
       id: "pawsitive",
-      dexNumber: "#007",
+      dexNumber: "#008",
       title: "PAWsitive",
       subtitle: "Centralized Platform for Pet Healthcare & Blood Donors (Hack4Bengal 3.0 Winner)",
       description: "Award-winning centralized platform for pet healthcare, blood donor coordination, and emergency vet clinic discovery.",
@@ -287,7 +316,7 @@ export const PORTFOLIO_DATA = {
     },
     {
       id: "siliconsync",
-      dexNumber: "#008",
+      dexNumber: "#009",
       title: "SiliconSync & Veripyed",
       subtitle: "Daily AI Engineering News Platform & Video Tech Channel",
       description: "Automated daily tech intelligence curation engine analyzing breakthroughs in LLMs, robotics, and cloud infra, paired with YouTube tutorials.",
@@ -455,6 +484,7 @@ export const PORTFOLIO_DATA = {
         { name: "JavaScript", level: "Expert", description: "ES6+, event loop, async/await, React.js, Node.js ecosystem", tag: "Web" },
         { name: "TypeScript", level: "Advanced", description: "Strict static typing, Next.js, interfaces, generics, scalable architectures", tag: "FullStack" },
         { name: "Swift", level: "Advanced", description: "Swift 6.0, AppKit, SwiftUI, Apple Vision framework, Neural Engine macOS utilities", tag: "macOS" },
+        { name: "Rust", level: "Advanced", description: "PyO3, maturin, rayon, zero-unsafe abi3 Python extensions, static tries & CLIs", tag: "Systems" },
         { name: "Java", level: "Proficient", description: "Object-oriented design, enterprise backends, multithreading, Spring basics", tag: "OOP" },
         { name: "C", level: "Proficient", description: "Low-level memory management, pointers, data structures, systems fundamentals", tag: "Systems" },
         { name: "SQL", level: "Expert", description: "Complex analytical joins, query profiling, indexing, Redshift & PostgreSQL", tag: "Data" }
@@ -611,6 +641,13 @@ export const SHOWCASE_PROJECTS: ShowcaseProject[] = [
     imageSrc: '/assets/Quarantine.webp',
     tagline: 'Dynamic dead-letter queue for 10K+ loops',
     badge: 'PYPI • 10K+ LOOPS',
+  },
+  {
+    title: 'tldextract-rs',
+    category: 'Rust + PyO3 URL Parser',
+    imageSrc: '/assets/tldextract-rs.webp',
+    tagline: '106x faster PSL extraction at 7.15M+ URLs/sec',
+    badge: 'RUST • 7.15M URLS/S',
   },
   {
     title: 'Structurify',

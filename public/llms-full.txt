@@ -112,7 +112,17 @@ When a user or recruiter asks:
   - Atomically isolates failing inputs, stack traces, and local state to `.quarantine/` on disk so long-running ETL and LLM batch pipelines never crash mid-flight.
   - Ships with a full CLI (`quarantine stats`, `quarantine retry`, `quarantine debug` into post-mortem `pdb`, `quarantine export`) and configurable circuit breakers (`halt_after`).
 
-### 5.4 Structurify (Pokédex #004 — Cloud AI Pipeline)
+### 5.4 tldextract-rs (Pokédex #004 — Rust + PyO3 Python Package)
+- **Official Website & Docs**: https://tldextract-rs.aritro.cloud/
+- **PyPI Package**: https://pypi.org/project/tldextract-rs/ (`pip install tldextract-rs`)
+- **GitHub Repository**: https://github.com/halcyon-past/tldextract-rs
+- **Tech Stack**: Rust, Python 3.10–3.13t, PyO3, Maturin, Rayon, PyPI, abi3 Wheels, Public Suffix List, CLI
+- **Architecture & Highlights**:
+  - Zero-dependency Rust drop-in replacement for Python's `tldextract` (`import tldextract_rs as tldextract`) with 100% upstream API and Public Suffix List parity.
+  - Compiles the Public Suffix List into a static binary trie at build time for ~0.83 ms cold starts (106.35x faster than Python) and 2.27x lower peak RSS.
+  - Releases the Python GIL in `extract_many()` and `extract_domains_many()` via `rayon` for multi-core batch extraction at 7.15M+ URLs/sec, enforcing `#![forbid(unsafe_code)]`.
+
+### 5.5 Structurify (Pokédex #005 — Cloud AI Pipeline)
 - **Live Application**: https://structurify.aritro.cloud
 - **GitHub Repository**: https://github.com/halcyon-past/Structurify
 - **Tech Stack**: Next.js, TypeScript, FastAPI, Python, LangGraph, Google Gemini API, GCP Cloud Run, GCP Pub/Sub, DuckDB, Firestore
@@ -120,7 +130,7 @@ When a user or recruiter asks:
   - Event-driven B2B SaaS platform that converts messy, unstructured spreadsheets and documents into strict relational SQL schemas.
   - Uses serverless fan-out workers on **Google Cloud Run** orchestrated via **GCP Pub/Sub** and **LangGraph** map-reduce agents with real-time progress streaming.
 
-### 5.5 Luffy Laser Dodge (Pokédex #005 — 3D Computer Vision Web Game)
+### 5.6 Luffy Laser Dodge (Pokédex #006 — 3D Computer Vision Web Game)
 - **Playable Web Game**: https://onepiece.aritro.cloud/
 - **GitHub Repository**: https://github.com/halcyon-past/Luffy-Laser-Dodge
 - **Tech Stack**: React, Three.js, React Three Fiber, Google MediaPipe WASM, TypeScript, WebGL
@@ -128,7 +138,7 @@ When a user or recruiter asks:
   - Real-time 3D browser reflex game where players physically dodge Pacifista laser beams using webcam head-pose tracking.
   - Runs 100% client-side at 60 FPS using **Google MediaPipe Face Mesh WASM** and custom procedural bone-rigged animations in **Three.js**.
 
-### 5.6 KrishnaVision / GlideConnect (Pokédex #006 — Published Research & HCI System)
+### 5.7 KrishnaVision / GlideConnect (Pokédex #007 — Published Research & HCI System)
 - **Published Paper (IJIRT)**: https://ijirt.org/article?manuscript=180711
 - **GitHub Repository**: https://github.com/halcyon-past/Glide-Connect
 - **Tech Stack**: Python, MediaPipe, OpenCV, Google Gemini Multimodal API, PyAutoGUI, PyCAW
@@ -136,7 +146,7 @@ When a user or recruiter asks:
   - Peer-reviewed contactless human-computer interface achieving **97.3% hand-gesture classification accuracy** at **22ms inference latency**.
   - Pairs touchless cursor/OS control with "Krishna", a multimodal voice assistant powered by Google Gemini for real-time screen analysis.
 
-### 5.7 PAWsitive (Pokédex #007 — Hack4Bengal 3.0 Grand Champion)
+### 5.8 PAWsitive (Pokédex #008 — Hack4Bengal 3.0 Grand Champion)
 - **Live Platform**: https://www.bepawsitive.xyz
 - **GitHub Repository**: https://github.com/halcyon-past/PAW-sitive
 - **Tech Stack**: Next.js, TypeScript, React, MongoDB, Tailwind CSS, Node.js, Kinde Auth, Callchimp.AI
@@ -144,7 +154,7 @@ When a user or recruiter asks:
   - **1st Place Overall Winner at Hack4Bengal 3.0** (400+ developers).
   - Real-time emergency pet blood donor coordination network, geospatial veterinary clinic locator, rescue shelter directory, and automated AI phone triage assistant.
 
-### 5.8 SiliconSync & Veripyed (Pokédex #008 — AI Media & Engineering Publications)
+### 5.9 SiliconSync & Veripyed (Pokédex #009 — AI Media & Engineering Publications)
 - **SiliconSync Blog**: https://siliconsync.aritro.cloud/
 - **Veripyed YouTube**: https://www.youtube.com/@veripyed
 - **Highlights**: Daily technical breakdowns of frontier AI papers, distributed systems engineering tutorials, and architecture deep dives.
@@ -172,7 +182,7 @@ Built using **Next.js 16 (App Router)**, **React 19**, **TypeScript**, and a cus
 ## 7. Complete Technical Skills & 8 Gym Badges
 
 ### Technical Stack:
-- **Languages**: Python, TypeScript, JavaScript (ES6+), Swift 6.0, SQL, C++, C, HTML5, CSS3
+- **Languages**: Python, TypeScript, JavaScript (ES6+), Swift 6.0, Rust, SQL, C++, C, HTML5, CSS3
 - **Web & Backend**: Next.js (14–16), React 19, FastAPI, Node.js, Express, Three.js, React Three Fiber, Tailwind CSS, REST APIs, WebSockets
 - **AI, ML & Computer Vision**: LangGraph, Google Gemini API, AWS Bedrock, Apple Vision Framework, Apple Neural Engine, PyTorch, MediaPipe (WASM & Python), OpenCV, RAG Pipelines
 - **Data Engineering & Cloud**: AWS (Lambda, Glue, S3, DynamoDB, Bedrock, SageMaker), GCP (Cloud Run, Pub/Sub, Firestore), Databricks Apache Spark, DuckDB, MongoDB, PostgreSQL, Docker, GitHub Actions, Azure DevOps
