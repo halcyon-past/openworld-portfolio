@@ -807,10 +807,12 @@ export function buildEnvironment(
       side: THREE.DoubleSide,
     })
   );
+  const sssScaleUniform = { value: 1.0 };
   grassMaterial.userData.uTime = { value: 0 };
   grassMaterial.onBeforeCompile = (shader) => {
     shader.uniforms.uTime = grassMaterial.userData.uTime;
     shader.uniforms.uSunDir = { value: sunDir };
+    shader.uniforms.uSssScale = sssScaleUniform;
     shader.vertexShader = shader.vertexShader
       .replace(
         '#include <common>',
@@ -827,12 +829,13 @@ export function buildEnvironment(
       .replace(
         '#include <common>',
         `#include <common>
-        uniform vec3 uSunDir;`
+        uniform vec3 uSunDir;
+        uniform float uSssScale;`
       )
       .replace(
         '#include <lights_fragment_end>',
         `#include <lights_fragment_end>
-        vec3 sss = vec3(0.45, 0.78, 0.22) * pow(clamp(dot(normalize(vViewPosition), -uSunDir), 0.0, 1.0), 2.5) * 0.42;
+        vec3 sss = vec3(0.45, 0.78, 0.22) * pow(clamp(dot(normalize(vViewPosition), -uSunDir), 0.0, 1.0), 2.5) * 0.42 * uSssScale;
         reflectedLight.directDiffuse += sss;`
       );
   };
@@ -1057,6 +1060,7 @@ export function buildEnvironment(
   leafMaterial.onBeforeCompile = (shader) => {
     shader.uniforms.uTime = leafMaterial.userData.uTime;
     shader.uniforms.uSunDir = { value: sunDir };
+    shader.uniforms.uSssScale = sssScaleUniform;
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', `#include <common>\nuniform float uTime;`)
       .replace(
@@ -1067,11 +1071,11 @@ export function buildEnvironment(
         transformed.z += leafWave * 0.6;`
       );
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', `#include <common>\nuniform vec3 uSunDir;`)
+      .replace('#include <common>', `#include <common>\nuniform vec3 uSunDir;\nuniform float uSssScale;`)
       .replace(
         '#include <lights_fragment_end>',
         `#include <lights_fragment_end>
-        vec3 leafSSS = vec3(0.32, 0.62, 0.18) * pow(clamp(dot(normalize(vViewPosition), -uSunDir), 0.0, 1.0), 2.2) * 0.36;
+        vec3 leafSSS = vec3(0.32, 0.62, 0.18) * pow(clamp(dot(normalize(vViewPosition), -uSunDir), 0.0, 1.0), 2.2) * 0.36 * uSssScale;
         reflectedLight.directDiffuse += leafSSS;`
       );
   };
@@ -2214,6 +2218,8 @@ export function buildEnvironment(
       hemiLight.intensity = 0.52;
       if (scene.fog instanceof THREE.FogExp2) scene.fog.color.set('#c2d6e6');
       scene.environmentIntensity = 0.52;
+      sssScaleUniform.value = 1.0;
+      leafMaterial.color.set('#ffffff');
       lampBulbMat.emissiveIntensity = 0.15;
       warmWindowMat.emissiveIntensity = 0.18;
       glassBayMat.emissiveIntensity = 0.16;
@@ -2235,6 +2241,8 @@ export function buildEnvironment(
       hemiLight.intensity = 0.48;
       if (scene.fog instanceof THREE.FogExp2) scene.fog.color.set('#e5a582');
       scene.environmentIntensity = 0.45;
+      sssScaleUniform.value = 0.65;
+      leafMaterial.color.set('#ffe8d1');
       lampBulbMat.emissiveIntensity = 1.4;
       warmWindowMat.emissiveIntensity = 0.95;
       glassBayMat.emissiveIntensity = 0.55;
@@ -2256,6 +2264,8 @@ export function buildEnvironment(
       hemiLight.intensity = 0.55;
       if (scene.fog instanceof THREE.FogExp2) scene.fog.color.set('#0b1324');
       scene.environmentIntensity = 0.34;
+      sssScaleUniform.value = 0.04;
+      leafMaterial.color.set('#647f78');
       lampBulbMat.emissiveIntensity = 2.2;
       warmWindowMat.emissiveIntensity = 1.65;
       glassBayMat.emissiveIntensity = 0.9;
