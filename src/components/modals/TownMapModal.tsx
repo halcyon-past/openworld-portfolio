@@ -16,7 +16,7 @@ export const TownMapModal: React.FC<TownMapModalProps> = ({ onWarp, onClose }) =
       name: "Aritro's Residence",
       zone: 'North-West Residential',
       desc: "Cozy 2-story house with SiliconSync AI blog, beatboxing station, and lawn football.",
-      x: 6,
+      x: 4,
       y: 8,
       color: '#c2410c',
       icon: '🏡'
@@ -26,8 +26,8 @@ export const TownMapModal: React.FC<TownMapModalProps> = ({ onWarp, onClose }) =
       name: "Aritro AI Research Lab",
       zone: 'North-East Technology Hub',
       desc: "High-tech facility housing Aritro's Official Trainer Card, Academic Degrees, and 8 Badges.",
-      x: 21,
-      y: 8,
+      x: 22,
+      y: 7,
       color: '#0284c7',
       icon: '🔬'
     },
@@ -36,8 +36,8 @@ export const TownMapModal: React.FC<TownMapModalProps> = ({ onWarp, onClose }) =
       name: "Innovation Pokédex Center",
       zone: 'Central Plaza',
       desc: "Showcasing Aritro's projects: Quarantine, Structurify, Luffy Laser Dodge, GlideConnect, and PAWsitive.",
-      x: 7,
-      y: 18,
+      x: 8,
+      y: 14,
       color: '#dc2626',
       icon: '🏥'
     },
@@ -46,8 +46,8 @@ export const TownMapModal: React.FC<TownMapModalProps> = ({ onWarp, onClose }) =
       name: "Tech & Skill Mart",
       zone: 'Commercial District',
       desc: "Full inventory of Python, Next.js, TypeScript, GCP, Databricks, and Docker.",
-      x: 19,
-      y: 18,
+      x: 21,
+      y: 16,
       color: '#2563eb',
       icon: '🏪'
     },
@@ -56,8 +56,8 @@ export const TownMapModal: React.FC<TownMapModalProps> = ({ onWarp, onClose }) =
       name: "Developer Game Corner",
       zone: 'East Entertainment District',
       desc: "Playable retro minigames: Developer Speed Typing and Minimalist Python Snake.",
-      x: 27,
-      y: 18,
+      x: 29,
+      y: 15,
       color: '#8b5cf6',
       icon: '🕹️'
     },

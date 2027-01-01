@@ -136,18 +136,18 @@ export const TopHUD: React.FC<TopHUDProps> = ({
             <rect x="0.8" y="20.8" width="4.6" height="8.4" rx="2.1" fill="#856d4d" opacity="0.65" />
             <rect x="1.1" y="21.1" width="4" height="7.8" rx="1.8" fill="#0ea5e9" opacity="0.82" />
 
-            {/* 6 Buildings */}
+            {/* 6 Buildings (organic staggered layout) */}
             {/* House */}
-            <rect x="3" y="4" width="4" height="3" fill="#dc2626" stroke="#fca5a5" strokeWidth="0.35" />
+            <rect x="2" y="5" width="4" height="3" fill="#dc2626" stroke="#fca5a5" strokeWidth="0.35" />
             {/* AI Lab */}
-            <rect x="19" y="4" width="5" height="3" fill="#0284c7" stroke="#7dd3fc" strokeWidth="0.35" />
-            {/* Innovation Center */}
-            <rect x="5" y="14" width="4" height="3" fill="#db2777" stroke="#f9a8d4" strokeWidth="0.35" />
+            <rect x="20" y="3" width="5" height="3" fill="#0284c7" stroke="#7dd3fc" strokeWidth="0.35" />
+            {/* Innovation Center (facing East) */}
+            <rect x="4" y="12" width="3" height="4" fill="#db2777" stroke="#f9a8d4" strokeWidth="0.35" />
             {/* Tech Mart */}
-            <rect x="17" y="14" width="4" height="3" fill="#2563eb" stroke="#93c5fd" strokeWidth="0.35" />
-            {/* Arcade */}
-            <rect x="26" y="14" width="4" height="3" fill="#7c3aed" stroke="#c4b5fd" strokeWidth="0.35" />
-            {/* Silicon Gym (pushed back to y: 23..26) */}
+            <rect x="19" y="13" width="4" height="3" fill="#2563eb" stroke="#93c5fd" strokeWidth="0.35" />
+            {/* Arcade (extreme East facing West) */}
+            <rect x="31" y="13" width="3" height="4" fill="#7c3aed" stroke="#c4b5fd" strokeWidth="0.35" />
+            {/* Silicon Gym (pushed back to y: 23..26, facing North) */}
             <rect x="14" y="23" width="5" height="4" fill="#ea580c" stroke="#fdba74" strokeWidth="0.35" />
 
             {/* Fountain & Giant TV landmarks */}

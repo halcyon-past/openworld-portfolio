@@ -898,10 +898,10 @@ export function buildEnvironment(
   }
   // Decorative manicured bushes flanking buildings & fountain
   const decorBushes: Array<[number, number]> = [
-    [2.6, 7.2], [6.8, 7.2],
+    [1.6, 8.2], [6.2, 8.2],
     [10.2, 5.2], [13.8, 5.2],
-    [18.6, 7.2], [24.2, 7.2],
-    [4.6, 17.2], [8.8, 17.2],
+    [19.6, 6.2], [25.2, 6.2],
+    [7.2, 11.6], [7.2, 16.4],
     [13.6, 23.2], [19.4, 23.2],
   ];
   decorBushes.forEach(([bx, bz], i) => {
@@ -1571,7 +1571,7 @@ export function buildEnvironment(
   gltfLoader.load('/models/pokeball_monument.glb', (gltf) => {
     enableShadowsOnGLB(gltf.scene);
     const centerMon = gltf.scene;
-    centerMon.position.set(9.2 * TILE_SIZE_3D, 0, 16.5 * TILE_SIZE_3D);
+    centerMon.position.set(7.4 * TILE_SIZE_3D, 0, 16.3 * TILE_SIZE_3D);
     scene.add(centerMon);
 
     const gymMon = centerMon.clone();
@@ -2272,15 +2272,15 @@ export function buildEnvironment(
 
   // 14. Warm Building Porch Lights (all 6 buildings so doors & nearby NPCs are well-lit at dusk/night)
   const porchLanternGeom = track(new THREE.BoxGeometry(0.24, 0.32, 0.24));
-  const porchCoords: Array<[number, number, number, number]> = [
-    [5.0, 7.35, 2.7, 1],    // Aritro's House (illuminates Pikachu & entrance)
-    [21.0, 7.35, 2.8, 1],   // AI Research Lab (illuminates Minato & entrance)
-    [7.2, 17.35, 2.8, 1],   // Innovation Projects Center (illuminates Sakura & entrance)
-    [18.8, 17.35, 2.8, 1],  // Tech Stack Mart (illuminates Hinata & entrance)
-    [28.0, 17.35, 2.8, 1],  // Developer Arcade Corner (illuminates Naruto & entrance)
-    [16.5, 22.65, 3.0, -1], // Silicon Gym (facing North toward Town Square, illuminates Aritro & entrance)
+  const porchCoords: Array<[number, number, number, number, number]> = [
+    [4.5, 8.35, 2.7, 0, 1],     // Aritro's House (illuminates Pikachu & entrance)
+    [22.5, 6.35, 2.8, 0, 1],    // AI Research Lab (illuminates Minato & entrance)
+    [7.65, 14.8, 2.8, 1, 0],    // Pokédex Center (facing East toward Town Square)
+    [21.0, 16.35, 2.8, 0, 1],   // Tech Stack Mart (illuminates Hinata & entrance)
+    [30.35, 14.0, 2.8, -1, 0],  // Developer Arcade Corner (facing West toward street)
+    [16.5, 22.65, 3.0, 0, -1],  // Silicon Gym (facing North toward Town Square)
   ];
-  porchCoords.forEach(([px, pz, py, dirZ]) => {
+  porchCoords.forEach(([px, pz, py, dirX, dirZ]) => {
     const wx = px * TILE_SIZE_3D;
     const wz = pz * TILE_SIZE_3D;
     const wy = getTerrainHeight(wx, wz);
@@ -2289,7 +2289,7 @@ export function buildEnvironment(
     scene.add(lantern);
 
     const pLight = new THREE.PointLight('#ffd27d', 0, 15, 1.45);
-    pLight.position.set(wx, wy + py - 0.15, wz + dirZ * 0.6);
+    pLight.position.set(wx + dirX * 0.6, wy + py - 0.15, wz + dirZ * 0.6);
     lampLights.push(pLight);
     scene.add(pLight);
   });

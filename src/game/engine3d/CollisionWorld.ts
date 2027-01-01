@@ -59,12 +59,12 @@ export class CollisionWorld {
     this.addBox({ id: 'border_w', minX: -2, maxX: TILE_SIZE_3D, minZ: -2, maxZ: WORLD_HEIGHT + 2, maxY: 6, kind: 'border' });
     this.addBox({ id: 'border_e', minX: (MAP_WIDTH - 1) * TILE_SIZE_3D, maxX: WORLD_WIDTH + 2, minZ: -2, maxZ: WORLD_HEIGHT + 2, maxY: 6, kind: 'border' });
 
-    // 2. 6 Buildings (matching TileMap.ts footprints)
-    this.addTileBox('bldg_house', 3, 4, 4, 3, 5.2, 'building');
-    this.addTileBox('bldg_lab', 19, 4, 5, 3, 5.8, 'building');
-    this.addTileBox('bldg_center', 5, 14, 4, 3, 5.5, 'building');
-    this.addTileBox('bldg_mart', 17, 14, 4, 3, 5.2, 'building');
-    this.addTileBox('bldg_arcade', 26, 14, 4, 3, 5.4, 'building');
+    // 2. 6 Buildings (organic staggered layout matching TileMap.ts footprints)
+    this.addTileBox('bldg_house', 2, 5, 4, 3, 5.2, 'building');
+    this.addTileBox('bldg_lab', 20, 3, 5, 3, 5.8, 'building');
+    this.addTileBox('bldg_center', 4, 12, 3, 4, 5.5, 'building');
+    this.addTileBox('bldg_mart', 19, 13, 4, 3, 5.2, 'building');
+    this.addTileBox('bldg_arcade', 31, 13, 3, 4, 5.4, 'building');
     // Gym (5x4, pushed back to y: 23..26, facing North toward city)
     this.addTileBox('bldg_gym', 14, 23, 5, 4, 6.2, 'building');
 

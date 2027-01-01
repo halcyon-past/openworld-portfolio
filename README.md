@@ -36,11 +36,11 @@ An interactive **3D open-world developer portfolio** set in **Pallet Cloud**, bu
 
 | Landmark | Tile Coordinates | Description |
 | :--- | :--- | :--- |
-| **🏠 Aritro's Residence** | `x: 3..6, y: 4..6` | Covered porch house with dormer & chimney; opens Contact terminal, SiliconSync blog & beatboxing studio. |
-| **🔬 AI Research Lab** | `x: 19..23, y: 4..6` | Glass-and-steel lab with solar panels & radar; opens Trainer Card, research papers & achievements. |
-| **🏥 Innovation Projects Center** | `x: 5..8, y: 14..16` | Domed crimson center; opens full project showcase (*Byakugan Scan*, *SutraKey*, *Quarantine*, *Structurify*, *PAWsitive*, *GlideConnect*, *Luffy Laser Dodge*, *EduHelper*). |
-| **🛒 Tech Stack Mart** | `x: 17..20, y: 14..16` | Interactive skills & tech stack requisition cart with email dispatch. |
-| **🕹️ Developer Arcade Corner** | `x: 26..29, y: 14..16` | Neon-trimmed arcade; play **Developer Speed Typing** and **Minimalist Python Snake**. |
+| **🏠 Aritro's Residence** | `x: 2..5, y: 5..7` | Covered porch house with dormer & chimney; opens Contact terminal, SiliconSync blog & beatboxing studio. |
+| **🔬 AI Research Lab** | `x: 20..24, y: 3..5` | Glass-and-steel lab with solar panels & radar; opens Trainer Card, research papers & achievements. |
+| **🏥 Innovation Projects Center** | `x: 4..6, y: 12..15` | Domed crimson center facing Town Square; opens full project showcase (*Byakugan Scan*, *SutraKey*, *Quarantine*, *Structurify*, *PAWsitive*, *GlideConnect*, *Luffy Laser Dodge*, *EduHelper*). |
+| **🛒 Tech Stack Mart** | `x: 19..22, y: 13..15` | Interactive skills & tech stack requisition cart with email dispatch. |
+| **🕹️ Developer Arcade Corner** | `x: 31..33, y: 13..16` | Neon-trimmed arcade facing the East avenue; play **Developer Speed Typing** and **Minimalist Python Snake**. |
 | **🏟️ Silicon Gym (BMS Arena)** | `x: 14..18, y: 23..26` | 6-column arena facing the plaza with floodlights; challenge **Aritro Saha** & inspect 8 Engineering Badges. |
 | **📺 Town Square Mega Jumbotron** | `x: 11..13, y: 14` | `1024×600` anti-glare display cycling live project previews (click screen directly or press `Enter`/`Space`). |
 | **⛲ Wishing Fountain & 🪑 Benches** | `x: 11..12, y: 6` & benches | Flowing fountain streams + sit down on any park bench by pressing `Enter`/`Space` in front of it. |

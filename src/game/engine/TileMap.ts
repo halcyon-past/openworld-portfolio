@@ -111,17 +111,17 @@ export class TileMap {
       this.grid[sy][sx] = { type: 'sign', solid: true };
     }
 
-    // 7. Mark solid building footprints
-    // House (4x3): x: 3..6, y: 4..6
-    this.markSolidBox(3, 4, 4, 3);
-    // Lab (5x3): x: 19..23, y: 4..6
-    this.markSolidBox(19, 4, 5, 3);
-    // Center (4x3): x: 5..8, y: 14..16
-    this.markSolidBox(5, 14, 4, 3);
-    // Mart (4x3): x: 17..20, y: 14..16
-    this.markSolidBox(17, 14, 4, 3);
-    // Arcade (4x3): x: 26..29, y: 14..16
-    this.markSolidBox(26, 14, 4, 3);
+    // 7. Mark solid building footprints (organic staggered layout)
+    // House (4x3): x: 2..5, y: 5..7
+    this.markSolidBox(2, 5, 4, 3);
+    // Lab (5x3): x: 20..24, y: 3..5
+    this.markSolidBox(20, 3, 5, 3);
+    // Center (3x4, facing East toward Town Square): x: 4..6, y: 12..15
+    this.markSolidBox(4, 12, 3, 4);
+    // Mart (4x3): x: 19..22, y: 13..15
+    this.markSolidBox(19, 13, 4, 3);
+    // Arcade (3x4, at extreme East facing West toward street): x: 31..33, y: 13..16
+    this.markSolidBox(31, 13, 3, 4);
     // Gym (5x4, facing North toward city): x: 14..18, y: 23..26
     this.markSolidBox(14, 23, 5, 4);
 
@@ -150,12 +150,12 @@ export class TileMap {
 
   private initTriggers() {
     this.triggers = [
-      // House door trigger (x: 5, y: 7)
+      // House door trigger (x: 4, y: 8)
       {
         id: 'house_door',
         name: "Aritro's Residence",
-        x: 5,
-        y: 7,
+        x: 4,
+        y: 8,
         type: 'house',
         targetModal: 'contact',
         dialogueText: [
@@ -163,12 +163,12 @@ export class TileMap {
           "Inside you'll find his daily AI news blog 'SiliconSync', beatboxing audio studio, and contact terminal."
         ]
       },
-      // Research Lab door trigger (x: 21, y: 7)
+      // Research Lab door trigger (x: 22, y: 6)
       {
         id: 'lab_door',
         name: "Aritro's AI Research Lab",
-        x: 21,
-        y: 7,
+        x: 22,
+        y: 6,
         type: 'lab',
         targetModal: 'trainercard',
         dialogueText: [
@@ -176,12 +176,12 @@ export class TileMap {
           "Inspect the mainframe to view Aritro's Trainer Card, research papers, and background!"
         ]
       },
-      // Poké Center door trigger (x: 7, y: 17)
+      // Poké Center door trigger (East-facing entrance at x: 7, y: 14)
       {
         id: 'center_door',
         name: "Innovation Pokédex Center",
         x: 7,
-        y: 17,
+        y: 14,
         type: 'pokedex',
         targetModal: 'pokedex',
         dialogueText: [
@@ -189,12 +189,12 @@ export class TileMap {
           "Accessing project database: Byakugan Scan, SutraKey, Quarantine, tldextract-rs, Structurify, Luffy Laser Dodge, PAWsitive..."
         ]
       },
-      // Poké Mart door trigger (x: 19, y: 17)
+      // Poké Mart door trigger (x: 21, y: 16)
       {
         id: 'mart_door',
         name: "Skill & Tech Stack Mart",
-        x: 19,
-        y: 17,
+        x: 21,
+        y: 16,
         type: 'mart',
         targetModal: 'bag',
         dialogueText: [
@@ -202,12 +202,12 @@ export class TileMap {
           "Browse Aritro's full inventory of Key Items (Python, Next.js), TMs (Docker, GCP), and Battle Tools."
         ]
       },
-      // Arcade door trigger (x: 27, y: 17)
+      // Arcade door trigger (West-facing entrance at x: 30, y: 15)
       {
         id: 'arcade_door',
         name: "Developer Arcade Corner",
-        x: 27,
-        y: 17,
+        x: 30,
+        y: 15,
         type: 'arcade',
         targetModal: 'arcade',
         dialogueText: [
@@ -398,8 +398,8 @@ export class TileMap {
       {
         id: 'npc_oak',
         name: 'Minato Namikaze',
-        x: 22,
-        y: 8,
+        x: 23,
+        y: 7,
         direction: 'down',
         spriteType: 'scientist',
         isMoving: false,
@@ -409,9 +409,9 @@ export class TileMap {
       {
         id: 'npc_joy',
         name: 'Sakura Haruno',
-        x: 9,
-        y: 18,
-        direction: 'down',
+        x: 8,
+        y: 13,
+        direction: 'left',
         spriteType: 'nurse',
         isMoving: false,
         interactable: true,
@@ -421,7 +421,7 @@ export class TileMap {
         id: 'npc_clerk',
         name: 'Hinata Hyuga',
         x: 20,
-        y: 18,
+        y: 17,
         direction: 'left',
         spriteType: 'clerk',
         isMoving: false,
@@ -442,9 +442,9 @@ export class TileMap {
       {
         id: 'npc_arcade',
         name: 'Naruto Uzumaki',
-        x: 28,
-        y: 18,
-        direction: 'down',
+        x: 29,
+        y: 16,
+        direction: 'left',
         spriteType: 'arcade',
         isMoving: false,
         interactable: true,
@@ -453,8 +453,8 @@ export class TileMap {
       {
         id: 'npc_pet',
         name: 'Pikachu',
-        x: 4,
-        y: 7,
+        x: 3,
+        y: 8,
         direction: 'right',
         spriteType: 'pet',
         isMoving: false,

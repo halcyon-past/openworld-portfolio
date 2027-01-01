@@ -541,7 +541,7 @@ export function buildAllTownBuildings(
     addWelcomeMat(g, 1.5, d / 2 + 0.55, '#b91c1c', 0.05);
     addSignboard(g, -1.6, 3.05, d / 2 + 0.14, 2.8, 0.65, "ARITRO'S HOUSE", 'SILICONSYNC • STUDIO', '#451a03', '#fef3c7', '#f59e0b');
 
-    g.position.set(5 * TILE_SIZE_3D, 0, 5.5 * TILE_SIZE_3D);
+    g.position.set(4.0 * TILE_SIZE_3D, 0, 6.5 * TILE_SIZE_3D);
     scene.add(g);
   }
 
@@ -639,7 +639,7 @@ export function buildAllTownBuildings(
     addWelcomeMat(g, 0, d / 2 + 0.55, '#0f766e', 0.05);
     addSignboard(g, 0, 3.55, d / 2 + 0.36, 4.6, 0.72, 'AI RESEARCH LAB', 'LANGGRAPH • GEMINI • TRAINER CARD', '#042f2e', '#f0fdfa', '#2dd4bf');
 
-    g.position.set(21.5 * TILE_SIZE_3D, 0, 5.5 * TILE_SIZE_3D);
+    g.position.set(22.5 * TILE_SIZE_3D, 0, 4.5 * TILE_SIZE_3D);
     scene.add(g);
   }
 
@@ -694,7 +694,9 @@ export function buildAllTownBuildings(
     addPokeballCrest(gCenter, 0, 4.45, cd / 2 + 0.42, 0.48);
     addSignboard(gCenter, 0, 3.4, cd / 2 + 0.44, 4.2, 0.7, 'POKÉDEX CENTER', 'PROJECTS • DEMOS • TERMINAL', '#4c0519', '#fff1f2', '#fb7185');
 
-    gCenter.position.set(7.0 * TILE_SIZE_3D, 0, 15.5 * TILE_SIZE_3D);
+    // Face East (+X) toward Town Square & Giant TV
+    gCenter.rotation.y = Math.PI / 2;
+    gCenter.position.set(5.5 * TILE_SIZE_3D, 0, 14.0 * TILE_SIZE_3D);
     scene.add(gCenter);
   }
 
@@ -757,7 +759,7 @@ export function buildAllTownBuildings(
     addWelcomeMat(g, 1.0, d / 2 + 0.55, '#0284c7', 0.05);
     addSignboard(g, 0, 3.55, d / 2 + 0.46, 3.9, 0.68, 'TECH STACK MART', 'SKILLS • BAG • TOOLS', '#0c4a6e', '#f0f9ff', '#38bdf8');
 
-    g.position.set(19.0 * TILE_SIZE_3D, 0, 15.5 * TILE_SIZE_3D);
+    g.position.set(21.0 * TILE_SIZE_3D, 0, 14.5 * TILE_SIZE_3D);
     scene.add(g);
   }
 
@@ -794,7 +796,9 @@ export function buildAllTownBuildings(
     addWelcomeMat(g, -1.0, d / 2 + 0.55, '#9333ea', 0.04);
     addSignboard(g, 0, 3.55, d / 2 + 0.42, 4.3, 0.72, 'DEV ARCADE CORNER', 'SNAKE • SPEED TYPING', '#2e1065', '#fae8ff', '#e879f9');
 
-    g.position.set(28.0 * TILE_SIZE_3D, 0, 15.5 * TILE_SIZE_3D);
+    // Push to extreme East with back toward right border and door facing West toward street
+    g.rotation.y = -Math.PI / 2;
+    g.position.set(32.5 * TILE_SIZE_3D, 0, 15.0 * TILE_SIZE_3D);
     scene.add(g);
   }
 

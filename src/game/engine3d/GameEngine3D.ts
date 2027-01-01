@@ -890,14 +890,14 @@ export class GameEngine3D {
       worldDirZ = -nx * sinY + nz * cosY;
     } else if (this.isTourActive && !this.isModalActive && !this.isDialogueActive) {
       const tourStops: Array<{ x: number; y: number; label?: string }> = [
-        { x: 5, y: 8, label: "Aritro's Residence — Contact & SiliconSync AI Blog" },
+        { x: 4, y: 8, label: "Aritro's Residence — Contact & SiliconSync AI Blog" },
         { x: 10, y: 10 },
         { x: 10, y: 16 },
         { x: 12, y: 16, label: 'Town Square Mega Jumbotron — Live Project Showcase' },
-        { x: 7, y: 18, label: 'Innovation Projects Center — Full-Stack & AI Creations' },
+        { x: 8, y: 14, label: 'Innovation Projects Center — Full-Stack & AI Creations' },
         { x: 15, y: 16 },
         { x: 15, y: 10 },
-        { x: 21, y: 8, label: 'AI Research Lab — LangGraph, Gemini & Trainer Card' },
+        { x: 22, y: 7, label: 'AI Research Lab — LangGraph, Gemini & Trainer Card' },
         { x: 15, y: 10 },
         { x: 16, y: 22, label: 'Silicon Gym (BMS Arena) — Engineering Achievements' },
       ];
