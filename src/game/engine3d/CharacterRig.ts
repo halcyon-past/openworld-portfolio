@@ -36,6 +36,25 @@ function loadCachedGLTF(path: string): Promise<GLTF> {
   return p;
 }
 
+let sharedShadowTex: THREE.CanvasTexture | null = null;
+function getSoftShadowTexture(): THREE.CanvasTexture | null {
+  if (sharedShadowTex) return sharedShadowTex;
+  if (typeof document === 'undefined') return null;
+  const c = document.createElement('canvas');
+  c.width = 64;
+  c.height = 64;
+  const ctx = c.getContext('2d');
+  if (!ctx) return null;
+  const grad = ctx.createRadialGradient(32, 32, 4, 32, 32, 30);
+  grad.addColorStop(0, 'rgba(0, 0, 0, 0.45)');
+  grad.addColorStop(0.55, 'rgba(0, 0, 0, 0.22)');
+  grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 64, 64);
+  sharedShadowTex = new THREE.CanvasTexture(c);
+  return sharedShadowTex;
+}
+
 export function preloadAllCharacterModels(): Promise<void> {
   const paths = ['/models/luffy.glb', '/models/pikachu.glb', ...Object.values(NPC_MODEL_PATHS)];
   return Promise.allSettled(paths.map((p) => loadCachedGLTF(p))).then(() => undefined);
@@ -76,9 +95,16 @@ export class CharacterRig {
   constructor(appearance: CharacterAppearance, loadDelayMs = 0) {
     this.appearance = appearance;
 
+    const shadowTex = getSoftShadowTexture();
     const shadowDisc = new THREE.Mesh(
-      new THREE.CircleGeometry(0.42, 24),
-      new THREE.MeshBasicMaterial({ color: '#000000', transparent: true, opacity: 0.28, depthWrite: false })
+      new THREE.PlaneGeometry(0.95, 0.95),
+      new THREE.MeshBasicMaterial({
+        map: shadowTex,
+        color: '#000000',
+        transparent: true,
+        opacity: shadowTex ? 1.0 : 0.28,
+        depthWrite: false,
+      })
     );
     shadowDisc.rotation.x = -Math.PI / 2;
     shadowDisc.position.y = 0.02;
@@ -112,9 +138,9 @@ export class CharacterRig {
         mesh.material = new THREE.MeshStandardMaterial({
           map,
           color: map ? new THREE.Color('#dfdfdf') : new THREE.Color('#cccccc'),
-          roughness: 0.78,
+          roughness: 0.72,
           metalness: 0.02,
-          envMapIntensity: 0.45,
+          envMapIntensity: 0.75,
         });
       }
     });

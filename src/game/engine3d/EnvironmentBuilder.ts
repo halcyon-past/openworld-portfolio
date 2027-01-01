@@ -1393,11 +1393,25 @@ export function buildEnvironment(
                      mix(wHash(i+vec2(0.0,1.0)), wHash(i+vec2(1.0,1.0)), u.x), u.y);
         }
         void main() {
-          vec2 flowUV = vec2(vUv.x * 6.0, vUv.y * 4.0 + uTime * 2.4);
-          float streak = wNoise(flowUV) * 0.6 + wNoise(flowUV * 2.3 + vec2(0.0, uTime * 1.5)) * 0.4;
-          float foam = smoothstep(0.56, 0.85, streak) + smoothstep(0.18, 0.0, vUv.y) * 0.65;
-          vec3 waterCol = mix(vec3(0.14, 0.68, 0.88), vec3(0.92, 0.98, 1.0), clamp(foam, 0.0, 1.0));
-          float alpha = 0.55 + clamp(foam, 0.0, 1.0) * 0.35;
+          // Soft horizontal edge feathering so waterfall never looks like a flat rectangular card
+          float sideFade = smoothstep(0.0, 0.22, vUv.x) * smoothstep(1.0, 0.78, vUv.x);
+          vec2 flowUV = vec2(vUv.x * 7.5, vUv.y * 4.5 + uTime * 2.8);
+          float streak1 = wNoise(flowUV);
+          float streak2 = wNoise(flowUV * 2.4 + vec2(1.7, uTime * 1.8));
+          float streak = streak1 * 0.58 + streak2 * 0.42;
+
+          // Crest foam at top lip (vUv.y > 0.85) + billowing splash mist at base (vUv.y < 0.24)
+          float crestFoam = smoothstep(0.80, 0.98, vUv.y) * 0.55;
+          float baseMist = smoothstep(0.26, 0.0, vUv.y) * 0.82;
+          float foam = smoothstep(0.55, 0.86, streak) * 0.75 + crestFoam + baseMist;
+
+          vec3 deepWater = vec3(0.04, 0.21, 0.29);
+          vec3 midWater = vec3(0.12, 0.44, 0.56);
+          vec3 foamCol = vec3(0.86, 0.95, 0.99);
+          vec3 waterCol = mix(deepWater, midWater, streak);
+          waterCol = mix(waterCol, foamCol, clamp(foam, 0.0, 1.0));
+
+          float alpha = (0.48 + clamp(foam, 0.0, 1.0) * 0.42) * sideFade;
           gl_FragColor = vec4(waterCol, alpha);
         }
       `,
@@ -1427,17 +1441,65 @@ export function buildEnvironment(
     scene.add(stream);
   }
 
-  // North-East Cliff Scenic Waterfall (beside the stairs at tx: 26, ty: 2)
-  const cliffFall = new THREE.Mesh(track(new THREE.PlaneGeometry(1.6, CLIFF_HEIGHT + 0.15)), waterfallMat);
-  cliffFall.position.set(26.0 * TILE_SIZE_3D, CLIFF_HEIGHT * 0.5, 2.95 * TILE_SIZE_3D);
+  // North-East Cliff Scenic Waterfall (curved 3D cascade hugging the sloped cliff at tx: 26, ty: 2)
+  const wfX = 26.0 * TILE_SIZE_3D;
+  const wfGeom = track(new THREE.PlaneGeometry(1.75, 1.0, 10, 14));
+  const wfPos = wfGeom.attributes.position;
+  for (let i = 0; i < wfPos.count; i++) {
+    const lx = wfPos.getX(i);
+    // PlaneGeometry Y goes from +0.5 (top) to -0.5 (bottom) -> t = 0 at top lip, 1 at plunge pool
+    const t = 0.5 - wfPos.getY(i);
+    // Parabolic spill from cliff top (z=4.55m, y=2.24m) down the slope into pool (z=6.05m, y=-0.04m)
+    const wy = CLIFF_HEIGHT + 0.04 - Math.pow(t, 1.35) * (CLIFF_HEIGHT + 0.12);
+    const wz = 2.28 * TILE_SIZE_3D + Math.pow(t, 0.72) * 1.55;
+    const ripple = Math.sin(lx * 4.5 + t * 8.0) * 0.035;
+    wfPos.setXYZ(i, lx, wy, wz + ripple);
+  }
+  wfGeom.computeVertexNormals();
+  const cliffFall = new THREE.Mesh(wfGeom, waterfallMat);
+  cliffFall.position.set(wfX, 0, 0);
   scene.add(cliffFall);
-  const plungePool = new THREE.Mesh(
-    track(new THREE.CircleGeometry(1.1, 20)),
-    waterMat
+
+  // Stone-rimmed plunge pool matching the South-West Pond shader
+  const plungeCenterZ = 3.25 * TILE_SIZE_3D;
+  const plungeBed = new THREE.Mesh(
+    track(new THREE.CircleGeometry(1.35, 20)),
+    track(new THREE.MeshStandardMaterial({ color: '#1b2b34', roughness: 0.95 }))
   );
-  plungePool.rotation.x = -Math.PI / 2;
-  plungePool.position.set(26.0 * TILE_SIZE_3D, 0.04, 3.3 * TILE_SIZE_3D);
+  plungeBed.rotation.x = -Math.PI / 2;
+  plungeBed.position.set(wfX, -0.06, plungeCenterZ);
+  scene.add(plungeBed);
+
+  const plungeGeom = track(new THREE.PlaneGeometry(2.8, 2.2, 14, 12));
+  plungeGeom.rotateX(-Math.PI / 2);
+  const plungePool = new THREE.Mesh(plungeGeom, waterMat);
+  plungePool.position.set(wfX, 0.03, plungeCenterZ);
+  plungePool.receiveShadow = true;
   scene.add(plungePool);
+
+  // Mossy river boulders framing the waterfall chute & plunge pool
+  const rockMat = track(new THREE.MeshStandardMaterial({ color: '#57534e', roughness: 0.9, metalness: 0.05 }));
+  const boulderGeom = track(new THREE.DodecahedronGeometry(0.32, 1));
+  const boulderOffsets: Array<[number, number, number, number]> = [
+    [-0.95, 2.35 * TILE_SIZE_3D, CLIFF_HEIGHT - 0.1, 1.1],
+    [0.95, 2.35 * TILE_SIZE_3D, CLIFF_HEIGHT - 0.1, 1.05],
+    [-1.05, 2.75 * TILE_SIZE_3D, 0.85, 1.25],
+    [1.05, 2.75 * TILE_SIZE_3D, 0.9, 1.15],
+    [-1.25, plungeCenterZ - 0.2, 0.05, 1.1],
+    [1.25, plungeCenterZ - 0.15, 0.05, 1.2],
+    [-0.85, plungeCenterZ + 0.85, 0.02, 0.95],
+    [0.85, plungeCenterZ + 0.82, 0.02, 1.0],
+    [0.0, plungeCenterZ + 1.02, 0.0, 0.85],
+  ];
+  boulderOffsets.forEach(([ox, oz, oy, sc], idx) => {
+    const b = new THREE.Mesh(boulderGeom, rockMat);
+    b.position.set(wfX + ox, oy, oz);
+    b.scale.set(sc * 1.15, sc * 0.72, sc);
+    b.rotation.set(idx * 0.6, idx * 1.3, 0);
+    b.castShadow = true;
+    b.receiveShadow = true;
+    scene.add(b);
+  });
 
   // Pokéball Monument GLB (at Poké Center & Silicon Gym entrances)
   gltfLoader.load('/models/pokeball_monument.glb', (gltf) => {
