@@ -122,6 +122,108 @@ export class CharacterRig {
     }
   }
 
+  private colorizeNarutoBySkeleton(model: THREE.Object3D) {
+    const cHair = new THREE.Color('#facc15');
+    const cHairShade = new THREE.Color('#eab308');
+    const cOrange = new THREE.Color('#f97316');
+    const cBlack = new THREE.Color('#1e293b');
+    const cSkin = new THREE.Color('#fed7aa');
+    const cSilver = new THREE.Color('#cbd5e1');
+    const cWhite = new THREE.Color('#f1f5f9');
+    const cBrow = new THREE.Color('#b45309');
+    const cLip = new THREE.Color('#fb7185');
+
+    model.traverse((obj) => {
+      const mesh = obj as THREE.SkinnedMesh;
+      if (!mesh.isMesh || !mesh.geometry) return;
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+
+      const srcMat = Array.isArray(mesh.material) ? mesh.material[0] : mesh.material;
+      const matName = srcMat?.name || '';
+      if (matName.toLowerCase().includes('eye')) {
+        const std = srcMat as THREE.MeshStandardMaterial | undefined;
+        const map = std?.map || null;
+        if (map) map.colorSpace = THREE.SRGBColorSpace;
+        mesh.material = new THREE.MeshStandardMaterial({
+          map,
+          color: new THREE.Color('#ffffff'),
+          roughness: 0.45,
+          metalness: 0.02,
+          side: THREE.DoubleSide,
+        });
+        return;
+      }
+
+      const geom = mesh.geometry;
+      const pos = geom.attributes.position;
+      const skinIdx = geom.attributes.skinIndex;
+      const bones = mesh.skeleton?.bones || [];
+      if (!pos || !skinIdx || bones.length === 0) {
+        mesh.material = new THREE.MeshStandardMaterial({ color: cBlack, roughness: 0.72 });
+        return;
+      }
+
+      const colors = new Float32Array(pos.count * 3);
+      for (let i = 0; i < pos.count; i++) {
+        const j0 = Math.round(skinIdx.getX(i));
+        const bName = bones[j0]?.name || '';
+        const y = pos.getY(i);
+        const z = pos.getZ(i);
+        let col = cOrange;
+
+        if (bName.includes('hair_') || bName === 'FaceHair') {
+          col = y > 3.95 ? cHair : cHairShade;
+        } else if (bName.includes('Ponytail')) {
+          col = z > 0.12 && y > 3.6 ? cSilver : cBlack;
+        } else if (bName.includes('Brow')) {
+          col = cBrow;
+        } else if (bName.includes('Tongue') || bName.includes('Lip')) {
+          col = cLip;
+        } else if (
+          bName.includes('Face') ||
+          bName.includes('Cheek') ||
+          bName.includes('Nose') ||
+          bName.includes('Mouth') ||
+          bName.includes('Jaw') ||
+          bName.includes('Eye') ||
+          bName.includes('eye') ||
+          bName.includes('Neck') ||
+          bName.includes('Head') ||
+          bName.includes('Hand')
+        ) {
+          col = y > 3.68 && z < 0.05 ? cHair : cSkin;
+        } else if (
+          bName === 'Spine1' ||
+          bName.includes('Shoulder') ||
+          (bName.includes('Arm') && !bName.includes('ForeArm')) ||
+          bName.includes('udeanm')
+        ) {
+          col = cBlack;
+        } else if (bName.includes('Foot')) {
+          col = cBlack;
+        } else if (bName.includes('Toe')) {
+          col = y < 0.08 ? cBlack : cSkin;
+        } else if (bName.includes('RightUpLeg') && y > 1.25 && y < 1.55) {
+          col = cWhite;
+        }
+
+        colors[i * 3] = col.r;
+        colors[i * 3 + 1] = col.g;
+        colors[i * 3 + 2] = col.b;
+      }
+
+      geom.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+      mesh.material = new THREE.MeshStandardMaterial({
+        vertexColors: true,
+        roughness: 0.72,
+        metalness: 0.02,
+        envMapIntensity: 0.75,
+        side: THREE.DoubleSide,
+      });
+    });
+  }
+
   private normalizeLitMaterials(root: THREE.Object3D) {
     const convertMat = (srcMat: THREE.Material | undefined): THREE.MeshStandardMaterial => {
       const std = srcMat as THREE.MeshStandardMaterial | undefined;
@@ -249,7 +351,11 @@ export class CharacterRig {
       const path = NPC_MODEL_PATHS[this.appearance];
       const gltf = await loadCachedGLTF(path);
       const npcModel = SkeletonUtils.clone(gltf.scene);
-      this.normalizeLitMaterials(npcModel);
+      if (this.appearance === 'arcade') {
+        this.colorizeNarutoBySkeleton(npcModel);
+      } else {
+        this.normalizeLitMaterials(npcModel);
+      }
       this.normalizeHeight(npcModel, 1.70);
       this.modelAnchor.add(npcModel);
       npcModel.updateMatrixWorld(true);
