@@ -176,7 +176,7 @@ export const TopHUD: React.FC<TopHUDProps> = ({
       </div>
 
       {/* Right: Quick Action Controls */}
-      <div className="flex flex-wrap items-center justify-end gap-1 sm:gap-1.5 pointer-events-auto bg-[#1e2530]/90 border-2 border-slate-700 backdrop-blur-xs p-1 rounded-md shadow-lg text-slate-200 max-w-full ml-auto">
+      <div className="flex items-center justify-end gap-0.5 sm:gap-1.5 pointer-events-auto bg-[#1e2530]/90 border-2 border-slate-700 backdrop-blur-xs p-0.5 sm:p-1 rounded-md shadow-lg text-slate-200 shrink-0 ml-auto">
 
         {/* Guided Tour Toggle */}
         <button
@@ -298,65 +298,68 @@ export const TopHUD: React.FC<TopHUDProps> = ({
 
     </header>
 
-    {/* Bottom-Center Location Dock (Always centered on md+, zero overlap with top HUD) */}
+    {/* Responsive Location Nav Dock (Desktop only; hidden on mobile/tablet where VirtualGamepad is used) */}
     <nav
       aria-label="Portfolio Locations"
-      className="hidden md:flex fixed bottom-3 left-1/2 -translate-x-1/2 z-30 items-center gap-1.5 bg-[#1e2530]/90 border-2 border-slate-700 backdrop-blur-xs p-1.5 rounded-lg shadow-2xl font-pixel"
+      className="hidden lg:flex fixed bottom-3 left-1/2 -translate-x-1/2 z-30 items-center justify-center pointer-events-none font-pixel"
     >
-      <button
-        onClick={() => {
-          soundManager.playSelect();
-          onOpenModal('pokedex');
-        }}
-        className="px-2.5 py-1.5 rounded bg-red-600/85 hover:bg-red-500 text-white text-[9px] font-bold flex items-center gap-1 transition-all cursor-pointer"
-      >
-        <BookOpen className="w-3 h-3" />
-        <span>PROJECTS</span>
-      </button>
+      <div className="pointer-events-auto flex items-center gap-0.5 sm:gap-1 md:gap-1.5 bg-[#1e2530]/90 border-2 border-slate-700 backdrop-blur-xs p-1 md:p-1.5 rounded-lg shadow-2xl max-w-full md:max-w-[calc(100vw-290px)] lg:max-w-none overflow-x-auto">
+        <button
+          onClick={() => {
+            soundManager.playSelect();
+            onOpenModal('pokedex');
+          }}
+          className="px-1.5 py-1 sm:px-2 md:px-2.5 md:py-1.5 rounded bg-red-600/85 hover:bg-red-500 text-white text-[7px] sm:text-[8px] md:text-[9px] font-bold flex items-center gap-1 transition-all cursor-pointer shrink-0 whitespace-nowrap"
+        >
+          <BookOpen className="w-2.5 h-2.5 md:w-3 md:h-3 shrink-0" />
+          <span>PROJECTS</span>
+        </button>
 
-      <button
-        onClick={() => {
-          soundManager.playSelect();
-          onOpenModal('trainercard');
-        }}
-        className="px-2.5 py-1.5 rounded bg-blue-600/85 hover:bg-blue-500 text-white text-[9px] font-bold flex items-center gap-1 transition-all cursor-pointer"
-      >
-        <User className="w-3 h-3" />
-        <span>AI LAB</span>
-      </button>
+        <button
+          onClick={() => {
+            soundManager.playSelect();
+            onOpenModal('trainercard');
+          }}
+          className="px-1.5 py-1 sm:px-2 md:px-2.5 md:py-1.5 rounded bg-blue-600/85 hover:bg-blue-500 text-white text-[7px] sm:text-[8px] md:text-[9px] font-bold flex items-center gap-1 transition-all cursor-pointer shrink-0 whitespace-nowrap"
+        >
+          <User className="w-2.5 h-2.5 md:w-3 md:h-3 shrink-0" />
+          <span>AI LAB</span>
+        </button>
 
-      <button
-        onClick={() => {
-          soundManager.playWildAlert();
-          onOpenModal('gymbattle');
-        }}
-        className="px-2.5 py-1.5 rounded bg-amber-500/90 hover:bg-amber-400 text-slate-950 text-[9px] font-bold flex items-center gap-1 transition-all cursor-pointer shadow-sm"
-      >
-        <Zap className="w-3 h-3 text-slate-950" />
-        <span>SILICON GYM</span>
-      </button>
+        <button
+          onClick={() => {
+            soundManager.playWildAlert();
+            onOpenModal('gymbattle');
+          }}
+          className="px-1.5 py-1 sm:px-2 md:px-2.5 md:py-1.5 rounded bg-amber-500/90 hover:bg-amber-400 text-slate-950 text-[7px] sm:text-[8px] md:text-[9px] font-bold flex items-center gap-1 transition-all cursor-pointer shadow-sm shrink-0 whitespace-nowrap"
+        >
+          <Zap className="w-2.5 h-2.5 md:w-3 md:h-3 text-slate-950 shrink-0" />
+          <span className="lg:hidden">GYM</span>
+          <span className="hidden lg:inline">SILICON GYM</span>
+        </button>
 
-      <button
-        onClick={() => {
-          soundManager.playSelect();
-          onOpenModal('bag');
-        }}
-        className="px-2.5 py-1.5 rounded bg-amber-600/85 hover:bg-amber-500 text-white text-[9px] font-bold flex items-center gap-1 transition-all cursor-pointer"
-      >
-        <Briefcase className="w-3 h-3" />
-        <span>SKILLS</span>
-      </button>
+        <button
+          onClick={() => {
+            soundManager.playSelect();
+            onOpenModal('bag');
+          }}
+          className="px-1.5 py-1 sm:px-2 md:px-2.5 md:py-1.5 rounded bg-amber-600/85 hover:bg-amber-500 text-white text-[7px] sm:text-[8px] md:text-[9px] font-bold flex items-center gap-1 transition-all cursor-pointer shrink-0 whitespace-nowrap"
+        >
+          <Briefcase className="w-2.5 h-2.5 md:w-3 md:h-3 shrink-0" />
+          <span>SKILLS</span>
+        </button>
 
-      <button
-        onClick={() => {
-          soundManager.playSelect();
-          onOpenModal('arcade');
-        }}
-        className="px-2.5 py-1.5 rounded bg-purple-600/85 hover:bg-purple-500 text-white text-[9px] font-bold flex items-center gap-1 transition-all cursor-pointer"
-      >
-        <Gamepad2 className="w-3 h-3" />
-        <span>ARCADE</span>
-      </button>
+        <button
+          onClick={() => {
+            soundManager.playSelect();
+            onOpenModal('arcade');
+          }}
+          className="px-1.5 py-1 sm:px-2 md:px-2.5 md:py-1.5 rounded bg-purple-600/85 hover:bg-purple-500 text-white text-[7px] sm:text-[8px] md:text-[9px] font-bold flex items-center gap-1 transition-all cursor-pointer shrink-0 whitespace-nowrap"
+        >
+          <Gamepad2 className="w-2.5 h-2.5 md:w-3 md:h-3 shrink-0" />
+          <span>ARCADE</span>
+        </button>
+      </div>
     </nav>
     </>
   );

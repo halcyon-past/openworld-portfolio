@@ -12,6 +12,20 @@ interface VirtualGamepadProps {
 
 export const VirtualGamepad: React.FC<VirtualGamepadProps> = ({ onDirection, onAction }) => {
   const [controlMode, setControlMode] = useState<'joystick' | 'dpad'>('joystick');
+  const [showGamepad, setShowGamepad] = useState(false);
+
+  useEffect(() => {
+    const checkTouchOrTablet = () => {
+      if (typeof window === 'undefined') return;
+      const isCoarse = window.matchMedia('(pointer: coarse)').matches;
+      const hasTouch = (navigator.maxTouchPoints || 0) > 0;
+      const isMobileOrTabletWidth = window.innerWidth < 1024;
+      setShowGamepad(isCoarse || hasTouch || isMobileOrTabletWidth);
+    };
+    checkTouchOrTablet();
+    window.addEventListener('resize', checkTouchOrTablet);
+    return () => window.removeEventListener('resize', checkTouchOrTablet);
+  }, []);
 
   // Virtual Joystick State
   const [joystickActive, setJoystickActive] = useState(false);
@@ -157,8 +171,10 @@ export const VirtualGamepad: React.FC<VirtualGamepadProps> = ({ onDirection, onA
     window.addEventListener('mouseup', onMouseUp);
   };
 
+  if (!showGamepad) return null;
+
   return (
-    <div className="fixed bottom-2 left-2 right-2 sm:bottom-4 sm:left-4 sm:right-4 z-30 flex justify-between items-end pointer-events-none md:hidden select-none font-pixel pb-[env(safe-area-inset-bottom)]">
+    <div className="fixed bottom-2 left-2 right-2 sm:bottom-4 sm:left-4 sm:right-4 z-30 flex justify-between items-end pointer-events-none select-none font-pixel pb-[env(safe-area-inset-bottom)]">
       
       {/* Left Controller: Floating Analog Joystick or Classic D-Pad */}
       <div className="pointer-events-auto flex flex-col items-start gap-1">

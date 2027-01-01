@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import Image from 'next/image';
 import { soundManager } from '@/game/audio/SoundManager';
 import { preloadAllCharacterModels } from '@/game/engine3d/CharacterRig';
 import { Sparkles, Play, FileText, Volume2 } from 'lucide-react';
@@ -93,15 +94,21 @@ export const LoadingScreen: React.FC<LoadingScreenProps> = ({ onStartGame, onOpe
         {/* Official Aritro Saha Logo & Animated Pixel Pokéball Accent */}
         <div className="relative mb-5 flex items-center justify-center">
           <div className="w-24 h-24 rounded-2xl bg-[#0f172a]/90 border-2 border-amber-400/60 p-2 shadow-[0_0_30px_rgba(245,158,11,0.3)] relative flex items-center justify-center animate-bounce">
-            <img
+            <Image
               src="/logo.webp"
               alt="Aritro Saha Official Logo"
+              width={80}
+              height={80}
+              priority
               className="w-full h-full object-contain drop-shadow-md"
             />
             {/* Mini pixel pokeball badge in bottom-right corner */}
-            <img
+            <Image
               src="/assets/pokeball.png"
               alt="Pokéball"
+              width={28}
+              height={28}
+              priority
               className="absolute -bottom-2 -right-2 w-7 h-7 object-contain drop-shadow-md"
             />
           </div>

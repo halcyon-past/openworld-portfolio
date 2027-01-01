@@ -4,6 +4,7 @@ import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
 import { CLIFF_HEIGHT, getTerrainHeight, tileToWorld } from './constants';
 import { CollisionWorld } from './CollisionWorld';
 import { soundManager } from '../audio/SoundManager';
+import { applyPokemonSurfaceTextures } from './pokemonTextures';
 
 type SpeciesId = 'bulbasaur' | 'charmander' | 'squirtle' | 'eevee' | 'jigglypuff' | 'pikachu';
 
@@ -14,7 +15,7 @@ interface SpeciesSpec {
 }
 
 const SPECIES_SPECS: Record<SpeciesId, SpeciesSpec> = {
-  bulbasaur: { path: '/models/bulbasaur.glb', heightMeters: 0.7, speed: 1.15 },
+  bulbasaur: { path: '/models/bulbasaur.glb?v=3', heightMeters: 0.7, speed: 1.15 },
   charmander: { path: '/models/charmander.glb', heightMeters: 0.6, speed: 1.45 },
   squirtle: { path: '/models/squirtle.glb', heightMeters: 0.5, speed: 1.25 },
   eevee: { path: '/models/eevee.glb', heightMeters: 0.3, speed: 1.65 },
@@ -169,6 +170,7 @@ export class RoamingPokemonManager {
               obj.receiveShadow = true;
             }
           });
+          applyPokemonSurfaceTextures(clone, sp.species);
 
           if (sp.species === 'charmander') {
             const flameMesh = clone.getObjectByName('flame') as THREE.Mesh | undefined;
@@ -260,6 +262,7 @@ export class RoamingPokemonManager {
             obj.receiveShadow = true;
           }
         });
+        applyPokemonSurfaceTextures(snorlax, 'snorlax');
         snorlaxGroup.add(snorlax);
         this.snorlaxModel = snorlax;
       })

@@ -118,6 +118,7 @@ export const DialogueBox: React.FC<DialogueBoxProps> = ({ speaker, lines, avatar
             {avatar === 'clerk' && '🏪'}
             {avatar === 'gymleader' && '⚡'}
             {avatar === 'arcade' && '🕹️'}
+            {avatar === 'sasuke' && '🥷'}
             {avatar === 'pet' && '🐶'}
             {avatar === 'sign' && '📜'}
           </div>

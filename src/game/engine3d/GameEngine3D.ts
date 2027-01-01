@@ -558,6 +558,22 @@ export class GameEngine3D {
     this._tmpVec2.set(ndcX, ndcY);
     this.raycaster.setFromCamera(this._tmpVec2, this.camera);
 
+    // Direct click on Gojo atop Silicon Gym toggles Hollow Purple Dark Domain!
+    if (this.env?.gojoGroup) {
+      const gojoHits = this.raycaster.intersectObject(this.env.gojoGroup, true);
+      if (gojoHits.length > 0) {
+        const active = this.env.toggleGojoDomain();
+        if (active) {
+          soundManager.playFanfare();
+          this.onWildEncounter?.('🟣 Hollow Purple! Dark Purple Domain active — click Gojo again to revert.');
+        } else {
+          soundManager.playCancel();
+          this.onWildEncounter?.('✨ Domain released — Pallet Cloud restored.');
+        }
+        return;
+      }
+    }
+
     // Direct click on Mega Jumbotron TV cycles showcased project!
     if (this.env?.tvScreenMesh) {
       const tvHits = this.raycaster.intersectObject(this.env.tvScreenMesh, false);
@@ -699,6 +715,14 @@ export class GameEngine3D {
           'Step right in and aim for the high score!',
         ],
         avatar: 'arcade',
+      },
+      dialogue_sasuke: {
+        speaker: 'Sasuke Uchiha (Hiding)',
+        lines: [
+          'Hmph... keep your voice down. Do not tell Naruto I am here.',
+          "I'm just observing Pallet Cloud from the shadows.",
+        ],
+        avatar: 'sasuke',
       },
       dialogue_pet: {
         speaker: 'Pikachu (PAWsitive Mascot)',
@@ -1143,7 +1167,7 @@ export class GameEngine3D {
     for (const entry of this.npcRigs.values()) {
       const baseWp = tileToWorld(entry.npc.x, entry.npc.y);
       let npcSpeed = 0;
-      if (entry.npc.spriteType !== 'pet' && !this.isDialogueActive) {
+      if (entry.npc.spriteType !== 'pet' && entry.npc.spriteType !== 'sasuke' && !this.isDialogueActive) {
         // Gentle local stroll/activity around each NPC's station
         const t = this.elapsed * 0.55 + npcIdx * 1.7;
         const cycle = t % 8.0;

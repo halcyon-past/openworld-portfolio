@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
 import { Reflector } from 'three/examples/jsm/objects/Reflector.js';
+import { applyPokemonSurfaceTextures } from './pokemonTextures';
 import { MAP_WIDTH, MAP_HEIGHT, tileMap } from '../engine/TileMap';
 import { ShowcaseProject } from '@/data/portfolioData';
 import {
@@ -60,6 +62,8 @@ export interface BuiltEnvironment {
   tvScreenTexture: THREE.CanvasTexture;
   ducks: Duck3D[];
   volumetricGroup: THREE.Group;
+  gojoGroup: THREE.Group;
+  toggleGojoDomain: () => boolean;
   setTimeOfDay: (mode: 'day' | 'sunset' | 'night') => void;
   updateParticles: (dt: number, elapsed: number, playerPos: THREE.Vector3, isMoving: boolean, inTallGrass: boolean) => void;
   updateGoalNet: (dt: number, elapsed: number, ballPos: THREE.Vector3, ballVel: THREE.Vector3) => void;
@@ -178,6 +182,7 @@ export function buildEnvironment(
     uSunDir: { value: sunDir.clone() },
     uNightFactor: { value: 0 },
     uSunsetFactor: { value: 0 },
+    uDomainFactor: { value: 0 },
   };
 
   const skyGeom = track(new THREE.SphereGeometry(280, 32, 20));
@@ -200,6 +205,7 @@ export function buildEnvironment(
         uniform vec3 uSunDir;
         uniform float uNightFactor;
         uniform float uSunsetFactor;
+        uniform float uDomainFactor;
         varying vec3 vWorldDir;
 
         float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -226,9 +232,13 @@ export function buildEnvironment(
           vec3 nightMid = vec3(0.04, 0.08, 0.18);
           vec3 nightHor = vec3(0.08, 0.12, 0.22);
 
-          vec3 zenith = mix(mix(dayZen, sunZen, uSunsetFactor), nightZen, uNightFactor);
-          vec3 mid = mix(mix(dayMid, sunMid, uSunsetFactor), nightMid, uNightFactor);
-          vec3 horizon = mix(mix(dayHor, sunHor, uSunsetFactor), nightHor, uNightFactor);
+          vec3 domZen = vec3(0.08, 0.02, 0.16);
+          vec3 domMid = vec3(0.22, 0.06, 0.42);
+          vec3 domHor = vec3(0.36, 0.12, 0.56);
+
+          vec3 zenith = mix(mix(mix(dayZen, sunZen, uSunsetFactor), nightZen, uNightFactor), domZen, uDomainFactor);
+          vec3 mid = mix(mix(mix(dayMid, sunMid, uSunsetFactor), nightMid, uNightFactor), domMid, uDomainFactor);
+          vec3 horizon = mix(mix(mix(dayHor, sunHor, uSunsetFactor), nightHor, uNightFactor), domHor, uDomainFactor);
 
           vec3 col = mix(horizon, mid, smoothstep(0.0, 0.25, h));
           col = mix(col, zenith, smoothstep(0.22, 0.85, h));
@@ -238,7 +248,7 @@ export function buildEnvironment(
             vec2 uv = d.xz / (d.y + 0.18) * 1.4 + vec2(uTime * 0.008, uTime * 0.003);
             float c = noise(uv * 2.0) * 0.6 + noise(uv * 4.5) * 0.4;
             float cloudMask = smoothstep(0.54, 0.84, c) * smoothstep(0.02, 0.20, d.y);
-            vec3 cloudCol = mix(mix(vec3(0.98, 0.96, 0.92), vec3(1.0, 0.72, 0.52), uSunsetFactor), vec3(0.16, 0.20, 0.32), uNightFactor);
+            vec3 cloudCol = mix(mix(mix(vec3(0.98, 0.96, 0.92), vec3(1.0, 0.72, 0.52), uSunsetFactor), vec3(0.16, 0.20, 0.32), uNightFactor), vec3(0.42, 0.18, 0.65), uDomainFactor);
             col = mix(col, cloudCol, cloudMask * 0.55);
           }
 
@@ -250,7 +260,7 @@ export function buildEnvironment(
 
           // Sun / Moon halo + disk
           float sunDot = max(dot(d, normalize(uSunDir)), 0.0);
-          vec3 diskCol = mix(vec3(1.0, 0.84, 0.60), vec3(0.65, 0.78, 1.0), uNightFactor);
+          vec3 diskCol = mix(mix(vec3(1.0, 0.84, 0.60), vec3(0.65, 0.78, 1.0), uNightFactor), vec3(0.82, 0.52, 1.0), uDomainFactor);
           col += diskCol * pow(sunDot, 10.0) * (0.42 - uNightFactor * 0.22);
           col += diskCol * 1.3 * smoothstep(0.9985, 0.9996, sunDot) * 1.3;
 
@@ -691,6 +701,7 @@ export function buildEnvironment(
               obj.receiveShadow = true;
             }
           });
+          applyPokemonSurfaceTextures(psy, 'psyduck');
           g.add(psy);
         })
         .catch(() => {});
@@ -706,6 +717,7 @@ export function buildEnvironment(
             obj.receiveShadow = true;
           }
         });
+        applyPokemonSurfaceTextures(sq, 'squirtle');
         g.add(sq);
       });
     }
@@ -1613,6 +1625,92 @@ export function buildEnvironment(
     scene.add(gymMon);
   });
 
+  // 10b. Satoru Gojo perched atop Silicon Gym roof facing North toward the city, with Infinity & Six Eyes glow
+  const gojoGroup = new THREE.Group();
+  gojoGroup.position.set(16.5 * TILE_SIZE_3D, 6.24, 24.7 * TILE_SIZE_3D);
+  gojoGroup.rotation.y = Math.PI; // face North (-Z) toward Town Square
+  scene.add(gojoGroup);
+
+  const infinityGroup = new THREE.Group();
+  const infCore = new THREE.Mesh(
+    track(new THREE.SphereGeometry(0.16, 18, 14)),
+    track(new THREE.MeshBasicMaterial({ color: '#e0f2fe', toneMapped: false }))
+  );
+  const infAura = new THREE.Mesh(
+    track(new THREE.SphereGeometry(0.28, 18, 14)),
+    track(new THREE.MeshBasicMaterial({ color: '#38bdf8', transparent: true, opacity: 0.42, toneMapped: false }))
+  );
+  const infRing1 = new THREE.Mesh(
+    track(new THREE.TorusGeometry(0.38, 0.022, 10, 32)),
+    track(new THREE.MeshBasicMaterial({ color: '#38bdf8', transparent: true, opacity: 0.85, toneMapped: false }))
+  );
+  const infRing2 = new THREE.Mesh(
+    track(new THREE.TorusGeometry(0.48, 0.018, 10, 32)),
+    track(new THREE.MeshBasicMaterial({ color: '#a855f7', transparent: true, opacity: 0.72, toneMapped: false }))
+  );
+  const infLight = new THREE.PointLight('#38bdf8', 3.4, 10.5, 1.6);
+  infinityGroup.add(infCore, infAura, infRing1, infRing2, infLight);
+  infinityGroup.position.set(0.48, 1.52, 0.58);
+  gojoGroup.add(infinityGroup);
+
+  // Single expanding Hollow Purple shockwave sphere (zero idle cost, hidden until clicked)
+  const domainSphereMat = track(
+    new THREE.MeshBasicMaterial({
+      color: '#9333ea',
+      transparent: true,
+      opacity: 0,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+      toneMapped: false,
+    })
+  );
+  const domainSphere = new THREE.Mesh(track(new THREE.SphereGeometry(1, 24, 18)), domainSphereMat);
+  domainSphere.position.set(16.5 * TILE_SIZE_3D, 7.75, 24.7 * TILE_SIZE_3D);
+  domainSphere.visible = false;
+  scene.add(domainSphere);
+
+  const sixEyesOrb = new THREE.Mesh(
+    track(new THREE.SphereGeometry(0.036, 12, 10)),
+    track(new THREE.MeshBasicMaterial({ color: '#00f0ff', toneMapped: false }))
+  );
+  const sixEyesHalo = new THREE.Mesh(
+    track(new THREE.SphereGeometry(0.075, 12, 10)),
+    track(new THREE.MeshBasicMaterial({ color: '#38bdf8', transparent: true, opacity: 0.45, toneMapped: false }))
+  );
+  const sixEyesGroup = new THREE.Group();
+  sixEyesGroup.add(sixEyesOrb, sixEyesHalo);
+  sixEyesGroup.position.set(0.055, 1.60, 0.14);
+  gojoGroup.add(sixEyesGroup);
+
+  {
+    const draco = new DRACOLoader();
+    draco.setDecoderPath('/draco/');
+    const gojoLoader = new GLTFLoader();
+    gojoLoader.setDRACOLoader(draco);
+    gojoLoader.load('/models/gojo.glb', (gltf) => {
+      const gojo = gltf.scene;
+      gojo.updateMatrixWorld(true);
+      const box = new THREE.Box3().setFromObject(gojo);
+      const size = new THREE.Vector3();
+      box.getSize(size);
+      if (size.y > 0.001) {
+        const s = 1.85 / size.y;
+        gojo.scale.setScalar(s);
+        gojo.updateMatrixWorld(true);
+        const box2 = new THREE.Box3().setFromObject(gojo);
+        gojo.position.y -= box2.min.y;
+      }
+      gojo.traverse((obj) => {
+        if ((obj as THREE.Mesh).isMesh) {
+          obj.castShadow = false;
+          obj.receiveShadow = true;
+        }
+      });
+      gojoGroup.add(gojo);
+      draco.dispose();
+    });
+  }
+
   // Shared streetlamp & notice-board lantern materials
   const lampBulbMat = track(
     new THREE.MeshStandardMaterial({
@@ -1858,11 +1956,36 @@ export function buildEnvironment(
     isMoving: boolean,
     inTallGrass: boolean
   ) => {
-    // 1. Dust motes drift, waterfall & lake water shader time
+    // 1. Dust motes drift, waterfall, Gojo Infinity & lake water shader time
     waterfallUniforms.uTime.value = elapsed;
     if (radarDish) {
       radarDish.rotation.y = elapsed * 0.45;
     }
+    if (domainWaveDir !== 0) {
+      domainWave += domainWaveDir * dt * 1.35;
+      if (domainWave >= 1) {
+        domainWave = 1;
+        domainWaveDir = 0;
+        domainSphere.visible = false;
+      } else if (domainWave <= 0) {
+        domainWave = 0;
+        domainWaveDir = 0;
+        domainSphere.visible = false;
+      } else {
+        domainSphere.visible = true;
+        const radius = 0.5 + domainWave * 94.5;
+        domainSphere.scale.setScalar(radius);
+        domainSphereMat.opacity = Math.sin(domainWave * Math.PI) * 0.55;
+      }
+    }
+    infRing1.rotation.x = elapsed * 2.4;
+    infRing1.rotation.y = elapsed * 1.7;
+    infRing2.rotation.y = -elapsed * 2.1;
+    infRing2.rotation.z = elapsed * 1.5;
+    const infPulse = 1 + Math.sin(elapsed * 4.5) * 0.14;
+    infAura.scale.setScalar(infPulse);
+    infLight.intensity = 3.0 + Math.sin(elapsed * 5.0) * 0.7;
+    sixEyesHalo.scale.setScalar(1 + Math.sin(elapsed * 6.0) * 0.22);
     waterUniforms.uTime.value = elapsed;
     const dAttr = dustGeom.attributes.position as THREE.BufferAttribute;
     for (let i = 0; i < dustCount; i++) {
@@ -2339,7 +2462,22 @@ export function buildEnvironment(
     scene.add(pLight);
   });
 
+  let currentBaseTime: 'day' | 'sunset' | 'night' = 'sunset';
+  let domainActive = false;
+  let domainWave = 0;
+  let domainWaveDir: -1 | 0 | 1 = 0;
+
   const setTimeOfDay = (mode: 'day' | 'sunset' | 'night') => {
+    currentBaseTime = mode;
+    domainActive = false;
+    skyUniforms.uDomainFactor.value = 0;
+    lampLights.forEach((l) => l.color.set('#ffd27d'));
+    lampBulbMat.emissive.set('#fbbf24');
+    (infCore.material as THREE.MeshBasicMaterial).color.set('#e0f2fe');
+    (infAura.material as THREE.MeshBasicMaterial).color.set('#38bdf8');
+    (infRing1.material as THREE.MeshBasicMaterial).color.set('#38bdf8');
+    infLight.color.set('#38bdf8');
+
     if (mode === 'day') {
       skyUniforms.uNightFactor.value = 0;
       skyUniforms.uSunsetFactor.value = 0;
@@ -2390,6 +2528,7 @@ export function buildEnvironment(
     } else {
       skyUniforms.uNightFactor.value = 1;
       skyUniforms.uSunsetFactor.value = 0;
+      skyUniforms.uDomainFactor.value = 1;
       sunDir.set(-0.45, 0.62, -0.58).normalize();
       sunLight.color.set('#93b4ff');
       sunLight.intensity = 0.95;
@@ -2415,6 +2554,52 @@ export function buildEnvironment(
     sunLight.position.set(WORLD_WIDTH * 0.5 + sunDir.x * 52, sunDir.y * 52, WORLD_HEIGHT * 0.5 + sunDir.z * 52);
   };
 
+  const toggleGojoDomain = (): boolean => {
+    domainActive = !domainActive;
+    if (domainActive) {
+      domainWave = 0.01;
+      domainWaveDir = 1;
+      skyUniforms.uNightFactor.value = 1;
+      skyUniforms.uSunsetFactor.value = 0;
+      skyUniforms.uDomainFactor.value = 1;
+      sunDir.set(-0.45, 0.58, -0.52).normalize();
+      sunLight.color.set('#c084fc');
+      sunLight.intensity = 1.35;
+      hemiLight.color.set('#9333ea');
+      hemiLight.groundColor.set('#1e1b4b');
+      hemiLight.intensity = 0.72;
+      if (scene.fog instanceof THREE.FogExp2) scene.fog.color.set('#1a0b2e');
+      scene.environmentIntensity = 0.42;
+      sssScaleUniform.value = 0.15;
+      leafMaterial.color.set('#7c3aed');
+      lampLights.forEach((l) => {
+        l.color.set('#c084fc');
+        l.intensity = 6.5;
+      });
+      lampBulbMat.emissive.set('#c084fc');
+      lampBulbMat.emissiveIntensity = 1.75;
+      warmWindowMat.emissiveIntensity = 1.15;
+      glassBayMat.emissiveIntensity = 0.85;
+      neonPurpleMat.emissiveIntensity = 2.0;
+      neonCyanMat.emissiveIntensity = 1.35;
+      signMaterials.forEach((m) => (m.emissiveIntensity = 0.75));
+      dustMat.color.set('#e9d5ff');
+      dustMat.size = 0.34;
+      dustMat.opacity = 0.88;
+      (infCore.material as THREE.MeshBasicMaterial).color.set('#f3e8ff');
+      (infAura.material as THREE.MeshBasicMaterial).color.set('#a855f7');
+      (infRing1.material as THREE.MeshBasicMaterial).color.set('#d8b4fe');
+      infLight.color.set('#a855f7');
+      skyUniforms.uSunDir.value.copy(sunDir);
+      sunLight.position.set(WORLD_WIDTH * 0.5 + sunDir.x * 52, sunDir.y * 52, WORLD_HEIGHT * 0.5 + sunDir.z * 52);
+    } else {
+      domainWave = 0.99;
+      domainWaveDir = -1;
+      setTimeOfDay(currentBaseTime);
+    }
+    return domainActive;
+  };
+
   return {
     sunLight,
     sunDir,
@@ -2433,6 +2618,8 @@ export function buildEnvironment(
     tvScreenTexture,
     ducks,
     volumetricGroup,
+    gojoGroup,
+    toggleGojoDomain,
     setTimeOfDay,
     updateParticles,
     updateGoalNet,

@@ -195,4 +195,6 @@ export const VOICE_MANIFEST: Record<string, string> = {
   "sign:accessing project database byakugan scan, quarantine, structurify, luffy laser dodge, glideconnect, pawsitive...": "/assets/audio/voices/sign_95e5025c8fb1.mp3",
   "pokedex:accessing project database: byakugan scan, quarantine, structurify, luffy laser dodge, glideconnect, pawsitive...": "/assets/audio/voices/sign_95e5025c8fb1.mp3",
   "pokedex:accessing project database byakugan scan, quarantine, structurify, luffy laser dodge, glideconnect, pawsitive...": "/assets/audio/voices/sign_95e5025c8fb1.mp3",
+  "sasuke:hmph... keep your voice down. do not tell naruto i am here.": "/assets/audio/voices/sasuke_1.mp3",
+  "sasuke:i'm just observing pallet cloud from the shadows.": "/assets/audio/voices/sasuke_2.mp3",
 };

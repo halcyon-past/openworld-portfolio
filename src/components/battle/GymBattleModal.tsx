@@ -6,6 +6,7 @@ import { PORTFOLIO_DATA, GymBadge } from '@/data/portfolioData';
 import { soundManager } from '@/game/audio/SoundManager';
 import { Zap, X, Award, Trophy, Sparkles, Coffee, FileText } from 'lucide-react';
 import confetti from 'canvas-confetti';
+import { GymBattle3DStage } from './GymBattle3DStage';
 
 interface GymBattleModalProps {
   onClose: () => void;
@@ -387,6 +388,15 @@ export const GymBattleModal: React.FC<GymBattleModalProps> = ({ onClose, onOpenR
             screenFlash ? 'brightness-200' : ''
           }`}
         >
+          {/* Live 3D Battle Arena Stage (Luffy vs. Leader Aritro) */}
+          <GymBattle3DStage
+            playerAttackAnim={playerAttackAnim}
+            leaderAttackAnim={leaderAttackAnim}
+            shakeTarget={shakeTarget}
+            isSuckingAritro={isSuckingAritro}
+            hideOpponent={ballState === 'wiggling' || ballState === 'caught'}
+          />
+
           {/* Subtle Grid / Stadium Lights */}
           <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.03)_1px,transparent_1px)] bg-[size:20px_20px] sm:bg-[size:24px_24px] pointer-events-none" />
 
@@ -433,32 +443,8 @@ export const GymBattleModal: React.FC<GymBattleModalProps> = ({ onClose, onOpenR
               </div>
             </div>
 
-            {/* Gym Leader Aritro Sprite Platform (Top-Right) */}
-            <div className="relative flex flex-col items-center shrink-0">
-              {/* Stadium Ground Platform */}
-              <div className="w-24 xs:w-32 sm:w-44 h-6 sm:h-8 bg-slate-800/80 border border-slate-600 rounded-[100%] shadow-[0_0_20px_rgba(59,130,246,0.3)] absolute bottom-0 translate-y-2 sm:translate-y-3" />
-
-              {/* Detailed Sprite with Animation & Capture FX */}
-              <div
-                className={`relative w-20 h-20 xs:w-24 xs:h-24 sm:w-36 sm:h-36 transition-transform duration-300 ${
-                  shakeTarget === 'opponent'
-                    ? 'animate-shake'
-                    : leaderAttackAnim
-                    ? 'animate-leader-lunge'
-                    : isSuckingAritro
-                    ? 'animate-capture-suck'
-                    : 'animate-pulse-slow'
-                }`}
-              >
-                <Image
-                  src="/assets/battle/gym_leader_aritro.png"
-                  alt="Gym Leader Aritro"
-                  fill
-                  className="object-contain drop-shadow-[0_10px_20px_rgba(0,0,0,0.8)]"
-                  unoptimized
-                />
-              </div>
-
+            {/* Gym Leader Aritro 3D Stage Anchor (Top-Right) */}
+            <div className="relative flex flex-col items-center shrink-0 w-24 xs:w-32 sm:w-44 h-24 xs:h-28 sm:h-40 pointer-events-none">
               {/* Master Ball on Leader Platform when wiggling / caught */}
               {(ballState === 'wiggling' || ballState === 'caught') && (
                 <div
@@ -545,28 +531,8 @@ export const GymBattleModal: React.FC<GymBattleModalProps> = ({ onClose, onOpenR
           {/* ========================================================= */}
           <div className="relative z-10 flex justify-between items-end pb-1 px-1 sm:px-6">
             
-            {/* Recruiter Partner Sprite (Bottom-Left) */}
-            <div className="relative flex flex-col items-center shrink-0">
-              <div className="w-24 xs:w-32 sm:w-44 h-6 sm:h-8 bg-emerald-950/80 border border-emerald-700 rounded-[100%] shadow-[0_0_20px_rgba(16,185,129,0.3)] absolute bottom-0 translate-y-1 sm:translate-y-2" />
-
-              <div
-                className={`relative w-20 h-20 xs:w-24 xs:h-24 sm:w-36 sm:h-36 transition-transform duration-300 ${
-                  shakeTarget === 'player'
-                    ? 'animate-shake'
-                    : playerAttackAnim
-                    ? 'animate-attack-lunge'
-                    : ''
-                }`}
-              >
-                <Image
-                  src="/assets/battle/recruiter_bot_back.png"
-                  alt="Recruiter Squad"
-                  fill
-                  className="object-contain drop-shadow-[0_10px_20px_rgba(0,0,0,0.8)]"
-                  unoptimized
-                />
-              </div>
-            </div>
+            {/* Recruiter 3D Stage Spacer (Bottom-Left) */}
+            <div className="relative flex flex-col items-center shrink-0 w-24 xs:w-32 sm:w-44 h-20 xs:h-24 sm:h-36 pointer-events-none" />
 
             {/* Recruiter Status HUD (Bottom-Right) */}
             <div className="bg-[#1e293b]/95 border border-emerald-400/80 rounded-md sm:rounded-lg p-1.5 sm:p-3 text-white shadow-xl max-w-[155px] xs:max-w-[190px] sm:max-w-[280px] w-full animate-fade-in">

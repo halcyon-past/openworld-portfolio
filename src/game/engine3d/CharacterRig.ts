@@ -3,6 +3,7 @@ import { GLTFLoader, GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
 import * as SkeletonUtils from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { getTerrainHeight, getTerrainNormal, WATER_LEVEL } from './constants';
+import { applyPokemonSurfaceTextures } from './pokemonTextures';
 
 export type CharacterAppearance =
   | 'player'
@@ -11,6 +12,7 @@ export type CharacterAppearance =
   | 'clerk'
   | 'gymleader'
   | 'arcade'
+  | 'sasuke'
   | 'pet';
 
 const NPC_MODEL_PATHS: Record<Exclude<CharacterAppearance, 'player' | 'pet'>, string> = {
@@ -19,6 +21,7 @@ const NPC_MODEL_PATHS: Record<Exclude<CharacterAppearance, 'player' | 'pet'>, st
   scientist: '/models/minato.glb',  // Prof. Oak -> Minato Namikaze
   clerk: '/models/hinata.glb',      // Mart Clerk -> Hinata Hyuga
   arcade: '/models/naruto.glb',     // Arcade Host -> Naruto Uzumaki
+  sasuke: '/models/sasuke.glb',     // Sasuke Uchiha -> Dedicated Sasuke model
 };
 
 const dracoLoader = new DRACOLoader();
@@ -152,15 +155,16 @@ export class CharacterRig {
     }
   }
 
-  private colorizeNarutoBySkeleton(model: THREE.Object3D) {
-    const cHair = new THREE.Color('#facc15');
-    const cHairShade = new THREE.Color('#eab308');
-    const cOrange = new THREE.Color('#f97316');
-    const cBlack = new THREE.Color('#1e293b');
-    const cSkin = new THREE.Color('#fed7aa');
-    const cSilver = new THREE.Color('#cbd5e1');
-    const cWhite = new THREE.Color('#f1f5f9');
-    const cBrow = new THREE.Color('#b45309');
+  private colorizeNarutoBySkeleton(model: THREE.Object3D, variant: 'arcade' | 'sasuke' = 'arcade') {
+    const isSasuke = variant === 'sasuke';
+    const cHair = new THREE.Color(isSasuke ? '#111827' : '#facc15');
+    const cHairShade = new THREE.Color(isSasuke ? '#090d16' : '#eab308');
+    const cOrange = new THREE.Color(isSasuke ? '#e2e8f0' : '#f97316'); // Sasuke Shippuden grey-white tunic
+    const cBlack = new THREE.Color(isSasuke ? '#0f172a' : '#1e293b');  // Dark navy pants/sleeves
+    const cSkin = new THREE.Color(isSasuke ? '#fde0c8' : '#fed7aa');
+    const cSilver = new THREE.Color(isSasuke ? '#334155' : '#cbd5e1');
+    const cWhite = new THREE.Color(isSasuke ? '#6d28d9' : '#f1f5f9');  // Purple waist sash
+    const cBrow = new THREE.Color(isSasuke ? '#1e293b' : '#b45309');
     const cLip = new THREE.Color('#fb7185');
 
     model.traverse((obj) => {
@@ -315,6 +319,7 @@ export class CharacterRig {
             obj.receiveShadow = true;
           }
         });
+        applyPokemonSurfaceTextures(clone, 'pikachu');
         this.modelAnchor.add(clone);
         return;
       }
@@ -403,7 +408,7 @@ export class CharacterRig {
       const gltf = await loadCachedGLTF(path);
       const npcModel = SkeletonUtils.clone(gltf.scene);
       if (this.appearance === 'arcade') {
-        this.colorizeNarutoBySkeleton(npcModel);
+        this.colorizeNarutoBySkeleton(npcModel, 'arcade');
       } else {
         this.normalizeLitMaterials(npcModel);
       }

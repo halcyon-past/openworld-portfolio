@@ -479,6 +479,17 @@ export class TileMap {
         dialogueId: 'dialogue_arcade'
       },
       {
+        id: 'npc_sasuke',
+        name: 'Sasuke Uchiha',
+        x: 34,
+        y: 15,
+        direction: 'left',
+        spriteType: 'sasuke',
+        isMoving: false,
+        interactable: true,
+        dialogueId: 'dialogue_sasuke'
+      },
+      {
         id: 'npc_pet',
         name: 'Pikachu',
         x: 2,
