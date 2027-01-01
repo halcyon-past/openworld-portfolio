@@ -49,14 +49,14 @@ export function getTerrainHeight(wx: number, wz: number): number {
   const tx = wx / TILE_SIZE_3D;
   const ty = wz / TILE_SIZE_3D;
 
-  // 1. South-West Lake basin (tx: 1..5, ty: 21..28 in tile coords) with organic rough shoreline
-  if (tx >= 0.3 && tx <= 5.9 && ty >= 20.3 && ty <= 28.6) {
+  // 1. South-West Lake basin (tx: 1..5, ty: 21..29 in tile coords) with organic rough shoreline
+  if (tx >= 0.3 && tx <= 5.9 && ty >= 20.3 && ty <= 29.7) {
     const shoreWave =
       Math.sin(wx * 0.42 + wz * 0.31) * 0.30 +
       Math.cos(wz * 0.55 - wx * 0.24) * 0.24 +
       Math.sin(wx * 1.15 + wz * 0.95) * 0.12;
     const dx = Math.min(tx - 0.75, 5.25 - tx) + shoreWave;
-    const dz = Math.min(ty - 20.85, 28.0 - ty) + shoreWave;
+    const dz = Math.min(ty - 20.85, 29.2 - ty) + shoreWave;
     const minD = Math.min(dx, dz);
     if (minD > 0) {
       const edge = Math.min(1, minD / 0.75);

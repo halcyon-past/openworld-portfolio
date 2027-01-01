@@ -997,60 +997,41 @@ export class GameEngine3D {
       this.playerPos.x += worldDirX * this.playerSpeed * dt;
       this.playerPos.z += worldDirZ * this.playerSpeed * dt;
 
-      // Seamless pond entry from south shore OR lower-east shore (below the lakeside bench)
-      const enterFromSouth =
-        !this.isSwimming &&
-        this.playerPos.x >= 2.4 &&
-        this.playerPos.x <= 9.6 &&
-        prevZ >= 55.8 &&
-        this.playerPos.z <= 56.45 &&
-        worldDirZ < -0.1;
+      // Seamless pond entry ONLY from the lower-east shore (downward right side below the lakeside bench)
       const enterFromLowerEast =
         !this.isSwimming &&
         this.playerPos.z >= 49.0 &&
-        this.playerPos.z <= 56.4 &&
+        this.playerPos.z <= 57.5 &&
         prevX >= 9.8 &&
         this.playerPos.x <= 10.55 &&
         worldDirX < -0.1;
 
-      if (enterFromSouth || enterFromLowerEast) {
+      if (enterFromLowerEast) {
         this.isSwimming = true;
         if (this.playerRig) this.playerRig.isSwimming = true;
-        if (enterFromSouth) {
-          this.playerPos.z = 55.2;
-        } else {
-          this.playerPos.x = 8.7;
-        }
+        this.playerPos.x = 8.7;
         this.playerPos.y = WATER_LEVEL;
         soundManager.playSelect();
       }
 
       if (this.isSwimming) {
-        // Exit seamlessly via south edge OR lower-east shore (below the lakeside bench)
-        const exitSouth = this.playerPos.z >= 55.6 && worldDirZ > 0.1;
+        // Exit seamlessly ONLY via the lower-east shore (below the lakeside bench)
         const exitLowerEast =
           this.playerPos.x >= 8.95 &&
           this.playerPos.z >= 49.0 &&
-          this.playerPos.z <= 56.0 &&
+          this.playerPos.z <= 57.5 &&
           worldDirX > 0.1;
 
-        if (exitSouth) {
-          this.isSwimming = false;
-          if (this.playerRig) this.playerRig.isSwimming = false;
-          this.playerPos.x = THREE.MathUtils.clamp(this.playerPos.x, 2.8, 9.0);
-          this.playerPos.z = 56.6;
-          this.playerPos.y = getTerrainHeight(this.playerPos.x, this.playerPos.z);
-          soundManager.playSelect();
-        } else if (exitLowerEast) {
+        if (exitLowerEast) {
           this.isSwimming = false;
           if (this.playerRig) this.playerRig.isSwimming = false;
           this.playerPos.x = 10.65;
           this.playerPos.y = getTerrainHeight(this.playerPos.x, this.playerPos.z);
           soundManager.playSelect();
         } else {
-          // Keep player inside the organic pond water; blocked at North/West/upper-East banks
+          // Keep player inside the full pond water; blocked at North/South/West/upper-East banks
           this.playerPos.x = THREE.MathUtils.clamp(this.playerPos.x, 2.8, 9.0);
-          this.playerPos.z = THREE.MathUtils.clamp(this.playerPos.z, 43.2, 55.7);
+          this.playerPos.z = THREE.MathUtils.clamp(this.playerPos.z, 43.2, 57.0);
           this.playerPos.y = WATER_LEVEL;
         }
         actualSpeed = Math.hypot(this.playerPos.x - prevX, this.playerPos.z - prevZ) / Math.max(0.001, dt);
@@ -1284,10 +1265,10 @@ export class GameEngine3D {
         const dist = Math.hypot(dx, dz);
         if (dist < 0.4 && !(this.isSwimming && playerDist < 7.5)) {
           d.targetX = 2.8 + Math.random() * 6.0;
-          d.targetZ = 43.0 + Math.random() * 11.5;
+          d.targetZ = 43.5 + Math.random() * 13.0;
         } else if (dist > 0.05) {
           d.x = THREE.MathUtils.clamp(d.x + (dx / dist) * d.speed * fleeSpeedMult * dt, 2.8, 9.0);
-          d.z = THREE.MathUtils.clamp(d.z + (dz / dist) * d.speed * fleeSpeedMult * dt, 43.2, 55.0);
+          d.z = THREE.MathUtils.clamp(d.z + (dz / dist) * d.speed * fleeSpeedMult * dt, 43.2, 57.0);
           const targetAngle = Math.atan2(-dz, dx);
           d.group.rotation.y = targetAngle;
         }
@@ -1300,7 +1281,7 @@ export class GameEngine3D {
           if (od < 0.75 && od > 0.001) {
             const push = (0.75 - od) * 0.5;
             d.x = THREE.MathUtils.clamp(d.x + (ox / od) * push, 2.8, 9.0);
-            d.z = THREE.MathUtils.clamp(d.z + (oz / od) * push, 43.2, 55.0);
+            d.z = THREE.MathUtils.clamp(d.z + (oz / od) * push, 43.2, 57.0);
           }
         }
         d.group.position.set(d.x, WATER_LEVEL + 0.04 + Math.sin(this.elapsed * 3.2 + d.phase) * 0.015, d.z);

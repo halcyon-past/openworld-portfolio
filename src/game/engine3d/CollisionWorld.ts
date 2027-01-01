@@ -68,8 +68,8 @@ export class CollisionWorld {
     // Gym (5x4, pushed back to y: 23..26, facing North toward city)
     this.addTileBox('bldg_gym', 14, 23, 5, 4, 6.2, 'building');
 
-    // 3. South-West Lake water border (tx: 1..4, ty: 21..27 -> z: 42..56, leaving ty=28 south shore walkable)
-    this.addTileBox('lake_sw', 1, 21, 4, 7, 0.2, 'water', 0.08);
+    // 3. South-West Lake water border (tx: 1..4, ty: 21..28 -> z: 42..58)
+    this.addTileBox('lake_sw', 1, 21, 4, 8, 0.2, 'water', 0.08);
 
     // 4. North-East Cliff face (ty: 2, tx: 25..34 except stairs at 27..28)
     this.addTileBox('cliff_ne_left', 25, 2, 2, 1, 2.4, 'cliff', 0.02);
