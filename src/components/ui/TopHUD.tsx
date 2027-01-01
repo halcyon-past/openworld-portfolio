@@ -167,8 +167,9 @@ export const TopHUD: React.FC<TopHUDProps> = ({
         </button>
       </div>
 
-      {/* Center: Quick Nav Buttons (Hidden on tiny screens, shown on md+) */}
-      <div className="hidden lg:flex items-center gap-1.5 pointer-events-auto bg-[#1e2530]/90 border-2 border-slate-700 backdrop-blur-xs p-1 rounded-md shadow-lg">
+      {/* Center: Quick Nav Buttons (Centered on viewport at xl+, centered second row on lg) */}
+      <div className="hidden lg:flex lg:order-3 xl:order-2 lg:w-full xl:w-auto lg:justify-center xl:absolute xl:left-1/2 xl:-translate-x-1/2 pointer-events-none">
+        <div className="flex items-center gap-1.5 pointer-events-auto bg-[#1e2530]/90 border-2 border-slate-700 backdrop-blur-xs p-1 rounded-md shadow-lg">
         <button
           onClick={() => {
             soundManager.playSelect();
@@ -234,10 +235,11 @@ export const TopHUD: React.FC<TopHUDProps> = ({
           <Gamepad2 className="w-3 h-3" />
           <span>ARCADE</span>
         </button>
+        </div>
       </div>
 
       {/* Right: Quick Action Controls */}
-      <div className="flex flex-wrap items-center justify-end gap-1 sm:gap-1.5 pointer-events-auto bg-[#1e2530]/90 border-2 border-slate-700 backdrop-blur-xs p-1 rounded-md shadow-lg text-slate-200 max-w-full ml-auto">
+      <div className="flex flex-wrap items-center justify-end gap-1 sm:gap-1.5 pointer-events-auto bg-[#1e2530]/90 border-2 border-slate-700 backdrop-blur-xs p-1 rounded-md shadow-lg text-slate-200 max-w-full ml-auto lg:order-2 xl:order-3">
 
         {/* Guided Tour Toggle */}
         <button
