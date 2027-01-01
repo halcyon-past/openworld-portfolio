@@ -56,7 +56,14 @@ function getSoftShadowTexture(): THREE.CanvasTexture | null {
 }
 
 export function preloadAllCharacterModels(): Promise<void> {
-  const paths = ['/models/luffy.glb', '/models/pikachu.glb', ...Object.values(NPC_MODEL_PATHS)];
+  const paths = [
+    '/models/luffy.glb',
+    '/models/pikachu.glb',
+    '/models/fountain.glb',
+    '/models/football.glb',
+    '/models/pokeball_monument.glb',
+    ...Object.values(NPC_MODEL_PATHS),
+  ];
   return Promise.allSettled(paths.map((p) => loadCachedGLTF(p))).then(() => undefined);
 }
 

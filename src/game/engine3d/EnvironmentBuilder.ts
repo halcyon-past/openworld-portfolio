@@ -1417,10 +1417,39 @@ export function buildEnvironment(
     footballMesh.add(gltf.scene);
   });
 
-  // Fountain GLB (tx 11..12, ty 5..6 -> center at 12.0 * TILE_SIZE_3D, 6.3 * TILE_SIZE_3D)
+  // Fountain GLB + Travertine Stone Plaza Pad (tx 11..12, ty 5..6 -> center at 12.0 * TILE_SIZE_3D, 6.3 * TILE_SIZE_3D)
+  const fountainPad = new THREE.Mesh(
+    track(new THREE.CylinderGeometry(1.92, 2.08, 0.14, 28)),
+    track(
+      new THREE.MeshStandardMaterial({
+        map: plasterTex.map,
+        bumpMap: plasterTex.bumpMap,
+        bumpScale: 0.03,
+        color: '#d6d3d1',
+        roughness: 0.82,
+      })
+    )
+  );
+  fountainPad.position.set(12.0 * TILE_SIZE_3D, 0.07, 6.3 * TILE_SIZE_3D);
+  fountainPad.receiveShadow = true;
+  fountainPad.castShadow = true;
+  scene.add(fountainPad);
+
   gltfLoader.load('/models/fountain.glb', (gltf) => {
     enableShadowsOnGLB(gltf.scene);
-    gltf.scene.position.set(12.0 * TILE_SIZE_3D, 0, 6.3 * TILE_SIZE_3D);
+    gltf.scene.traverse((obj) => {
+      if ((obj as THREE.Mesh).isMesh) {
+        const m = (obj as THREE.Mesh).material as THREE.MeshPhysicalMaterial | undefined;
+        // Disable expensive transmission pass on fountain water so stone basin & pedestal stay 100% visible
+        if (m && 'transmission' in m && m.transmission > 0) {
+          m.transmission = 0;
+          m.transparent = true;
+          m.opacity = 0.72;
+          m.needsUpdate = true;
+        }
+      }
+    });
+    gltf.scene.position.set(12.0 * TILE_SIZE_3D, 0.06, 6.3 * TILE_SIZE_3D);
     scene.add(gltf.scene);
   });
 
