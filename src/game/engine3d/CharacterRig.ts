@@ -544,7 +544,8 @@ export class CharacterRig {
           (this.swimRipple.material as THREE.MeshBasicMaterial).opacity = 0.6 * (1 - rCycle);
         }
 
-        if (this.idleAction) this.idleAction.setEffectiveWeight(1);
+        // Disable asymmetric idle/run clips while swimming so body stays level & symmetric
+        if (this.idleAction) this.idleAction.setEffectiveWeight(0);
         if (this.runAction) this.runAction.setEffectiveWeight(0);
         this.mixer?.update(dt);
 
@@ -553,24 +554,47 @@ export class CharacterRig {
         this.modelAnchor.position.y = THREE.MathUtils.lerp(this.modelAnchor.position.y, -0.10, Math.min(1, dt * 10));
         this.modelAnchor.position.z = THREE.MathUtils.lerp(this.modelAnchor.position.z, -0.85, Math.min(1, dt * 10));
         this.modelAnchor.rotation.x = this.smoothSwimPitch;
-        this.modelAnchor.rotation.z = movingInWater ? Math.sin(this.gaitPhase) * 0.08 : 0;
+        this.modelAnchor.rotation.z = 0;
 
-        // Lift head above water surface to look forward
-        this.addCharSpaceRot('neck_joint_065', -0.82, 0, 0, false);
+        // Lift head straight up above water surface (overrideRest=true for symmetric centering)
+        this.addCharSpaceRot('neck_joint_065', -0.78, 0, 0, true);
 
-        // Breaststroke arm sweep + flutter leg kick
+        // Precise 4-phase breaststroke in modelAnchor X-Y plane (from T-pose: +X left, -X right, +Y head)
         const strokeAmp = movingInWater ? 1.0 : 0.35;
-        const sweep = 0.5 + 0.5 * Math.sin(this.gaitPhase); // 0..1
-        const armOut = (0.35 + sweep * 0.85) * strokeAmp + (1 - strokeAmp) * 0.45;
-        const armPitch = -Math.PI * 0.55 + sweep * 0.45 * strokeAmp;
-        this.addCharSpaceRot('l_shoulder_joint_054', armPitch, 0, armOut, false);
-        this.addCharSpaceRot('r_shoulder_joint_080', armPitch, 0, -armOut, false);
-        this.addCharSpaceRot('l_elbow_joint_061', -0.35 * sweep * strokeAmp, 0, 0, false);
-        this.addCharSpaceRot('r_elbow_joint_089', -0.35 * sweep * strokeAmp, 0, 0, false);
+        const phase = this.gaitPhase % (Math.PI * 2);
+        const u = phase / (Math.PI * 2); // 0..1 stroke cycle
+        // 0.0-0.2: glide forward; 0.2-0.6: wide outsweep pull; 0.6-1.0: insweep & shoot forward
+        let sweep = 0;
+        let elbowCurl = 0;
+        let dip = 0.15;
+        if (u < 0.2) {
+          sweep = 0;
+          elbowCurl = 0.1;
+          dip = 0.12;
+        } else if (u < 0.6) {
+          const k = (u - 0.2) / 0.4; // 0..1 outsweep
+          sweep = Math.sin(k * Math.PI * 0.5);
+          elbowCurl = 0.45 * sweep;
+          dip = 0.12 + 0.22 * Math.sin(k * Math.PI);
+        } else {
+          const k = (u - 0.6) / 0.4; // 0..1 recovery
+          sweep = 1 - k;
+          elbowCurl = 0.95 * Math.sin(k * Math.PI);
+          dip = 0.12;
+        }
 
-        const kick = Math.sin(this.gaitPhase * 2.0) * (movingInWater ? 0.36 : 0.16);
-        this.addCharSpaceRot('l_leg1_ik_joint_07', kick, 0, 0, false);
-        this.addCharSpaceRot('r_leg1_ik_joint_022', -kick, 0, 0, false);
+        const lArmSweep = (1.22 - 1.95 * sweep) * strokeAmp + (1 - strokeAmp) * -0.5;
+        this.addCharSpaceRot('l_shoulder_joint_054', dip, 0, lArmSweep, true);
+        this.addCharSpaceRot('r_shoulder_joint_080', dip, 0, -lArmSweep, true);
+        // +Z bends left elbow forward/inward toward chest; -Z bends right elbow forward/inward
+        this.addCharSpaceRot('l_elbow_joint_061', 0, -0.22 * sweep * strokeAmp, elbowCurl * strokeAmp, true);
+        this.addCharSpaceRot('r_elbow_joint_089', 0, 0.22 * sweep * strokeAmp, -elbowCurl * strokeAmp, true);
+
+        const kick = Math.sin(this.gaitPhase * 2.0) * (movingInWater ? 0.26 : 0.12);
+        this.addCharSpaceRot('l_leg1_ik_joint_07', kick, 0, 0, true);
+        this.addCharSpaceRot('r_leg1_ik_joint_022', -kick, 0, 0, true);
+        this.addCharSpaceRot('l_leg2_ik_joint_08', Math.max(0, -kick) * 0.9, 0, 0, true);
+        this.addCharSpaceRot('r_leg2_ik_joint_023', Math.max(0, kick) * 0.9, 0, 0, true);
         return;
       }
       this.smoothSwimPitch = 0;
