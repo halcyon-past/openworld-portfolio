@@ -61,17 +61,21 @@ export const TopHUD: React.FC<TopHUDProps> = ({
   const quests = getExplorerQuests(progress);
   const completedCount = quests.filter((q) => q.done).length;
 
-  const cycleTimeOfDay = () => {
+  const cycleTimeOfDay = (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.currentTarget.blur();
     soundManager.playSelect();
     const order: TimeOfDay[] = ['day', 'sunset', 'night'];
-    const next = order[(order.indexOf(timeOfDay) + 1) % order.length];
+    const current = gameEngine.graphicsSettings.timeOfDay;
+    const idx = order.indexOf(current);
+    const next = order[(idx >= 0 ? idx + 1 : 0) % order.length];
     gameEngine.updateGraphicsSettings({ timeOfDay: next });
     setTimeOfDay(next);
   };
 
-  const toggleTour = () => {
+  const toggleTour = (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.currentTarget.blur();
     soundManager.playSelect();
-    if (tourActive) {
+    if (gameEngine.isTourActive) {
       gameEngine.stopGuidedTour();
       setTourActive(false);
     } else {

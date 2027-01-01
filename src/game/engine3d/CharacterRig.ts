@@ -123,6 +123,24 @@ export class CharacterRig {
   }
 
   private normalizeLitMaterials(root: THREE.Object3D) {
+    const convertMat = (srcMat: THREE.Material | undefined): THREE.MeshStandardMaterial => {
+      const std = srcMat as THREE.MeshStandardMaterial | undefined;
+      const map = std?.map || null;
+      if (map) {
+        map.colorSpace = THREE.SRGBColorSpace;
+      }
+      const baseCol = std?.color ? std.color.clone() : new THREE.Color('#ffffff');
+      const finalCol = map ? baseCol.lerp(new THREE.Color('#dfdfdf'), 0.25) : baseCol;
+      return new THREE.MeshStandardMaterial({
+        map,
+        color: finalCol,
+        roughness: 0.72,
+        metalness: 0.02,
+        envMapIntensity: 0.75,
+        vertexColors: Boolean(std?.vertexColors),
+      });
+    };
+
     root.traverse((obj) => {
       if ((obj as THREE.Mesh).isMesh) {
         const mesh = obj as THREE.Mesh;
@@ -130,18 +148,11 @@ export class CharacterRig {
         mesh.castShadow = true;
         mesh.receiveShadow = true;
 
-        const srcMat = Array.isArray(mesh.material) ? mesh.material[0] : mesh.material;
-        const map = (srcMat as THREE.MeshStandardMaterial | undefined)?.map || null;
-        if (map) {
-          map.colorSpace = THREE.SRGBColorSpace;
+        if (Array.isArray(mesh.material)) {
+          mesh.material = mesh.material.map((m) => convertMat(m));
+        } else {
+          mesh.material = convertMat(mesh.material);
         }
-        mesh.material = new THREE.MeshStandardMaterial({
-          map,
-          color: map ? new THREE.Color('#dfdfdf') : new THREE.Color('#cccccc'),
-          roughness: 0.72,
-          metalness: 0.02,
-          envMapIntensity: 0.75,
-        });
       }
     });
   }
