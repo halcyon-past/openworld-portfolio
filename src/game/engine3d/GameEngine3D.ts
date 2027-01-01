@@ -997,33 +997,58 @@ export class GameEngine3D {
       this.playerPos.x += worldDirX * this.playerSpeed * dt;
       this.playerPos.z += worldDirZ * this.playerSpeed * dt;
 
-      // Seamless pond entry from south shore when walking North into the water
-      if (
+      // Seamless pond entry from south shore OR lower-east shore (below the lakeside bench)
+      const enterFromSouth =
         !this.isSwimming &&
         this.playerPos.x >= 2.4 &&
         this.playerPos.x <= 9.6 &&
         prevZ >= 55.8 &&
         this.playerPos.z <= 56.45 &&
-        worldDirZ < -0.1
-      ) {
+        worldDirZ < -0.1;
+      const enterFromLowerEast =
+        !this.isSwimming &&
+        this.playerPos.z >= 49.0 &&
+        this.playerPos.z <= 56.4 &&
+        prevX >= 9.8 &&
+        this.playerPos.x <= 10.55 &&
+        worldDirX < -0.1;
+
+      if (enterFromSouth || enterFromLowerEast) {
         this.isSwimming = true;
         if (this.playerRig) this.playerRig.isSwimming = true;
-        this.playerPos.z = 55.2;
+        if (enterFromSouth) {
+          this.playerPos.z = 55.2;
+        } else {
+          this.playerPos.x = 8.7;
+        }
         this.playerPos.y = WATER_LEVEL;
         soundManager.playSelect();
       }
 
       if (this.isSwimming) {
-        // Exit seamlessly only when swimming South out of the south dock edge
-        if (this.playerPos.z >= 55.6 && worldDirZ > 0.1) {
+        // Exit seamlessly via south edge OR lower-east shore (below the lakeside bench)
+        const exitSouth = this.playerPos.z >= 55.6 && worldDirZ > 0.1;
+        const exitLowerEast =
+          this.playerPos.x >= 8.95 &&
+          this.playerPos.z >= 49.0 &&
+          this.playerPos.z <= 56.0 &&
+          worldDirX > 0.1;
+
+        if (exitSouth) {
           this.isSwimming = false;
           if (this.playerRig) this.playerRig.isSwimming = false;
           this.playerPos.x = THREE.MathUtils.clamp(this.playerPos.x, 2.8, 9.0);
           this.playerPos.z = 56.6;
           this.playerPos.y = getTerrainHeight(this.playerPos.x, this.playerPos.z);
           soundManager.playSelect();
+        } else if (exitLowerEast) {
+          this.isSwimming = false;
+          if (this.playerRig) this.playerRig.isSwimming = false;
+          this.playerPos.x = 10.65;
+          this.playerPos.y = getTerrainHeight(this.playerPos.x, this.playerPos.z);
+          soundManager.playSelect();
         } else {
-          // Keep player inside the organic pond water; blocked at North/West/East banks
+          // Keep player inside the organic pond water; blocked at North/West/upper-East banks
           this.playerPos.x = THREE.MathUtils.clamp(this.playerPos.x, 2.8, 9.0);
           this.playerPos.z = THREE.MathUtils.clamp(this.playerPos.z, 43.2, 55.7);
           this.playerPos.y = WATER_LEVEL;
