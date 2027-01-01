@@ -479,13 +479,32 @@ export function buildEnvironment(
   const stepD = TILE_SIZE_3D / numSteps;
   const stepH = CLIFF_HEIGHT / numSteps;
   const stepGeom = track(createBeveledBox(stepW, stepH * 1.1, stepD + 0.06, 0.025, 1));
-  for (let s = 0; s < numSteps; s++) {
+    for (let s = 0; s < numSteps; s++) {
     const m = new THREE.Mesh(stepGeom, stepMat);
     m.position.set(28 * TILE_SIZE_3D, (s + 0.5) * stepH, (3 - (s + 0.5) / numSteps) * TILE_SIZE_3D);
     m.castShadow = true;
     m.receiveShadow = true;
     stairGroup.add(m);
   }
+  // Iron handrails flanking the North-East cliff stairs
+  const railMat = track(new THREE.MeshStandardMaterial({ color: '#1e293b', metalness: 0.72, roughness: 0.35 }));
+  const railPostGeom = track(new THREE.CylinderGeometry(0.045, 0.045, 0.85, 8));
+  const railBarLen = Math.hypot(TILE_SIZE_3D, CLIFF_HEIGHT);
+  const railBarGeom = track(new THREE.CylinderGeometry(0.04, 0.04, railBarLen + 0.15, 8));
+  const stairSlopeAngle = Math.atan2(CLIFF_HEIGHT, TILE_SIZE_3D);
+  [-1.85, 1.85].forEach((sideOffset) => {
+    const xPos = 28 * TILE_SIZE_3D + sideOffset;
+    const postBot = new THREE.Mesh(railPostGeom, railMat);
+    postBot.position.set(xPos, 0.42, 2.95 * TILE_SIZE_3D);
+    const postTop = new THREE.Mesh(railPostGeom, railMat);
+    postTop.position.set(xPos, CLIFF_HEIGHT + 0.42, 2.05 * TILE_SIZE_3D);
+    const bar = new THREE.Mesh(railBarGeom, railMat);
+    bar.position.set(xPos, CLIFF_HEIGHT * 0.5 + 0.82, 2.5 * TILE_SIZE_3D);
+    bar.rotation.x = Math.PI / 2 + stairSlopeAngle;
+    postBot.castShadow = true;
+    postTop.castShadow = true;
+    stairGroup.add(postBot, postTop, bar);
+  });
   scene.add(stairGroup);
 
   // 4. South-West Lake (Planar Reflector + Animated Waves + Underwater Caustics + Flow-Map)
@@ -1197,7 +1216,7 @@ export function buildEnvironment(
   scene.add(trunkIM, branchIM, leafIM);
 
   // 7. 6 Bespoke Modular Beveled Buildings
-  const { warmWindowMat, glassBayMat, neonPurpleMat, neonCyanMat } = buildAllTownBuildings(
+  const { warmWindowMat, glassBayMat, neonPurpleMat, neonCyanMat, signMaterials, radarDish } = buildAllTownBuildings(
     scene,
     track,
     woodTex,
@@ -1706,6 +1725,9 @@ export function buildEnvironment(
   ) => {
     // 1. Dust motes drift, waterfall & lake water shader time
     waterfallUniforms.uTime.value = elapsed;
+    if (radarDish) {
+      radarDish.rotation.y = elapsed * 0.45;
+    }
     waterUniforms.uTime.value = elapsed;
     const dAttr = dustGeom.attributes.position as THREE.BufferAttribute;
     for (let i = 0; i < dustCount; i++) {
@@ -2136,6 +2158,7 @@ export function buildEnvironment(
     [17.5, 18.8],
     [25.5, 18.8],
     [13.5, 20.8],
+    [29.4, 2.0], // Cliff top stair landing lantern
   ];
   lampCoords.forEach(([lx, lz]) => {
     const wx = lx * TILE_SIZE_3D;
@@ -2196,6 +2219,10 @@ export function buildEnvironment(
       glassBayMat.emissiveIntensity = 0.16;
       neonPurpleMat.emissiveIntensity = 0.55;
       neonCyanMat.emissiveIntensity = 0.5;
+      signMaterials.forEach((m) => (m.emissiveIntensity = 0.08));
+      dustMat.color.set('#fef3c7');
+      dustMat.size = 0.24;
+      dustMat.opacity = 0.52;
       lampLights.forEach((l) => (l.intensity = 0));
     } else if (mode === 'sunset') {
       skyUniforms.uNightFactor.value = 0;
@@ -2213,6 +2240,10 @@ export function buildEnvironment(
       glassBayMat.emissiveIntensity = 0.55;
       neonPurpleMat.emissiveIntensity = 1.15;
       neonCyanMat.emissiveIntensity = 1.1;
+      signMaterials.forEach((m) => (m.emissiveIntensity = 0.45));
+      dustMat.color.set('#fbbf24');
+      dustMat.size = 0.28;
+      dustMat.opacity = 0.72;
       lampLights.forEach((l) => (l.intensity = 5.2));
     } else {
       skyUniforms.uNightFactor.value = 1;
@@ -2230,6 +2261,10 @@ export function buildEnvironment(
       glassBayMat.emissiveIntensity = 0.9;
       neonPurpleMat.emissiveIntensity = 1.6;
       neonCyanMat.emissiveIntensity = 1.5;
+      signMaterials.forEach((m) => (m.emissiveIntensity = 0.85));
+      dustMat.color.set('#fcd34d');
+      dustMat.size = 0.32;
+      dustMat.opacity = 0.88;
       lampLights.forEach((l) => (l.intensity = 8.5));
     }
     skyUniforms.uSunDir.value.copy(sunDir);

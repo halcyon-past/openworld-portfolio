@@ -192,32 +192,50 @@ export function buildAllTownBuildings(
     w: number,
     h: number,
     glassMat: THREE.Material,
-    withShutters = false
+    withShutters = false,
+    rotY = 0
   ) => {
+    const wg = new THREE.Group();
     const frame = new THREE.Mesh(track(createBeveledBox(w + 0.2, h + 0.2, 0.16, 0.02, 1)), darkTimberMat);
-    frame.position.set(x, y, z);
     frame.castShadow = true;
     const glass = new THREE.Mesh(track(new THREE.BoxGeometry(w, h, 0.18)), glassMat);
-    glass.position.set(x, y, z + 0.01);
+    glass.position.set(0, 0, 0.01);
     const vMullion = new THREE.Mesh(track(new THREE.BoxGeometry(0.055, h, 0.20)), darkTimberMat);
-    vMullion.position.set(x, y, z + 0.02);
+    vMullion.position.set(0, 0, 0.02);
     const hMullion = new THREE.Mesh(track(new THREE.BoxGeometry(w, 0.055, 0.20)), darkTimberMat);
-    hMullion.position.set(x, y, z + 0.02);
+    hMullion.position.set(0, 0, 0.02);
     const sill = new THREE.Mesh(track(createBeveledBox(w + 0.32, 0.11, 0.28, 0.02, 1)), stoneMat);
-    sill.position.set(x, y - h / 2 - 0.08, z + 0.07);
+    sill.position.set(0, -h / 2 - 0.08, 0.07);
     sill.castShadow = true;
-    parent.add(frame, glass, vMullion, hMullion, sill);
+    wg.add(frame, glass, vMullion, hMullion, sill);
 
     if (withShutters) {
       const shutterGeom = track(createBeveledBox(0.32, h + 0.06, 0.08, 0.015, 1));
       const sL = new THREE.Mesh(shutterGeom, timberMat);
-      sL.position.set(x - w / 2 - 0.24, y, z + 0.05);
+      sL.position.set(-w / 2 - 0.24, 0, 0.05);
       const sR = new THREE.Mesh(shutterGeom, timberMat);
-      sR.position.set(x + w / 2 + 0.24, y, z + 0.05);
+      sR.position.set(w / 2 + 0.24, 0, 0.05);
       sL.castShadow = true;
       sR.castShadow = true;
-      parent.add(sL, sR);
+      wg.add(sL, sR);
     }
+
+    wg.position.set(x, y, z);
+    wg.rotation.y = rotY;
+    parent.add(wg);
+  };
+
+  const addWelcomeMat = (parent: THREE.Group, x: number, z: number, colorHex: string, stepY = 0.04) => {
+    const step = new THREE.Mesh(track(createBeveledBox(2.2, 0.08, 0.95, 0.02, 1)), stoneMat);
+    step.position.set(x, stepY, z);
+    step.receiveShadow = true;
+    const mat = new THREE.Mesh(
+      track(createBeveledBox(1.65, 0.03, 0.68, 0.01, 1)),
+      track(new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.88, metalness: 0.02 }))
+    );
+    mat.position.set(x, stepY + 0.05, z + 0.04);
+    mat.receiveShadow = true;
+    parent.add(step, mat);
   };
 
   const addPokeballCrest = (parent: THREE.Group, x: number, y: number, z: number, r = 0.42) => {
@@ -242,6 +260,8 @@ export function buildAllTownBuildings(
     parent.add(crest);
   };
 
+  const signMaterials: THREE.MeshStandardMaterial[] = [];
+
   const addSignboard = (
     parent: THREE.Group,
     x: number,
@@ -259,10 +279,18 @@ export function buildAllTownBuildings(
     const frame = new THREE.Mesh(track(createBeveledBox(w + 0.14, h + 0.14, 0.14, 0.02, 1)), darkSteelMat);
     frame.position.set(x, y, z);
     frame.castShadow = true;
-    const board = new THREE.Mesh(
-      track(new THREE.PlaneGeometry(w, h)),
-      track(new THREE.MeshStandardMaterial({ map: tex, roughness: 0.38, metalness: 0.08 }))
+    const boardMat = track(
+      new THREE.MeshStandardMaterial({
+        map: tex,
+        emissiveMap: tex,
+        emissive: new THREE.Color('#ffffff'),
+        emissiveIntensity: 0.45,
+        roughness: 0.35,
+        metalness: 0.08,
+      })
     );
+    signMaterials.push(boardMat);
+    const board = new THREE.Mesh(track(new THREE.PlaneGeometry(w, h)), boardMat);
     board.position.set(x, y, z + 0.075);
     parent.add(frame, board);
   };
@@ -367,8 +395,11 @@ export function buildAllTownBuildings(
     g.add(door, knob);
 
     addWindow(g, -1.7, 1.85, d / 2 + 0.02, 1.35, 1.05, warmWindowMat, true);
-    addWindow(g, -1.7, 1.85, -d / 2 - 0.02, 1.35, 1.05, warmWindowMat, true);
-    addWindow(g, 1.7, 1.85, -d / 2 - 0.02, 1.35, 1.05, warmWindowMat, true);
+    addWindow(g, -1.7, 1.85, -d / 2 - 0.02, 1.35, 1.05, warmWindowMat, true, Math.PI);
+    addWindow(g, 1.7, 1.85, -d / 2 - 0.02, 1.35, 1.05, warmWindowMat, true, Math.PI);
+    addWindow(g, -w / 2 - 0.02, 1.85, 0, 1.35, 1.05, warmWindowMat, false, -Math.PI / 2);
+    addWindow(g, w / 2 + 0.02, 1.85, 0, 1.35, 1.05, warmWindowMat, false, Math.PI / 2);
+    addWelcomeMat(g, 1.5, d / 2 + 0.55, '#b91c1c', 0.05);
     addSignboard(g, -1.6, 3.05, d / 2 + 0.14, 2.8, 0.65, "ARITRO'S HOUSE", 'SILICONSYNC • STUDIO', '#451a03', '#fef3c7', '#f59e0b');
 
     g.position.set(5 * TILE_SIZE_3D, 0, 5.5 * TILE_SIZE_3D);
@@ -378,6 +409,7 @@ export function buildAllTownBuildings(
   // =========================================================================
   // 2. ARITRO'S AI RESEARCH LAB (Glass Curtain Wall, Server Racks, Solar Array)
   // =========================================================================
+  let radarDish: THREE.Group | null = null;
   {
     const g = new THREE.Group();
     const w = 9.4;
@@ -442,10 +474,12 @@ export function buildAllTownBuildings(
 
     const dishPole = new THREE.Mesh(track(new THREE.CylinderGeometry(0.08, 0.1, 1.1, 10)), steelMat);
     dishPole.position.set(3.2, 4.6, -1.3);
+    radarDish = new THREE.Group();
     const dish = new THREE.Mesh(track(new THREE.SphereGeometry(0.65, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.4)), steelMat);
-    dish.position.set(3.2, 5.2, -1.3);
     dish.rotation.x = 0.65;
-    g.add(dishPole, dish);
+    radarDish.add(dish);
+    radarDish.position.set(3.2, 5.2, -1.3);
+    g.add(dishPole, radarDish);
 
     const door = new THREE.Mesh(track(createBeveledBox(1.9, 2.3, 0.16, 0.03, 1)), glassBayMat);
     door.position.set(0, 0.36 + 1.15, d / 2 + 0.02);
@@ -456,6 +490,9 @@ export function buildAllTownBuildings(
 
     addWindow(g, -2.75, 2.0, d / 2 + 0.04, 2.2, 1.35, glassBayMat);
     addWindow(g, 2.75, 2.0, d / 2 + 0.04, 2.2, 1.35, glassBayMat);
+    addWindow(g, -w / 2 - 0.04, 2.0, 0, 2.2, 1.35, glassBayMat, false, -Math.PI / 2);
+    addWindow(g, w / 2 + 0.04, 2.0, 0, 2.2, 1.35, glassBayMat, false, Math.PI / 2);
+    addWelcomeMat(g, 0, d / 2 + 0.55, '#0f766e', 0.05);
     addSignboard(g, 0, 3.55, d / 2 + 0.36, 4.6, 0.72, 'AI RESEARCH LAB', 'LANGGRAPH • GEMINI • TRAINER CARD', '#042f2e', '#f0fdfa', '#2dd4bf');
 
     g.position.set(21.5 * TILE_SIZE_3D, 0, 5.5 * TILE_SIZE_3D);
@@ -466,19 +503,19 @@ export function buildAllTownBuildings(
   // 3. INNOVATION POKÉDEX CENTER (Curved Atrium, Ribbed Crimson Dome, Pokéball Crest)
   // =========================================================================
   {
-    const g = new THREE.Group();
-    const w = 7.6;
-    const d = 5.4;
-    const plinth = new THREE.Mesh(track(createBeveledBox(w + 0.5, 0.36, d + 0.5, 0.04, 1)), darkStoneMat);
+    const gCenter = new THREE.Group();
+    const cw = 7.6;
+    const cd = 5.4;
+    const plinth = new THREE.Mesh(track(createBeveledBox(cw + 0.5, 0.36, cd + 0.5, 0.04, 1)), darkStoneMat);
     plinth.position.y = 0.18;
     plinth.receiveShadow = true;
-    g.add(plinth);
+    gCenter.add(plinth);
 
-    const body = new THREE.Mesh(track(createBeveledBox(w, 3.1, d, 0.1, 2)), coolPlasterMat);
+    const body = new THREE.Mesh(track(createBeveledBox(cw, 3.1, cd, 0.1, 2)), coolPlasterMat);
     body.position.y = 0.36 + 1.55;
     body.castShadow = true;
     body.receiveShadow = true;
-    g.add(body);
+    gCenter.add(body);
 
     const domeMat = track(
       new THREE.MeshStandardMaterial({
@@ -490,29 +527,32 @@ export function buildAllTownBuildings(
         metalness: 0.18,
       })
     );
-    const roofBase = new THREE.Mesh(track(createBeveledBox(w + 0.7, 0.44, d + 0.7, 0.08, 2)), domeMat);
+    const roofBase = new THREE.Mesh(track(createBeveledBox(cw + 0.7, 0.44, cd + 0.7, 0.08, 2)), domeMat);
     roofBase.position.y = 0.36 + 3.1 + 0.22;
     roofBase.castShadow = true;
     const dome = new THREE.Mesh(track(new THREE.SphereGeometry(2.6, 24, 14, 0, Math.PI * 2, 0, Math.PI * 0.46)), domeMat);
     dome.scale.set(1.22, 0.58, 0.92);
     dome.position.y = 0.36 + 3.3;
     dome.castShadow = true;
-    g.add(roofBase, dome);
+    gCenter.add(roofBase, dome);
 
     // Projecting curved entry vestibule at x=+1.0
     const vestibule = new THREE.Mesh(track(createBeveledBox(2.4, 2.55, 0.85, 0.06, 2)), coolPlasterMat);
-    vestibule.position.set(1.0, 0.36 + 1.27, d / 2 + 0.32);
+    vestibule.position.set(1.0, 0.36 + 1.27, cd / 2 + 0.32);
     vestibule.castShadow = true;
     const door = new THREE.Mesh(track(createBeveledBox(1.6, 2.15, 0.16, 0.03, 1)), glassBayMat);
-    door.position.set(1.0, 0.36 + 1.07, d / 2 + 0.72);
-    g.add(vestibule, door);
+    door.position.set(1.0, 0.36 + 1.07, cd / 2 + 0.72);
+    gCenter.add(vestibule, door);
 
-    addWindow(g, -1.8, 1.9, d / 2 + 0.02, 2.2, 1.25, glassBayMat);
-    addPokeballCrest(g, 0, 4.45, d / 2 + 0.42, 0.48);
-    addSignboard(g, 0, 3.4, d / 2 + 0.44, 4.2, 0.7, 'POKÉDEX CENTER', 'PROJECTS • DEMOS • TERMINAL', '#4c0519', '#fff1f2', '#fb7185');
+    addWindow(gCenter, -1.8, 1.9, cd / 2 + 0.02, 2.2, 1.25, glassBayMat);
+    addWindow(gCenter, -cw / 2 - 0.02, 1.9, 0, 2.0, 1.25, glassBayMat, false, -Math.PI / 2);
+    addWindow(gCenter, cw / 2 + 0.02, 1.9, 0, 2.0, 1.25, glassBayMat, false, Math.PI / 2);
+    addWelcomeMat(gCenter, 1.0, cd / 2 + 1.12, '#be123c', 0.05);
+    addPokeballCrest(gCenter, 0, 4.45, cd / 2 + 0.42, 0.48);
+    addSignboard(gCenter, 0, 3.4, cd / 2 + 0.44, 4.2, 0.7, 'POKÉDEX CENTER', 'PROJECTS • DEMOS • TERMINAL', '#4c0519', '#fff1f2', '#fb7185');
 
-    g.position.set(7.0 * TILE_SIZE_3D, 0, 15.5 * TILE_SIZE_3D);
-    scene.add(g);
+    gCenter.position.set(7.0 * TILE_SIZE_3D, 0, 15.5 * TILE_SIZE_3D);
+    scene.add(gCenter);
   }
 
   // =========================================================================
@@ -564,6 +604,9 @@ export function buildAllTownBuildings(
     g.add(door, awning);
 
     addWindow(g, -1.7, 1.65, d / 2 + 0.02, 2.3, 1.35, glassBayMat);
+    addWindow(g, -w / 2 - 0.02, 1.65, 0, 2.0, 1.3, glassBayMat, false, -Math.PI / 2);
+    addWindow(g, w / 2 + 0.02, 1.65, 0, 2.0, 1.3, glassBayMat, false, Math.PI / 2);
+    addWelcomeMat(g, 1.0, d / 2 + 0.55, '#0284c7', 0.05);
     addSignboard(g, 0, 3.55, d / 2 + 0.46, 3.9, 0.68, 'TECH STACK MART', 'SKILLS • BAG • TOOLS', '#0c4a6e', '#f0f9ff', '#38bdf8');
 
     g.position.set(19.0 * TILE_SIZE_3D, 0, 15.5 * TILE_SIZE_3D);
@@ -599,6 +642,9 @@ export function buildAllTownBuildings(
     g.add(marquee, marqueeNeon, door);
 
     addWindow(g, 1.6, 1.75, d / 2 + 0.02, 2.2, 1.3, neonPurpleMat);
+    addWindow(g, -w / 2 - 0.02, 1.75, 0, 2.0, 1.25, neonCyanMat, false, -Math.PI / 2);
+    addWindow(g, w / 2 + 0.02, 1.75, 0, 2.0, 1.25, neonCyanMat, false, Math.PI / 2);
+    addWelcomeMat(g, -1.0, d / 2 + 0.55, '#9333ea', 0.04);
     addSignboard(g, 0, 3.55, d / 2 + 0.42, 4.3, 0.72, 'DEV ARCADE CORNER', 'SNAKE • SPEED TYPING', '#2e1065', '#fae8ff', '#e879f9');
 
     g.position.set(28.0 * TILE_SIZE_3D, 0, 15.5 * TILE_SIZE_3D);
@@ -657,6 +703,9 @@ export function buildAllTownBuildings(
     door.position.set(0, 0.56 + 1.3, d / 2 + 0.02);
     g.add(door);
 
+    addWindow(g, -w / 2 - 0.02, 2.2, 0, 2.4, 1.4, warmWindowMat, false, -Math.PI / 2);
+    addWindow(g, w / 2 + 0.02, 2.2, 0, 2.4, 1.4, warmWindowMat, false, Math.PI / 2);
+    addWelcomeMat(g, 0, d / 2 + 0.85, '#b45309', 0.06);
     addPokeballCrest(g, 0, 5.25, d / 2 + 0.78, 0.52);
     addSignboard(g, 0, 4.15, d / 2 + 0.80, 4.9, 0.78, 'SILICON GYM • BMS', '8 BADGES • BOSS BATTLE', '#451a03', '#fef3c7', '#f59e0b');
 
@@ -664,5 +713,5 @@ export function buildAllTownBuildings(
     scene.add(g);
   }
 
-  return { warmWindowMat, glassBayMat, neonPurpleMat, neonCyanMat };
+  return { warmWindowMat, glassBayMat, neonPurpleMat, neonCyanMat, signMaterials, radarDish };
 }
