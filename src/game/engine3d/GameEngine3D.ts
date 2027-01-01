@@ -871,142 +871,148 @@ export class GameEngine3D {
       }
     }
 
-    // 1. Player Movement Input
-    let moveX = 0;
-    let moveZ = 0;
+    let actualSpeed = 0;
     const isSprinting = this.keysPressed.has('shift') || this.virtualSprint;
+    const targetMaxSpeed = isSprinting ? 7.4 : 4.4;
 
-    if (!this.isModalActive && !this.isDialogueActive) {
-      if (this.keysPressed.has('w') || this.keysPressed.has('arrowup')) moveZ -= 1;
-      if (this.keysPressed.has('s') || this.keysPressed.has('arrowdown')) moveZ += 1;
-      if (this.keysPressed.has('a') || this.keysPressed.has('arrowleft')) moveX -= 1;
-      if (this.keysPressed.has('d') || this.keysPressed.has('arrowright')) moveX += 1;
+    if (!this.playerRig?.isSitting) {
+      // 1. Player Movement Input
+      let moveX = 0;
+      let moveZ = 0;
 
-      if (this.virtualDirection) {
-        if (this.virtualDirection === 'up') moveZ = -1;
-        else if (this.virtualDirection === 'down') moveZ = 1;
-        else if (this.virtualDirection === 'left') moveX = -1;
-        else if (this.virtualDirection === 'right') moveX = 1;
-      }
-    }
+      if (!this.isModalActive && !this.isDialogueActive) {
+        if (this.keysPressed.has('w') || this.keysPressed.has('arrowup')) moveZ -= 1;
+        if (this.keysPressed.has('s') || this.keysPressed.has('arrowdown')) moveZ += 1;
+        if (this.keysPressed.has('a') || this.keysPressed.has('arrowleft')) moveX -= 1;
+        if (this.keysPressed.has('d') || this.keysPressed.has('arrowright')) moveX += 1;
 
-    let worldDirX = 0;
-    let worldDirZ = 0;
-    const hasInput = moveX !== 0 || moveZ !== 0;
-
-    if (hasInput) {
-      this.stopGuidedTour();
-      this.clickTarget = null;
-      const len = Math.hypot(moveX, moveZ);
-      const nx = moveX / len;
-      const nz = moveZ / len;
-      // Rotate input by camera horizontal yaw
-      const cosY = Math.cos(this.cameraController.yaw);
-      const sinY = Math.sin(this.cameraController.yaw);
-      worldDirX = nx * cosY + nz * sinY;
-      worldDirZ = -nx * sinY + nz * cosY;
-    } else if (this.isTourActive && !this.isModalActive && !this.isDialogueActive) {
-      const tourStops: Array<{ x: number; y: number; label?: string }> = [
-        { x: 3, y: 5, label: "Aritro's Residence — Contact & SiliconSync AI Blog" },
-        { x: 10, y: 10 },
-        { x: 10, y: 16 },
-        { x: 12, y: 16, label: 'Town Square Mega Jumbotron — Live Project Showcase' },
-        { x: 8, y: 14, label: 'Innovation Projects Center — Full-Stack & AI Creations' },
-        { x: 15, y: 16 },
-        { x: 15, y: 10 },
-        { x: 22, y: 7, label: 'AI Research Lab — LangGraph, Gemini & Trainer Card' },
-        { x: 15, y: 10 },
-        { x: 16, y: 22, label: 'Silicon Gym (BMS Arena) — Engineering Achievements' },
-      ];
-      const stop = tourStops[this.tourStep % tourStops.length];
-      const targetWp = tileToWorld(stop.x, stop.y);
-      const dx = targetWp.x - this.playerPos.x;
-      const dz = targetWp.z - this.playerPos.z;
-      const dist = Math.hypot(dx, dz);
-      if (this.tourPauseTimer > 0) {
-        this.tourPauseTimer -= dt;
-        if (this.tourPauseTimer <= 0) {
-          this.tourStep++;
-          if (this.tourStep >= tourStops.length) {
-            this.stopGuidedTour();
-          }
+        if (this.virtualDirection) {
+          if (this.virtualDirection === 'up') moveZ = -1;
+          else if (this.virtualDirection === 'down') moveZ = 1;
+          else if (this.virtualDirection === 'left') moveX = -1;
+          else if (this.virtualDirection === 'right') moveX = 1;
         }
-      } else if (dist > 0.65) {
-        worldDirX = dx / dist;
-        worldDirZ = dz / dist;
-        if (this.tourLastDist - dist < 0.08) {
-          this.tourStuckTimer += dt;
-          if (this.tourStuckTimer > 1.5) {
-            this.tourStuckTimer = 0;
-            this.tourLastDist = Infinity;
+      }
+
+      let worldDirX = 0;
+      let worldDirZ = 0;
+      const hasInput = moveX !== 0 || moveZ !== 0;
+
+      if (hasInput) {
+        this.stopGuidedTour();
+        this.clickTarget = null;
+        const len = Math.hypot(moveX, moveZ);
+        const nx = moveX / len;
+        const nz = moveZ / len;
+        // Rotate input by camera horizontal yaw
+        const cosY = Math.cos(this.cameraController.yaw);
+        const sinY = Math.sin(this.cameraController.yaw);
+        worldDirX = nx * cosY + nz * sinY;
+        worldDirZ = -nx * sinY + nz * cosY;
+      } else if (this.isTourActive && !this.isModalActive && !this.isDialogueActive) {
+        const tourStops: Array<{ x: number; y: number; label?: string }> = [
+          { x: 3, y: 5, label: "Aritro's Residence — Contact & SiliconSync AI Blog" },
+          { x: 10, y: 10 },
+          { x: 10, y: 16 },
+          { x: 12, y: 16, label: 'Town Square Mega Jumbotron — Live Project Showcase' },
+          { x: 8, y: 14, label: 'Innovation Projects Center — Full-Stack & AI Creations' },
+          { x: 15, y: 16 },
+          { x: 15, y: 10 },
+          { x: 22, y: 7, label: 'AI Research Lab — LangGraph, Gemini & Trainer Card' },
+          { x: 15, y: 10 },
+          { x: 16, y: 22, label: 'Silicon Gym (BMS Arena) — Engineering Achievements' },
+        ];
+        const stop = tourStops[this.tourStep % tourStops.length];
+        const targetWp = tileToWorld(stop.x, stop.y);
+        const dx = targetWp.x - this.playerPos.x;
+        const dz = targetWp.z - this.playerPos.z;
+        const dist = Math.hypot(dx, dz);
+        if (this.tourPauseTimer > 0) {
+          this.tourPauseTimer -= dt;
+          if (this.tourPauseTimer <= 0) {
             this.tourStep++;
             if (this.tourStep >= tourStops.length) {
               this.stopGuidedTour();
             }
           }
-        } else {
+        } else if (dist > 0.65) {
+          worldDirX = dx / dist;
+          worldDirZ = dz / dist;
+          if (this.tourLastDist - dist < 0.08) {
+            this.tourStuckTimer += dt;
+            if (this.tourStuckTimer > 1.5) {
+              this.tourStuckTimer = 0;
+              this.tourLastDist = Infinity;
+              this.tourStep++;
+              if (this.tourStep >= tourStops.length) {
+                this.stopGuidedTour();
+              }
+            }
+          } else {
+            this.tourStuckTimer = 0;
+            this.tourLastDist = dist;
+          }
+        } else if (stop.label) {
           this.tourStuckTimer = 0;
-          this.tourLastDist = dist;
+          this.tourLastDist = Infinity;
+          this.tourPauseTimer = 2.4;
+          soundManager.playSelect();
+          this.onWildEncounter?.(`🧭 Guided Tour: ${stop.label}`);
+        } else {
+          // Transit waypoint reached: advance immediately without pausing
+          this.tourStuckTimer = 0;
+          this.tourLastDist = Infinity;
+          this.tourStep++;
+          if (this.tourStep >= tourStops.length) {
+            this.stopGuidedTour();
+          }
         }
-      } else if (stop.label) {
-        this.tourStuckTimer = 0;
-        this.tourLastDist = Infinity;
-        this.tourPauseTimer = 2.4;
-        soundManager.playSelect();
-        this.onWildEncounter?.(`🧭 Guided Tour: ${stop.label}`);
-      } else {
-        // Transit waypoint reached: advance immediately without pausing
-        this.tourStuckTimer = 0;
-        this.tourLastDist = Infinity;
-        this.tourStep++;
-        if (this.tourStep >= tourStops.length) {
-          this.stopGuidedTour();
+      } else if (this.clickTarget && !this.isModalActive && !this.isDialogueActive) {
+        const dx = this.clickTarget.x - this.playerPos.x;
+        const dz = this.clickTarget.z - this.playerPos.z;
+        const dist = Math.hypot(dx, dz);
+        if (dist > 0.3) {
+          worldDirX = dx / dist;
+          worldDirZ = dz / dist;
+        } else {
+          this.clickTarget = null;
         }
       }
-    } else if (this.clickTarget && !this.isModalActive && !this.isDialogueActive) {
-      const dx = this.clickTarget.x - this.playerPos.x;
-      const dz = this.clickTarget.z - this.playerPos.z;
-      const dist = Math.hypot(dx, dz);
-      if (dist > 0.3) {
-        worldDirX = dx / dist;
-        worldDirZ = dz / dist;
-      } else {
-        this.clickTarget = null;
+
+      const isMoving = Math.hypot(worldDirX, worldDirZ) > 0.01;
+      const targetSpeed = isMoving ? targetMaxSpeed : 0;
+      this.playerSpeed = THREE.MathUtils.lerp(this.playerSpeed, targetSpeed, Math.min(1, dt * 14));
+
+      if (isMoving) {
+        const targetYaw = Math.atan2(worldDirX, worldDirZ);
+        let diff = targetYaw - this.playerYaw;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        while (diff < -Math.PI) diff += Math.PI * 2;
+        this.playerYaw += diff * Math.min(1, dt * 14);
       }
+
+      const prevX = this.playerPos.x;
+      const prevZ = this.playerPos.z;
+      this.playerPos.x += worldDirX * this.playerSpeed * dt;
+      this.playerPos.z += worldDirZ * this.playerSpeed * dt;
+
+      const npcList = Array.from(this.npcRigs.values()).map((n) => ({
+        x: n.pos.x,
+        z: n.pos.z,
+        radius: 0.45,
+      }));
+      const hitWall = this.collisionWorld.resolvePlayerMovement(this.playerPos, 0.42, npcList);
+      actualSpeed = Math.hypot(this.playerPos.x - prevX, this.playerPos.z - prevZ) / Math.max(0.001, dt);
+
+      if (hitWall && actualSpeed < 0.4 && this.elapsed - this.lastBumpTime > 0.45) {
+        soundManager.playBump();
+        this.lastBumpTime = this.elapsed;
+      }
+
+      this.playerPos.y = getTerrainHeight(this.playerPos.x, this.playerPos.z);
+    } else {
+      this.playerSpeed = 0;
     }
-
-    const targetMaxSpeed = isSprinting ? 7.4 : 4.4;
-    const isMoving = Math.hypot(worldDirX, worldDirZ) > 0.01;
-    const targetSpeed = isMoving ? targetMaxSpeed : 0;
-    this.playerSpeed = THREE.MathUtils.lerp(this.playerSpeed, targetSpeed, Math.min(1, dt * 14));
-
-    if (isMoving) {
-      const targetYaw = Math.atan2(worldDirX, worldDirZ);
-      let diff = targetYaw - this.playerYaw;
-      while (diff > Math.PI) diff -= Math.PI * 2;
-      while (diff < -Math.PI) diff += Math.PI * 2;
-      this.playerYaw += diff * Math.min(1, dt * 14);
-    }
-
-    const prevX = this.playerPos.x;
-    const prevZ = this.playerPos.z;
-    this.playerPos.x += worldDirX * this.playerSpeed * dt;
-    this.playerPos.z += worldDirZ * this.playerSpeed * dt;
-
-    const npcList = Array.from(this.npcRigs.values()).map((n) => ({
-      x: n.pos.x,
-      z: n.pos.z,
-      radius: 0.45,
-    }));
-    const hitWall = this.collisionWorld.resolvePlayerMovement(this.playerPos, 0.42, npcList);
-    const actualSpeed = Math.hypot(this.playerPos.x - prevX, this.playerPos.z - prevZ) / Math.max(0.001, dt);
-
-    if (hitWall && actualSpeed < 0.4 && this.elapsed - this.lastBumpTime > 0.45) {
-      soundManager.playBump();
-      this.lastBumpTime = this.elapsed;
-    }
-
-    this.playerPos.y = getTerrainHeight(this.playerPos.x, this.playerPos.z);
 
     // Update GameState for HUD / modals
     const tile = worldToTile(this.playerPos.x, this.playerPos.z);
