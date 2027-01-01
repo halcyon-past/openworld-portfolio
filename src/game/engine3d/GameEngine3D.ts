@@ -57,6 +57,7 @@ export class GameEngine3D {
   public onNearbyPrompt?: (prompt: string | null) => void;
   public onTourChange?: (active: boolean) => void;
   public onGoalChange?: (goals: number) => void;
+  public onCharactersReady?: () => void;
 
   public isTourActive = false;
   private tourStep = 0;
@@ -207,6 +208,7 @@ export class GameEngine3D {
 
     // Build 3D World
     this.env = buildEnvironment(scene, renderer, this.graphicsSettings.enableWaterReflections);
+    this.env.setTimeOfDay(this.graphicsSettings.timeOfDay);
     this.env.updateTVScreen(this.showcaseProjects[this.tvIndex]);
     this.env.volumetricGroup.visible = this.graphicsSettings.enableVolumetrics;
 
@@ -215,12 +217,13 @@ export class GameEngine3D {
     this.playerPos.y = getTerrainHeight(this.playerPos.x, this.playerPos.z);
     scene.add(this.playerRig.root);
 
-    // NPC Rigs (staggered lazy-load for fast initial frame pacing)
+    // NPC Rigs (loaded immediately from preload cache so characters appear with scenery)
     this.npcRigs.clear();
-    tileMap.npcs.forEach((npc, idx) => {
+    const readyPromises: Promise<void>[] = [this.playerRig.ready];
+    tileMap.npcs.forEach((npc) => {
       const app = (npc.spriteType as CharacterAppearance) || 'scientist';
-      const delayMs = app === 'pet' ? 0 : (idx + 1) * 120;
-      const rig = new CharacterRig(app, delayMs);
+      const rig = new CharacterRig(app, 0);
+      readyPromises.push(rig.ready);
       const wp = tileToWorld(npc.x, npc.y);
       wp.y = getTerrainHeight(wp.x, wp.z);
       const yaw = DIR_TO_YAW[npc.direction] ?? 0;
@@ -228,6 +231,17 @@ export class GameEngine3D {
       scene.add(rig.root);
       this.npcRigs.set(npc.id, { rig, npc, pos: wp, yaw });
     });
+
+    // Notify UI once all characters are ready (with a 6s safety fallback)
+    let notifiedReady = false;
+    const notifyReady = () => {
+      if (!notifiedReady) {
+        notifiedReady = true;
+        this.onCharactersReady?.();
+      }
+    };
+    Promise.allSettled(readyPromises).then(notifyReady);
+    setTimeout(notifyReady, 6000);
 
     // Post-Processing
     this.post = new PostProcessingPipeline(renderer, scene, camera, width, height, this.graphicsSettings);

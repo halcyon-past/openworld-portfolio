@@ -23,7 +23,7 @@ export interface GraphicsSettings {
 
 export const DEFAULT_GRAPHICS_SETTINGS: GraphicsSettings = {
   quality: 'high',
-  timeOfDay: 'day',
+  timeOfDay: 'sunset',
   enableBloom: true,
   enableShadows: true,
   enableVolumetrics: true,

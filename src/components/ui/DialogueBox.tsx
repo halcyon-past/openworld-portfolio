@@ -25,6 +25,7 @@ export const DialogueBox: React.FC<DialogueBoxProps> = ({ speaker, lines, avatar
     const startTimer = setTimeout(() => {
       setDisplayedText('');
       setIsTyping(true);
+      soundManager.speakText(fullText, avatar || 'default');
       intervalRef.current = setInterval(() => {
         charIdx++;
         if (charIdx <= fullText.length) {

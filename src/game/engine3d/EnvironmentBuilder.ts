@@ -17,6 +17,7 @@ import {
   createMetalTextures,
   createPlasterTextures,
   createLeafCardTexture,
+  createFlowerCardTexture,
   createWaterNormalTexture,
   createTerrainSplatTexture,
   PBRTextureSet,
@@ -159,6 +160,7 @@ export function buildEnvironment(
   const plasterTex: PBRTextureSet = createPlasterTextures('#f4efe6', 3, 2);
   const barkTex: PBRTextureSet = createWoodTextures('#4b382a', 1, 3);
   const leafCardTex = track(createLeafCardTexture());
+  const flowerCardTex = track(createFlowerCardTexture());
   const waterNormalTex = track(createWaterNormalTexture());
   const splatTex = track(createTerrainSplatTexture());
 
@@ -877,67 +879,56 @@ export function buildEnvironment(
   });
 
   if (tallGrassBushes.length > 0) {
-    // Build a multi-lobed 3D shrub geometry (central crown + 4 side puffs)
-    const buildMultiPuffBush = (): THREE.BufferGeometry => {
-      const puffs = [
-        { x: 0, y: 0.34, z: 0, r: 0.34, sx: 1.1, sy: 0.95, sz: 1.1 },
-        { x: -0.24, y: 0.22, z: 0.14, r: 0.25, sx: 1.0, sy: 0.88, sz: 1.0 },
-        { x: 0.24, y: 0.24, z: 0.12, r: 0.26, sx: 1.0, sy: 0.9, sz: 1.0 },
-        { x: 0.04, y: 0.22, z: -0.24, r: 0.26, sx: 1.05, sy: 0.88, sz: 1.0 },
-      ];
-      const positions: number[] = [];
-      const normals: number[] = [];
-      const uvs: number[] = [];
-      const indices: number[] = [];
-      let vertOffset = 0;
+    // 3-plane crossed & tilted alpha-masked bush cluster (6 triangles vs 320 triangles per bush!)
+    const bBase = new THREE.PlaneGeometry(1.05, 0.85);
+    bBase.translate(0, 0.36, 0);
+    const bPlanes: THREE.BufferGeometry[] = [];
+    const bAnglesY = [0, Math.PI / 3, (2 * Math.PI) / 3];
+    const bTiltsX = [0.24, -0.22, 0.28];
+    bAnglesY.forEach((ay, idx) => {
+      const p = bBase.clone();
+      p.rotateX(bTiltsX[idx]);
+      p.rotateY(ay);
+      bPlanes.push(p);
+    });
+    bBase.dispose();
 
-      for (const pf of puffs) {
-        const g = new THREE.IcosahedronGeometry(pf.r, 1);
-        g.scale(pf.sx, pf.sy, pf.sz);
-        g.translate(pf.x, pf.y, pf.z);
-        const pos = g.attributes.position;
-        const norm = g.attributes.normal;
-        const uv = g.attributes.uv;
-        for (let i = 0; i < pos.count; i++) {
-          positions.push(pos.getX(i), pos.getY(i), pos.getZ(i));
-          normals.push(norm.getX(i), norm.getY(i), norm.getZ(i));
-          uvs.push(uv.getX(i), uv.getY(i));
-        }
-        if (g.index) {
-          for (let i = 0; i < g.index.count; i++) {
-            indices.push(g.index.getX(i) + vertOffset);
-          }
-        } else {
-          for (let i = 0; i < pos.count; i++) {
-            indices.push(i + vertOffset);
-          }
-        }
-        vertOffset += pos.count;
-        g.dispose();
-      }
-      const merged = new THREE.BufferGeometry();
-      merged.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-      merged.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
-      merged.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
-      if (indices.length > 0) merged.setIndex(indices);
-      merged.computeVertexNormals();
-      return merged;
-    };
+    const bStride = bPlanes[0].attributes.position.array.length;
+    const bUvStride = bPlanes[0].attributes.uv.array.length;
+    const bVertCount = bPlanes[0].attributes.position.count;
+    const bBaseIdx = Array.from(bPlanes[0].index!.array);
+    const bPosArr = new Float32Array(bStride * bPlanes.length);
+    const bNormArr = new Float32Array(bStride * bPlanes.length);
+    const bUvArr = new Float32Array(bUvStride * bPlanes.length);
+    const bIdxArr: number[] = [];
+    bPlanes.forEach((p, idx) => {
+      bPosArr.set(p.attributes.position.array, bStride * idx);
+      bNormArr.set(p.attributes.normal.array, bStride * idx);
+      bUvArr.set(p.attributes.uv.array, bUvStride * idx);
+      bIdxArr.push(...bBaseIdx.map((v) => v + bVertCount * idx));
+      p.dispose();
+    });
 
-    const bushGeom = track(buildMultiPuffBush());
+    const bushGeom = track(new THREE.BufferGeometry());
+    bushGeom.setAttribute('position', new THREE.BufferAttribute(bPosArr, 3));
+    bushGeom.setAttribute('normal', new THREE.BufferAttribute(bNormArr, 3));
+    bushGeom.setAttribute('uv', new THREE.BufferAttribute(bUvArr, 2));
+    bushGeom.setIndex(bIdxArr);
+
     const bushMat = track(
       new THREE.MeshStandardMaterial({
         map: leafCardTex,
         bumpMap: leafCardTex,
-        bumpScale: 0.06,
-        color: '#1b6b38',
-        roughness: 0.78,
+        bumpScale: 0.08,
+        alphaTest: 0.42,
+        side: THREE.DoubleSide,
+        roughness: 0.74,
         metalness: 0.0,
       })
     );
     const bushIM = new THREE.InstancedMesh(bushGeom, bushMat, tallGrassBushes.length);
     const dummy = new THREE.Object3D();
-    const bushShades = [new THREE.Color('#14532d'), new THREE.Color('#166534'), new THREE.Color('#1e7e40')];
+    const bushShades = [new THREE.Color('#9ad98c'), new THREE.Color('#80c474'), new THREE.Color('#b4e6a3')];
     tallGrassBushes.forEach((bp, i) => {
       dummy.position.set(bp.x, bp.y, bp.z);
       dummy.rotation.set(0, bp.rot, 0);
@@ -951,22 +942,53 @@ export function buildEnvironment(
     scene.add(bushIM);
   }
 
-  // Instanced Flowers
+  // Instanced Alpha-Masked Wildflowers (crossed 2-plane blossom cards)
   if (flowerPositions.length > 0) {
-    const flowerGeom = track(new THREE.DodecahedronGeometry(0.11, 0));
-    flowerGeom.translate(0, 0.16, 0);
-    const flowerMat = track(new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.55 }));
+    const p1 = new THREE.PlaneGeometry(0.42, 0.42);
+    p1.translate(0, 0.20, 0);
+    const p2 = p1.clone();
+    p2.rotateY(Math.PI / 2);
+    const fPos = new Float32Array(p1.attributes.position.array.length + p2.attributes.position.array.length);
+    fPos.set(p1.attributes.position.array, 0);
+    fPos.set(p2.attributes.position.array, p1.attributes.position.array.length);
+    const fNorm = new Float32Array(p1.attributes.normal.array.length + p2.attributes.normal.array.length);
+    fNorm.set(p1.attributes.normal.array, 0);
+    fNorm.set(p2.attributes.normal.array, p1.attributes.normal.array.length);
+    const fUv = new Float32Array(p1.attributes.uv.array.length + p2.attributes.uv.array.length);
+    fUv.set(p1.attributes.uv.array, 0);
+    fUv.set(p2.attributes.uv.array, p1.attributes.uv.array.length);
+    const vCount1 = p1.attributes.position.count;
+    const idx1 = Array.from(p1.index!.array);
+    const idx2 = Array.from(p2.index!.array).map((v) => v + vCount1);
+    const flowerGeom = track(new THREE.BufferGeometry());
+    flowerGeom.setAttribute('position', new THREE.BufferAttribute(fPos, 3));
+    flowerGeom.setAttribute('normal', new THREE.BufferAttribute(fNorm, 3));
+    flowerGeom.setAttribute('uv', new THREE.BufferAttribute(fUv, 2));
+    flowerGeom.setIndex([...idx1, ...idx2]);
+    p1.dispose();
+    p2.dispose();
+
+    const flowerMat = track(
+      new THREE.MeshStandardMaterial({
+        map: flowerCardTex,
+        alphaTest: 0.42,
+        side: THREE.DoubleSide,
+        roughness: 0.65,
+        metalness: 0.0,
+      })
+    );
     const flowerIM = new THREE.InstancedMesh(flowerGeom, flowerMat, flowerPositions.length);
     const dummy = new THREE.Object3D();
     flowerPositions.forEach((fp, i) => {
       dummy.position.set(fp.x, fp.y, fp.z);
-      dummy.rotation.set(0, i * 0.7, 0);
-      dummy.scale.setScalar(1);
+      dummy.rotation.set((i % 3 - 1) * 0.08, i * 0.7, 0);
+      dummy.scale.setScalar(0.85 + (i % 4) * 0.12);
       dummy.updateMatrix();
       flowerIM.setMatrixAt(i, dummy.matrix);
       flowerIM.setColorAt(i, fp.color);
     });
     flowerIM.castShadow = true;
+    flowerIM.receiveShadow = true;
     scene.add(flowerIM);
   }
 
@@ -989,13 +1011,15 @@ export function buildEnvironment(
     scene.add(pebIM);
   }
 
-  // 6. Fractal Trees with Textured 3D Botanical Bough Clusters & SSS
+  // 6. Fractal Trees with Pure Alpha-Masked Leaf Card Clusters (no geometric blobs!) & SSS
   const leafMaterial = track(
     new THREE.MeshStandardMaterial({
       map: leafCardTex,
       bumpMap: leafCardTex,
-      bumpScale: 0.06,
-      roughness: 0.78,
+      bumpScale: 0.09,
+      alphaTest: 0.42,
+      side: THREE.DoubleSide,
+      roughness: 0.72,
       metalness: 0.0,
     })
   );
@@ -1069,21 +1093,45 @@ export function buildEnvironment(
   const branchGeom = track(new THREE.CylinderGeometry(0.05, 0.12, 1.4, 6));
   branchGeom.translate(0, 0.7, 0);
 
-  // Organic displaced 3D bough cluster geometry
-  const boughGeom = track(new THREE.IcosahedronGeometry(0.88, 2));
-  const bPos = boughGeom.attributes.position;
-  for (let i = 0; i < bPos.count; i++) {
-    const vx = bPos.getX(i);
-    const vy = bPos.getY(i);
-    const vz = bPos.getZ(i);
-    const bump = 1.0 + Math.sin(vx * 4.2 + vy * 3.1) * 0.14 + Math.cos(vz * 4.7 - vy * 2.7) * 0.12;
-    bPos.setXYZ(i, vx * bump, vy * bump * 0.82, vz * bump);
-  }
-  boughGeom.computeVertexNormals();
-
   const trunkIM = new THREE.InstancedMesh(trunkGeom, barkMat, treeCoords.length);
   const branchIM = new THREE.InstancedMesh(branchGeom, barkMat, treeCoords.length * 4);
-  const leafIM = new THREE.InstancedMesh(boughGeom, leafMaterial, treeCoords.length * 7);
+
+  // Build 4-plane crossed + tilted alpha-masked foliage card cluster (1 draw call for all tree leaves!)
+  const lcBase = new THREE.PlaneGeometry(2.35, 2.15);
+  const planes: THREE.BufferGeometry[] = [];
+  const anglesY = [0, Math.PI / 4, Math.PI / 2, (3 * Math.PI) / 4];
+  const tiltsX = [0.22, -0.22, 0.35, -0.35];
+  anglesY.forEach((ay, idx) => {
+    const p = lcBase.clone();
+    p.rotateX(tiltsX[idx]);
+    p.rotateY(ay);
+    planes.push(p);
+  });
+  lcBase.dispose();
+
+  const stride = planes[0].attributes.position.array.length;
+  const uvStride = planes[0].attributes.uv.array.length;
+  const vPerPlane = planes[0].attributes.position.count;
+  const baseIdx = Array.from(planes[0].index!.array);
+  const lcPos = new Float32Array(stride * planes.length);
+  const lcNorm = new Float32Array(stride * planes.length);
+  const lcUv = new Float32Array(uvStride * planes.length);
+  const lcIdx: number[] = [];
+  planes.forEach((p, idx) => {
+    lcPos.set(p.attributes.position.array, stride * idx);
+    lcNorm.set(p.attributes.normal.array, stride * idx);
+    lcUv.set(p.attributes.uv.array, uvStride * idx);
+    lcIdx.push(...baseIdx.map((v) => v + vPerPlane * idx));
+    p.dispose();
+  });
+
+  const leafCardGeom = track(new THREE.BufferGeometry());
+  leafCardGeom.setAttribute('position', new THREE.BufferAttribute(lcPos, 3));
+  leafCardGeom.setAttribute('normal', new THREE.BufferAttribute(lcNorm, 3));
+  leafCardGeom.setAttribute('uv', new THREE.BufferAttribute(lcUv, 2));
+  leafCardGeom.setIndex(lcIdx);
+
+  const leafIM = new THREE.InstancedMesh(leafCardGeom, leafMaterial, treeCoords.length * 7);
   trunkIM.castShadow = true;
   trunkIM.receiveShadow = true;
   branchIM.castShadow = true;
@@ -1091,11 +1139,11 @@ export function buildEnvironment(
   leafIM.receiveShadow = true;
 
   const leafShades = [
-    new THREE.Color('#6f9c54'),
-    new THREE.Color('#86b566'),
-    new THREE.Color('#5a8543'),
-    new THREE.Color('#92c270'),
-    new THREE.Color('#628f49'),
+    new THREE.Color('#d8f0c8'),
+    new THREE.Color('#e6f7d6'),
+    new THREE.Color('#b6db9e'),
+    new THREE.Color('#eefad9'),
+    new THREE.Color('#c8e6b4'),
   ];
 
   const dummy = new THREE.Object3D();
@@ -1120,14 +1168,15 @@ export function buildEnvironment(
       branchIM.setMatrixAt(bIdx++, dummy.matrix);
     }
 
-    // 7 organic overlapping 3D boughs per tree
+    // 7 organic overlapping alpha-masked leaf card clusters per tree (zero geometric blobs)
     for (let l = 0; l < 7; l++) {
       const phi = (l / 6) * Math.PI * 2 + ti * 0.8;
-      const rad = l < 6 ? 0.72 * scale : 0.0;
-      const hOff = l < 6 ? (2.55 + (l % 2) * 0.38) * scale : 3.45 * scale;
+      const rad = l < 6 ? 0.68 * scale : 0.0;
+      const hOff = l < 6 ? (2.55 + (l % 2) * 0.38) * scale : 3.4 * scale;
       dummy.position.set(tc.x + Math.cos(phi) * rad, ty + hOff, tc.z + Math.sin(phi) * rad);
       dummy.rotation.set((l % 3 - 1) * 0.25, phi, (l % 2 - 0.5) * 0.25);
-      dummy.scale.setScalar(scale * (l === 6 ? 1.05 : 0.76 + (l % 3) * 0.1));
+      const bScale = scale * (l === 6 ? 1.05 : 0.78 + (l % 3) * 0.1);
+      dummy.scale.setScalar(bScale);
       dummy.updateMatrix();
       leafIM.setMatrixAt(lIdx, dummy.matrix);
       leafIM.setColorAt(lIdx, leafShades[(ti + l) % leafShades.length]);
@@ -2017,6 +2066,30 @@ export function buildEnvironment(
     scene.add(lg);
   });
 
+  // 14. Warm Building Porch Lights (all 6 buildings so doors & nearby NPCs are well-lit at dusk/night)
+  const porchLanternGeom = track(new THREE.BoxGeometry(0.24, 0.32, 0.24));
+  const porchCoords: Array<[number, number, number]> = [
+    [5.0, 7.35, 2.7],   // Aritro's House (illuminates Pikachu & entrance)
+    [21.0, 7.35, 2.8],  // AI Research Lab (illuminates Minato & entrance)
+    [7.2, 17.35, 2.8],  // Innovation Projects Center (illuminates Sakura & entrance)
+    [18.8, 17.35, 2.8], // Tech Stack Mart (illuminates Hinata & entrance)
+    [28.0, 17.35, 2.8], // Developer Arcade Corner (illuminates Naruto & entrance)
+    [16.5, 26.35, 3.0], // Silicon Gym (illuminates Aritro & entrance)
+  ];
+  porchCoords.forEach(([px, pz, py]) => {
+    const wx = px * TILE_SIZE_3D;
+    const wz = pz * TILE_SIZE_3D;
+    const wy = getTerrainHeight(wx, wz);
+    const lantern = new THREE.Mesh(porchLanternGeom, lampBulbMat);
+    lantern.position.set(wx, wy + py, wz);
+    scene.add(lantern);
+
+    const pLight = new THREE.PointLight('#ffd27d', 0, 15, 1.45);
+    pLight.position.set(wx, wy + py - 0.15, wz + 0.6);
+    lampLights.push(pLight);
+    scene.add(pLight);
+  });
+
   const setTimeOfDay = (mode: 'day' | 'sunset' | 'night') => {
     if (mode === 'day') {
       skyUniforms.uNightFactor.value = 0;
@@ -2039,24 +2112,24 @@ export function buildEnvironment(
       sunLight.intensity = 2.2;
       hemiLight.color.set('#fda4af');
       hemiLight.groundColor.set('#3b2820');
-      hemiLight.intensity = 0.45;
+      hemiLight.intensity = 0.48;
       if (scene.fog instanceof THREE.FogExp2) scene.fog.color.set('#e5a582');
       scene.environmentIntensity = 0.45;
       lampBulbMat.emissiveIntensity = 1.4;
-      lampLights.forEach((l) => (l.intensity = 4.5));
+      lampLights.forEach((l) => (l.intensity = 5.2));
     } else {
       skyUniforms.uNightFactor.value = 1;
       skyUniforms.uSunsetFactor.value = 0;
       sunDir.set(-0.45, 0.62, -0.58).normalize();
-      sunLight.color.set('#7aa2f7');
-      sunLight.intensity = 0.75;
-      hemiLight.color.set('#1e3a5f');
-      hemiLight.groundColor.set('#0f172a');
-      hemiLight.intensity = 0.35;
+      sunLight.color.set('#93b4ff');
+      sunLight.intensity = 0.95;
+      hemiLight.color.set('#3b5998');
+      hemiLight.groundColor.set('#1e293b');
+      hemiLight.intensity = 0.55;
       if (scene.fog instanceof THREE.FogExp2) scene.fog.color.set('#0b1324');
-      scene.environmentIntensity = 0.22;
+      scene.environmentIntensity = 0.34;
       lampBulbMat.emissiveIntensity = 2.2;
-      lampLights.forEach((l) => (l.intensity = 7.5));
+      lampLights.forEach((l) => (l.intensity = 8.5));
     }
     skyUniforms.uSunDir.value.copy(sunDir);
     sunLight.position.set(WORLD_WIDTH * 0.5 + sunDir.x * 52, sunDir.y * 52, WORLD_HEIGHT * 0.5 + sunDir.z * 52);

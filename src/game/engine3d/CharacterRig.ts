@@ -36,6 +36,11 @@ function loadCachedGLTF(path: string): Promise<GLTF> {
   return p;
 }
 
+export function preloadAllCharacterModels(): Promise<void> {
+  const paths = ['/models/luffy.glb', '/models/pikachu.glb', ...Object.values(NPC_MODEL_PATHS)];
+  return Promise.allSettled(paths.map((p) => loadCachedGLTF(p))).then(() => undefined);
+}
+
 interface BoneControl {
   bone: THREE.Object3D;
   restQuat: THREE.Quaternion;
@@ -48,6 +53,7 @@ export class CharacterRig {
   public readonly root = new THREE.Group();
   private readonly modelAnchor = new THREE.Group();
   private readonly appearance: CharacterAppearance;
+  public readonly ready: Promise<void>;
 
   private mixer: THREE.AnimationMixer | null = null;
   private idleAction: THREE.AnimationAction | null = null;
@@ -80,9 +86,13 @@ export class CharacterRig {
     this.root.add(this.modelAnchor);
 
     if (loadDelayMs > 0) {
-      setTimeout(() => this.loadRiggedModel(), loadDelayMs);
+      this.ready = new Promise((resolve) => {
+        setTimeout(() => {
+          this.loadRiggedModel().finally(resolve);
+        }, loadDelayMs);
+      });
     } else {
-      this.loadRiggedModel();
+      this.ready = this.loadRiggedModel();
     }
   }
 

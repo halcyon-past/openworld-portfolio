@@ -9,6 +9,7 @@ interface GameCanvasProps {
   onWildEncounter: (text: string) => void;
   onCoordUpdate: (coords: { x: number; y: number }) => void;
   onNearbyPrompt?: (prompt: string | null) => void;
+  onCharactersReady?: () => void;
 }
 
 export const GameCanvas: React.FC<GameCanvasProps> = ({
@@ -17,6 +18,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
   onWildEncounter,
   onCoordUpdate,
   onNearbyPrompt,
+  onCharactersReady,
 }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -28,6 +30,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
     gameEngine.onDialogue = onDialogue;
     gameEngine.onWildEncounter = onWildEncounter;
     gameEngine.onNearbyPrompt = onNearbyPrompt;
+    gameEngine.onCharactersReady = onCharactersReady;
 
     gameEngine.init(canvas);
 
@@ -43,7 +46,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
       clearInterval(coordInterval);
       gameEngine.destroy();
     };
-  }, [onModalOpen, onDialogue, onWildEncounter, onCoordUpdate, onNearbyPrompt]);
+  }, [onModalOpen, onDialogue, onWildEncounter, onCoordUpdate, onNearbyPrompt, onCharactersReady]);
 
   const handleClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
     const canvas = canvasRef.current;

@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { soundManager } from '@/game/audio/SoundManager';
+import { preloadAllCharacterModels } from '@/game/engine3d/CharacterRig';
 import { Sparkles, Play, FileText, Volume2 } from 'lucide-react';
 
 interface LoadingScreenProps {
@@ -16,6 +17,9 @@ export const LoadingScreen: React.FC<LoadingScreenProps> = ({ onStartGame, onOpe
   const [showPrompt, setShowPrompt] = useState(false);
 
   useEffect(() => {
+    // Preload Draco decoder & all 7 character GLBs while on the start screen
+    preloadAllCharacterModels();
+
     const steps = [
       { p: 15, text: 'Building Pallet Cloud 3D PBR Terrain...' },
       { p: 35, text: 'Synthesizing Web Audio & ElevenLabs Voices...' },

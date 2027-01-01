@@ -36,6 +36,9 @@ export default function Home() {
   const [photoFov, setPhotoFov] = useState<number>(48);
   const [tourActive, setTourActive] = useState(false);
   const [goalCount, setGoalCount] = useState(0);
+  const [charactersReady, setCharactersReady] = useState(false);
+
+  const handleCharactersReady = useCallback(() => setCharactersReady(true), []);
 
   useEffect(() => {
     gameEngine.onTourChange = (active) => setTourActive(active);
@@ -273,7 +276,16 @@ export default function Home() {
         onWildEncounter={handleWildEncounter}
         onCoordUpdate={setPlayerCoords}
         onNearbyPrompt={setNearbyPrompt}
+        onCharactersReady={handleCharactersReady}
       />
+
+      {/* Hold clean overlay until 3D characters finish decoding on cold-cache devices */}
+      {!charactersReady && (
+        <div className="fixed inset-0 z-50 bg-[#0d131a]/95 backdrop-blur-xs flex flex-col items-center justify-center gap-3 font-pixel text-amber-300">
+          <div className="w-8 h-8 rounded-full border-2 border-amber-400 border-t-transparent animate-spin" />
+          <span className="text-xs tracking-wider">SPAWNING 3D CHARACTERS...</span>
+        </div>
+      )}
 
       {/* Top HUD with Quick Links & Preferences */}
       {!photoMode && (

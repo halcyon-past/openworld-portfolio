@@ -302,42 +302,143 @@ export function createSignTexture(
  * Alpha-masked botanical leaf cluster card texture for fractal trees.
  */
 export function createLeafCardTexture(): THREE.CanvasTexture {
+  const size = 512;
+  const [c, ctx] = makeCanvas(size, size);
+  ctx.clearRect(0, 0, size, size);
+
+  // 42-leaf dense botanical spray: full central coverage + crisp alpha-cutout outer leaf tips
+  const palette = ['#4d993f', '#3f8535', '#5db04b', '#6ec257', '#38752e', '#7acc5e'];
+  for (let i = 0; i < 42; i++) {
+    const t = i / 42;
+    const angle = t * Math.PI * 2 * 2.4 + hash2D(i, 1.3) * 0.55;
+    const radius = i < 14 ? hash2D(i, 2.7) * 72 : 68 + hash2D(i, 4.9) * 112;
+    const lx = size * 0.5 + Math.cos(angle) * radius;
+    const ly = size * 0.5 + Math.sin(angle) * radius * 0.88;
+    const rx = 56 + hash2D(i, 6.1) * 32;
+    const ry = rx * (0.48 + hash2D(i, 8.4) * 0.14);
+    const rot = angle + (hash2D(i, 11.2) - 0.5) * 0.75;
+    const baseCol = palette[i % palette.length];
+
+    ctx.save();
+    ctx.translate(lx, ly);
+    ctx.rotate(rot);
+
+    // Subtle underside shadow for depth between overlapping leaves
+    ctx.fillStyle = 'rgba(14, 38, 16, 0.35)';
+    ctx.beginPath();
+    ctx.moveTo(-rx, 3);
+    ctx.quadraticCurveTo(0, -ry * 1.12 + 3, rx, 3);
+    ctx.quadraticCurveTo(0, ry * 1.12 + 3, -rx, 3);
+    ctx.fill();
+
+    // Multi-stop leaf blade gradient (rich shaded base -> sunlit tip)
+    const grad = ctx.createLinearGradient(-rx, -ry * 0.3, rx, ry * 0.4);
+    grad.addColorStop(0, '#2a5e22');
+    grad.addColorStop(0.45, baseCol);
+    grad.addColorStop(1, '#92e670');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.moveTo(-rx, 0);
+    ctx.quadraticCurveTo(-rx * 0.2, -ry * 1.18, rx, 0);
+    ctx.quadraticCurveTo(-rx * 0.2, ry * 1.18, -rx, 0);
+    ctx.fill();
+
+    // Central midrib + 3 pairs of lateral veins
+    ctx.strokeStyle = 'rgba(210, 250, 160, 0.48)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-rx * 0.78, 0);
+    ctx.lineTo(rx * 0.78, 0);
+    for (const vx of [-0.32, 0.02, 0.36]) {
+      const px = rx * vx;
+      ctx.moveTo(px, 0);
+      ctx.lineTo(px + rx * 0.2, -ry * 0.56);
+      ctx.moveTo(px, 0);
+      ctx.lineTo(px + rx * 0.2, ry * 0.56);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+/**
+ * Alpha-masked wildflower card texture (256x256 RGBA) with white/cream petals
+ * so InstancedMesh.setColorAt() tints blossoms naturally while keeping green stem & golden center.
+ */
+export function createFlowerCardTexture(): THREE.CanvasTexture {
   const size = 256;
   const [c, ctx] = makeCanvas(size, size);
   ctx.clearRect(0, 0, size, size);
 
-  const leaves = [
-    { x: 128, y: 128, rx: 48, ry: 28, rot: 0.1, col: '#4a8f3e' },
-    { x: 84, y: 102, rx: 42, ry: 24, rot: -0.6, col: '#3c7d32' },
-    { x: 172, y: 104, rx: 42, ry: 24, rot: 0.6, col: '#57a347' },
-    { x: 96, y: 158, rx: 40, ry: 22, rot: -0.35, col: '#3f8434' },
-    { x: 162, y: 158, rx: 40, ry: 22, rot: 0.38, col: '#60ad4f' },
-    { x: 128, y: 74, rx: 38, ry: 24, rot: 1.55, col: '#5fa84d' },
-    { x: 128, y: 182, rx: 34, ry: 20, rot: 1.48, col: '#356e2b' },
-  ];
+  // Green stem
+  ctx.strokeStyle = '#3b7a2c';
+  ctx.lineWidth = 10;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(128, 250);
+  ctx.quadraticCurveTo(122, 185, 128, 118);
+  ctx.stroke();
 
-  for (const lf of leaves) {
+  // Two basal leaves
+  for (const dir of [-1, 1]) {
     ctx.save();
-    ctx.translate(lf.x, lf.y);
-    ctx.rotate(lf.rot);
-    const grad = ctx.createRadialGradient(-8, -4, 4, 0, 0, lf.rx);
-    grad.addColorStop(0, '#78c85e');
-    grad.addColorStop(0.6, lf.col);
-    grad.addColorStop(1, '#26531e');
-    ctx.fillStyle = grad;
+    ctx.translate(128, 212);
+    ctx.rotate(dir * 0.65);
+    const lGrad = ctx.createLinearGradient(0, 0, dir * 56, -24);
+    lGrad.addColorStop(0, '#2b5e20');
+    lGrad.addColorStop(1, '#68b849');
+    ctx.fillStyle = lGrad;
     ctx.beginPath();
-    ctx.ellipse(0, 0, lf.rx, lf.ry, 0, 0, Math.PI * 2);
+    ctx.moveTo(0, 0);
+    ctx.quadraticCurveTo(dir * 28, -26, dir * 58, -10);
+    ctx.quadraticCurveTo(dir * 28, 14, 0, 0);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // 6 layered blossom petals (tinted by instance color)
+  const cx = 128;
+  const cy = 96;
+  for (let p = 0; p < 6; p++) {
+    const ang = (p / 6) * Math.PI * 2 - Math.PI / 2;
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(ang);
+    const pGrad = ctx.createRadialGradient(0, -34, 4, 0, -36, 42);
+    pGrad.addColorStop(0, '#ffffff');
+    pGrad.addColorStop(0.75, '#f1f5f9');
+    pGrad.addColorStop(1, '#cbd5e1');
+    ctx.fillStyle = pGrad;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.quadraticCurveTo(-24, -40, 0, -68);
+    ctx.quadraticCurveTo(24, -40, 0, 0);
     ctx.fill();
 
-    // Central vein
-    ctx.strokeStyle = 'rgba(180, 235, 130, 0.35)';
+    // Subtle petal crease
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.moveTo(-lf.rx * 0.75, 0);
-    ctx.lineTo(lf.rx * 0.75, 0);
+    ctx.moveTo(0, -10);
+    ctx.lineTo(0, -52);
     ctx.stroke();
     ctx.restore();
   }
+
+  // Warm golden pollen center
+  const centerGrad = ctx.createRadialGradient(cx - 3, cy - 3, 2, cx, cy, 18);
+  centerGrad.addColorStop(0, '#fef08a');
+  centerGrad.addColorStop(0.65, '#f59e0b');
+  centerGrad.addColorStop(1, '#b45309');
+  ctx.fillStyle = centerGrad;
+  ctx.beginPath();
+  ctx.arc(cx, cy, 17, 0, Math.PI * 2);
+  ctx.fill();
 
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;

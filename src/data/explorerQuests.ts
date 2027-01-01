@@ -22,7 +22,7 @@ const DEFAULT_PROGRESS: ExplorerProgress = {
   npcs: [],
   goals: 0,
   tvClicks: 0,
-  timeModes: ['day'],
+  timeModes: ['sunset'],
 };
 
 type Listener = (progress: ExplorerProgress) => void;
