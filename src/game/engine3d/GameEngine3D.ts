@@ -25,6 +25,7 @@ import { buildEnvironment, BuiltEnvironment } from './EnvironmentBuilder';
 import { CharacterRig, CharacterAppearance } from './CharacterRig';
 import { CameraController } from './CameraController';
 import { PostProcessingPipeline } from './PostProcessing';
+import { RoamingPokemonManager } from './RoamingPokemon';
 
 const DIR_TO_YAW: Record<Direction, number> = {
   down: 0,
@@ -79,6 +80,9 @@ export class GameEngine3D {
 
   private playerRig: CharacterRig | null = null;
   private npcRigs: Map<string, { rig: CharacterRig; npc: Entity; pos: THREE.Vector3; yaw: number }> = new Map();
+  private roamingPokemon = new RoamingPokemonManager();
+  private swimIdleTimer = 0;
+  private wasActiveSwimmer = false;
 
   private playerPos = new THREE.Vector3();
   private playerYaw = 0;
@@ -233,6 +237,9 @@ export class GameEngine3D {
       scene.add(rig.root);
       this.npcRigs.set(npc.id, { rig, npc, pos: wp, yaw });
     });
+
+    // Spawn lightweight roaming Pokemon at canonical scale + sleeping Snorlax on NE cliff
+    this.roamingPokemon.spawnAll(scene);
 
     // Notify UI once all characters are ready (with a 6s safety fallback)
     let notifiedReady = false;
@@ -826,22 +833,6 @@ export class GameEngine3D {
     }
   }
 
-  private triggerGrassEncounter() {
-    soundManager.playWildAlert();
-    const encounters = [
-      'A wild Unreadable Screenshot appeared! Player used Byakugan Scan! Sub-50ms Neural Engine OCR extracted it instantly!',
-      'A wild Embedded Media Link appeared! Player used SutraKey! Instant radial Shift+Select extraction into ~/Downloads!',
-      'A wild 7-Million URL Batch appeared! Player imported tldextract-rs! GIL-free Rust trie parsed it in under a second!',
-      "A wild Uncaught Exception appeared! Player invoked Quarantine decorator! It's super effective!",
-      'A wild Legacy Monolith appeared! Player used Next.js Server Components! Clean architecture established!',
-      'A wild Memory Leak appeared! Player used Databricks & Pytest! The pipeline ran smoothly!',
-      'A wild Hack4Bengal Challenge appeared! Aritro formed a team and won 1st Place overall!',
-      'A wild Beatbox Rhythm appeared! Aritro dropped an acoustic 8-bit drum solo!',
-    ];
-    const text = encounters[Math.floor(Math.random() * encounters.length)];
-    this.onWildEncounter?.(text);
-  }
-
   private startLoop() {
     this.lastTime = performance.now();
     const tick = (now: number) => {
@@ -1055,6 +1046,17 @@ export class GameEngine3D {
       this.playerSpeed = 0;
     }
 
+    // Track how long Luffy stays stationary in water (ducks calm down after 3s)
+    if (this.isSwimming) {
+      if (actualSpeed <= 0.35) {
+        this.swimIdleTimer += dt;
+      } else {
+        this.swimIdleTimer = 0;
+      }
+    } else {
+      this.swimIdleTimer = 0;
+    }
+
     // Update GameState for HUD / modals
     const tile = worldToTile(this.playerPos.x, this.playerPos.z);
     this.state.player.x = tile.x;
@@ -1131,18 +1133,9 @@ export class GameEngine3D {
       this.onNearbyPrompt?.(nextPrompt);
     }
 
-    // Tall grass wild encounters
+    // Tall grass particle check (wild encounters removed)
     const cell = tileMap.grid[tile.y]?.[tile.x];
     const inTallGrass = cell?.type === 'tallgrass';
-    if (inTallGrass && actualSpeed > 0.5 && !this.isModalActive && !this.isDialogueActive) {
-      this.grassStepAccum += actualSpeed * dt;
-      if (this.grassStepAccum > 4.2) {
-        this.grassStepAccum = 0;
-        if (Math.random() < 0.38) {
-          this.triggerGrassEncounter();
-        }
-      }
-    }
 
     // 2. Update Player & NPC Procedural Rigs (with lively NPC idle activities & gentle patrol)
     this.playerRig?.updateLocomotion(dt, this.playerPos, this.playerYaw, actualSpeed, targetMaxSpeed);
@@ -1232,6 +1225,9 @@ export class GameEngine3D {
       this.env.updateGoalNet(dt, this.elapsed, this.ballPos, this.ballVel);
     }
 
+    // Update lightweight roaming Pokemon + sleeping Snorlax
+    this.roamingPokemon.update(dt, this.elapsed, this.playerPos, this.collisionWorld);
+
     // 4. Environment Animations (Sky, Foliage SSS wind, Water flow, Swimming Ducks, Jumbotron TV, Particles)
     if (this.env) {
       this.env.skyUniforms.uTime.value = this.elapsed;
@@ -1241,11 +1237,24 @@ export class GameEngine3D {
       this.env.waterNormalTex.offset.x = (this.elapsed * 0.035) % 1;
       this.env.waterNormalTex.offset.y = (this.elapsed * 0.022) % 1;
 
-      // Swimming ducks (start fleeing well before player reaches them)
+      // Swimming Psyducks & Squirtle (start fleeing when player moves nearby; resume natural swim after 3s stationary in water)
+      const activeSwimmer = this.isSwimming && this.swimIdleTimer < 3.0;
+      if (this.wasActiveSwimmer && !activeSwimmer) {
+        // Player has been still in the water for 3s: retarget ducks away from corners back into the pond
+        for (const d of this.env.ducks) {
+          d.targetX = THREE.MathUtils.clamp(this.playerPos.x + (Math.random() - 0.5) * 4.5, 3.2, 8.6);
+          d.targetZ = THREE.MathUtils.clamp(this.playerPos.z + (Math.random() - 0.5) * 5.0, 44.0, 56.0);
+        }
+      }
+      this.wasActiveSwimmer = activeSwimmer;
+
       for (const d of this.env.ducks) {
         const playerDist = Math.hypot(d.x - this.playerPos.x, d.z - this.playerPos.z);
-        const shouldFlee = (this.isSwimming && playerDist < 12.5) || (!this.isSwimming && playerDist < 4.5);
-        let moveSpeed = d.speed;
+        if (this.isSwimming && playerDist < 3.2 && actualSpeed > 0.35) {
+          soundManager.playPokemonCry(d.variant === 'yellow' ? 'psyduck' : 'squirtle');
+        }
+        const shouldFlee = (activeSwimmer && playerDist < 12.5) || (!this.isSwimming && playerDist < 4.5 && actualSpeed > 0.35);
+        let moveSpeed = Math.max(d.speed, 1.15);
 
         if (shouldFlee) {
           moveSpeed = playerDist < 5.5 ? Math.max(d.speed * 5.0, 5.2) : Math.max(d.speed * 4.2, 4.2);

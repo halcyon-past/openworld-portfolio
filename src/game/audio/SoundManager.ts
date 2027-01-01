@@ -49,6 +49,10 @@ class SoundManager {
   private voiceVolume: number = 0.85;
   private isVoiceMuted: boolean = false;
   private currentVoiceAudio: HTMLAudioElement | null = null;
+  private cryCache = new Map<string, HTMLAudioElement>();
+  private lastCryTime = 0;
+  private petDialogueTimer: ReturnType<typeof setTimeout> | null = null;
+  private petDialogueActive = false;
 
   constructor() {
     this.loadSettings();
@@ -246,11 +250,65 @@ class SoundManager {
   /**
    * Character speech synthesis using Web Speech API with specific voice selections and pitch modulation
    */
+  public playPokemonCry(species: string) {
+    if (typeof window === 'undefined' || this.isMuted || this.isSfxMuted) return;
+    const now = performance.now();
+    if (now - this.lastCryTime < 2200) return;
+    this.lastCryTime = now;
+
+    try {
+      let audio = this.cryCache.get(species);
+      if (!audio) {
+        audio = new Audio(`/assets/audio/cries/${species}.mp3`);
+        this.cryCache.set(species, audio);
+      }
+      audio.volume = Math.max(0.05, Math.min(0.65, this.sfxVolume * 0.45));
+      audio.currentTime = 0;
+      audio.play().catch(() => {
+        // Ignore browser autoplay restrictions before first user interaction
+      });
+    } catch {
+      // Ignore audio errors
+    }
+  }
+
   public speakText(text: string, speakerType: string = 'default') {
-    // If Pixel Pup (pet), play playful synth barks and DO NOT speak text with speech synthesis
+    // Pikachu (pet): play the anime Pikachu cry repeatedly at varied paces while his dialogue line is open
     if (speakerType === 'pet') {
-      if (!this.isMuted && !this.isSfxMuted) {
-        this.playPuppyBark('happy');
+      this.stopSpeaking();
+      if (!this.isMuted && !this.isSfxMuted && !this.isVoiceMuted && typeof window !== 'undefined') {
+        const paces = [1.0, 1.24, 0.88, 1.32, 0.96];
+        let step = 0;
+        this.petDialogueActive = true;
+        this.isSpeaking = true;
+
+        const playNextCry = () => {
+          if (!this.petDialogueActive || this.isMuted || this.isSfxMuted || this.isVoiceMuted) return;
+          try {
+            const audio = new Audio('/assets/audio/cries/pikachu.mp3');
+            audio.volume = Math.max(0.05, Math.min(0.85, this.voiceVolume * 0.65));
+            audio.playbackRate = paces[step % paces.length];
+            step++;
+            this.currentVoiceAudio = audio;
+            audio.onended = () => {
+              if (!this.petDialogueActive) return;
+              this.petDialogueTimer = setTimeout(playNextCry, 160);
+            };
+            audio.onerror = () => {
+              this.isSpeaking = false;
+              this.petDialogueActive = false;
+            };
+            audio.play().catch(() => {
+              this.isSpeaking = false;
+              this.petDialogueActive = false;
+            });
+          } catch {
+            this.isSpeaking = false;
+            this.petDialogueActive = false;
+          }
+        };
+
+        playNextCry();
       }
       return;
     }
@@ -452,6 +510,11 @@ class SoundManager {
 
   public stopSpeaking() {
     this.isSpeaking = false;
+    this.petDialogueActive = false;
+    if (this.petDialogueTimer) {
+      clearTimeout(this.petDialogueTimer);
+      this.petDialogueTimer = null;
+    }
     if (this.currentVoiceAudio) {
       try {
         this.currentVoiceAudio.pause();

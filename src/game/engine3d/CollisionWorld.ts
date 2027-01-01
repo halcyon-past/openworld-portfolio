@@ -85,6 +85,9 @@ export class CollisionWorld {
     this.addTileBox('prop_bench_garden', 14, 5, 1, 1, 1.1, 'prop', 0.2);
     this.addTileBox('prop_bench_lake', 5, 23, 1, 1, 1.1, 'prop', 0.2);
 
+    // Sleeping Snorlax on top of North-East Cliff (tx=31, ty=0.9 -> x=63.0, z=2.8)
+    this.addBox({ id: 'prop_snorlax_cliff', minX: 61.9, maxX: 64.1, minZ: 1.5, maxZ: 4.1, maxY: 3.6, kind: 'prop' });
+
     // Mini Soccer Goalpost uprights & back net (centered at x=21.5, z=7.6, w=2.6, d=0.95)
     this.addBox({ id: 'goal_post_l', minX: 20.12, maxX: 20.28, minZ: 6.65, maxZ: 7.68, maxY: 1.5, kind: 'prop' });
     this.addBox({ id: 'goal_post_r', minX: 22.72, maxX: 22.88, minZ: 6.65, maxZ: 7.68, maxY: 1.5, kind: 'prop' });

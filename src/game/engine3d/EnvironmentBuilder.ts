@@ -645,23 +645,11 @@ export function buildEnvironment(
   waterSurface.receiveShadow = true;
   scene.add(waterSurface);
 
-  // 4b. Pokémon-Inspired Swimming Ducks (Psyduck & Ducklett)
+  // 4b. Swimming Psyducks & Squirtle in the Pond
   const ducks: Duck3D[] = [];
-  const duckBodyGeom = track(new THREE.SphereGeometry(0.19, 14, 12));
-  duckBodyGeom.scale(1.15, 0.92, 1.0);
-  const duckHeadGeom = track(new THREE.SphereGeometry(0.135, 14, 12));
-  const duckBillGeom = track(new THREE.CylinderGeometry(0.065, 0.085, 0.12, 10));
-  duckBillGeom.scale(0.85, 1.0, 1.35);
-  duckBillGeom.rotateZ(-Math.PI / 2);
   const rippleGeom = track(new THREE.RingGeometry(0.22, 0.28, 24));
   rippleGeom.rotateX(-Math.PI / 2);
 
-  const psyduckMat = track(new THREE.MeshStandardMaterial({ color: '#facc15', roughness: 0.48 }));
-  const ducklettMat = track(new THREE.MeshStandardMaterial({ color: '#38bdf8', roughness: 0.46 }));
-  const ducklettNeckMat = track(new THREE.MeshStandardMaterial({ color: '#0284c7', roughness: 0.46 }));
-  const duckBillMat = track(new THREE.MeshStandardMaterial({ color: '#fef08a', roughness: 0.42 }));
-  const featherMat = track(new THREE.MeshStandardMaterial({ color: '#0f172a', roughness: 0.6 }));
-  const eyeWhiteMat = track(new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.2 }));
   const rippleMat = track(
     new THREE.MeshBasicMaterial({ color: '#e0f2fe', transparent: true, opacity: 0.45, side: THREE.DoubleSide })
   );
@@ -673,38 +661,55 @@ export function buildEnvironment(
     { x: 4.2, z: 48.0, tx: 6.5, tz: 55.5, variant: 'yellow' },
   ];
 
+  const pondGltfLoader = new GLTFLoader();
+  let psyduckPromise: Promise<THREE.Group> | null = null;
+  const getPsyduckModel = () => {
+    if (!psyduckPromise) {
+      psyduckPromise = pondGltfLoader.loadAsync('/models/psyduck.glb').then((g) => g.scene);
+    }
+    return psyduckPromise;
+  };
+
   for (let i = 0; i < duckSpawns.length; i++) {
     const sp = duckSpawns[i];
     const g = new THREE.Group();
     const isPsy = sp.variant === 'yellow';
-    const body = new THREE.Mesh(duckBodyGeom, isPsy ? psyduckMat : ducklettMat);
-    body.castShadow = true;
-    const head = new THREE.Mesh(duckHeadGeom, isPsy ? psyduckMat : ducklettNeckMat);
-    head.position.set(0.14, 0.16, 0);
-    head.castShadow = true;
-    const bill = new THREE.Mesh(duckBillGeom, duckBillMat);
-    bill.position.set(0.28, 0.13, 0);
-
-    // Expressive Pokémon eyes
-    [-0.065, 0.065].forEach((ez) => {
-      const ew = new THREE.Mesh(track(new THREE.SphereGeometry(0.032, 8, 8)), eyeWhiteMat);
-      ew.position.set(0.23, 0.21, ez);
-      const ep = new THREE.Mesh(track(new THREE.SphereGeometry(0.015, 8, 8)), featherMat);
-      ep.position.set(0.255, 0.21, ez);
-      g.add(ew, ep);
-    });
-
-    // Iconic 3 black head feathers on Psyduck / crest on Ducklett
-    [-0.25, 0, 0.25].forEach((ang) => {
-      const f = new THREE.Mesh(track(new THREE.ConeGeometry(0.018, 0.09, 6)), isPsy ? featherMat : ducklettNeckMat);
-      f.position.set(0.12, 0.30, 0);
-      f.rotation.z = ang;
-      g.add(f);
-    });
-
     const ripple = new THREE.Mesh(rippleGeom, rippleMat);
     ripple.position.y = 0.01;
-    g.add(body, head, bill, ripple);
+    g.add(ripple);
+
+    if (isPsy) {
+      // Load Sculta Psyduck GLB once and clone for all 3 pond Psyducks
+      getPsyduckModel()
+        .then((sceneModel) => {
+          const psy = sceneModel.clone(true);
+          psy.rotation.y = Math.PI / 2; // align +Z forward to +X duck heading
+          psy.position.y = -0.32; // submerge lower half so head, bill & 3 hairs bob above water
+          psy.traverse((obj) => {
+            if ((obj as THREE.Mesh).isMesh) {
+              obj.castShadow = false;
+              obj.receiveShadow = true;
+            }
+          });
+          g.add(psy);
+        })
+        .catch(() => {});
+    } else {
+      // Squirtle swimming in the pond alongside the Psyducks
+      pondGltfLoader.load('/models/squirtle.glb', (gltf) => {
+        const sq = gltf.scene;
+        sq.rotation.y = Math.PI / 2; // align +Z forward to +X duck heading
+        sq.position.y = -0.22; // submerge lower half so head & upper shell bob above water
+        sq.traverse((obj) => {
+          if ((obj as THREE.Mesh).isMesh) {
+            obj.castShadow = false;
+            obj.receiveShadow = true;
+          }
+        });
+        g.add(sq);
+      });
+    }
+
     g.position.set(sp.x, WATER_LEVEL + 0.04, sp.z);
     scene.add(g);
     ducks.push({
@@ -2309,17 +2314,28 @@ export function buildEnvironment(
     [30.35, 14.0, 2.8, -1, 0],  // Developer Arcade Corner (facing West toward street)
     [16.5, 22.65, 3.0, 0, -1],  // Silicon Gym (facing North toward Town Square)
   ];
-  porchCoords.forEach(([px, pz, py, dirX, dirZ]) => {
+  let gymPorchLight: THREE.PointLight | null = null;
+  const gymLanternMat = track(
+    new THREE.MeshStandardMaterial({
+      color: '#fef08a',
+      emissive: '#fbbf24',
+      emissiveIntensity: 1.35,
+      roughness: 0.25,
+    })
+  );
+  porchCoords.forEach(([px, pz, py, dirX, dirZ], idx) => {
+    const isGym = idx === 5;
     const wx = px * TILE_SIZE_3D;
     const wz = pz * TILE_SIZE_3D;
     const wy = getTerrainHeight(wx, wz);
-    const lantern = new THREE.Mesh(porchLanternGeom, lampBulbMat);
+    const lantern = new THREE.Mesh(porchLanternGeom, isGym ? gymLanternMat : lampBulbMat);
     lantern.position.set(wx, wy + py, wz);
     scene.add(lantern);
 
-    const pLight = new THREE.PointLight('#ffd27d', 0, 15, 1.45);
+    const pLight = new THREE.PointLight('#ffd27d', 0, isGym ? 17 : 15, 1.45);
     pLight.position.set(wx + dirX * 0.6, wy + py - 0.15, wz + dirZ * 0.6);
     lampLights.push(pLight);
+    if (isGym) gymPorchLight = pLight;
     scene.add(pLight);
   });
 
@@ -2347,6 +2363,7 @@ export function buildEnvironment(
       dustMat.size = 0.24;
       dustMat.opacity = 0.52;
       lampLights.forEach((l) => (l.intensity = 0));
+      if (gymPorchLight) gymPorchLight.intensity = 4.2;
     } else if (mode === 'sunset') {
       skyUniforms.uNightFactor.value = 0;
       skyUniforms.uSunsetFactor.value = 1;
