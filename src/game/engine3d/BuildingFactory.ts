@@ -310,6 +310,71 @@ export function buildAllTownBuildings(
     parent.add(step, mat);
   };
 
+  const addDoor = (
+    parent: THREE.Group,
+    x: number,
+    baseY: number,
+    z: number,
+    w: number,
+    h: number,
+    style: 'wood' | 'glass' | 'arcade' | 'gym'
+  ) => {
+    const dg = new THREE.Group();
+    const frameMat = style === 'wood' ? darkTimberMat : style === 'gym' ? stoneMat : darkSteelMat;
+    const handleMat = style === 'wood' || style === 'gym' ? goldMat : steelMat;
+
+    // Outer door casing (left jamb, right jamb, top lintel)
+    const jambW = 0.13;
+    const jambL = new THREE.Mesh(track(createBeveledBox(jambW, h + 0.06, 0.22, 0.02, 1)), frameMat);
+    jambL.position.set(-w / 2 - jambW / 2 + 0.02, h / 2, 0.02);
+    const jambR = new THREE.Mesh(track(createBeveledBox(jambW, h + 0.06, 0.22, 0.02, 1)), frameMat);
+    jambR.position.set(w / 2 + jambW / 2 - 0.02, h / 2, 0.02);
+    const lintel = new THREE.Mesh(track(createBeveledBox(w + jambW * 2 + 0.08, 0.16, 0.26, 0.02, 1)), frameMat);
+    lintel.position.set(0, h + 0.06, 0.03);
+    jambL.castShadow = true;
+    jambR.castShadow = true;
+    lintel.castShadow = true;
+    dg.add(jambL, jambR, lintel);
+
+    if (style === 'wood') {
+      // Residential wood door with upper glass window & brass knob
+      const leaf = new THREE.Mesh(track(createBeveledBox(w, h, 0.12, 0.02, 1)), timberMat);
+      leaf.position.set(0, h / 2, 0);
+      const upperPane = new THREE.Mesh(track(new THREE.BoxGeometry(w * 0.62, h * 0.34, 0.14)), warmWindowMat);
+      upperPane.position.set(0, h * 0.68, 0.01);
+      const kick = new THREE.Mesh(track(new THREE.BoxGeometry(w * 0.88, 0.18, 0.14)), goldMat);
+      kick.position.set(0, 0.11, 0.01);
+      const knob = new THREE.Mesh(track(new THREE.SphereGeometry(0.055, 8, 8)), goldMat);
+      knob.position.set(w * 0.34, h * 0.46, 0.09);
+      dg.add(leaf, upperPane, kick, knob);
+    } else {
+      // Double commercial/arena doors with center mullion, glass inserts & vertical pull bars
+      const leafMat =
+        style === 'arcade' ? darkSteelMat : style === 'gym' ? darkTimberMat : darkSteelMat;
+      const paneMat =
+        style === 'arcade' ? neonPurpleMat : style === 'gym' ? warmWindowMat : glassBayMat;
+
+      const backing = new THREE.Mesh(track(createBeveledBox(w, h, 0.10, 0.02, 1)), leafMat);
+      backing.position.set(0, h / 2, -0.01);
+      const paneL = new THREE.Mesh(track(new THREE.BoxGeometry(w * 0.38, h * 0.72, 0.12)), paneMat);
+      paneL.position.set(-w * 0.24, h * 0.54, 0.01);
+      const paneR = new THREE.Mesh(track(new THREE.BoxGeometry(w * 0.38, h * 0.72, 0.12)), paneMat);
+      paneR.position.set(w * 0.24, h * 0.54, 0.01);
+      const centerBar = new THREE.Mesh(track(new THREE.BoxGeometry(0.07, h, 0.15)), frameMat);
+      centerBar.position.set(0, h / 2, 0.02);
+      const kick = new THREE.Mesh(track(new THREE.BoxGeometry(w * 0.94, 0.18, 0.14)), handleMat);
+      kick.position.set(0, 0.10, 0.02);
+      const pullL = new THREE.Mesh(track(new THREE.CylinderGeometry(0.024, 0.024, 0.52, 8)), handleMat);
+      pullL.position.set(-0.14, h * 0.48, 0.11);
+      const pullR = new THREE.Mesh(track(new THREE.CylinderGeometry(0.024, 0.024, 0.52, 8)), handleMat);
+      pullR.position.set(0.14, h * 0.48, 0.11);
+      dg.add(backing, paneL, paneR, centerBar, kick, pullL, pullR);
+    }
+
+    dg.position.set(x, baseY, z);
+    parent.add(dg);
+  };
+
   const addPokeballCrest = (parent: THREE.Group, x: number, y: number, z: number, r = 0.42) => {
     const top = new THREE.Mesh(
       track(new THREE.SphereGeometry(r, 18, 10, 0, Math.PI * 2, 0, Math.PI * 0.5)),
@@ -460,11 +525,7 @@ export function buildAllTownBuildings(
     rail.position.set(-1.8, 1.05, d / 2 + 1.18);
     g.add(rail);
 
-    const door = new THREE.Mesh(track(createBeveledBox(1.25, 2.1, 0.16, 0.03, 1)), darkTimberMat);
-    door.position.set(1.0, 0.28 + 1.05, d / 2 + 0.02);
-    const knob = new THREE.Mesh(track(new THREE.SphereGeometry(0.06, 8, 8)), goldMat);
-    knob.position.set(1.45, 1.25, d / 2 + 0.12);
-    g.add(door, knob);
+    addDoor(g, 1.0, 0.28, d / 2 + 0.02, 1.25, 2.1, 'wood');
 
     addWindow(g, -1.7, 1.85, d / 2 + 0.02, 1.35, 1.05, warmWindowMat, true);
     addWindow(g, -1.7, 1.85, -d / 2 - 0.02, 1.35, 1.05, warmWindowMat, true, Math.PI);
@@ -565,12 +626,11 @@ export function buildAllTownBuildings(
     radarDish.position.set(3.2, 5.2, -1.3);
     g.add(dishPole, radarDish);
 
-    const door = new THREE.Mesh(track(createBeveledBox(1.9, 2.3, 0.16, 0.03, 1)), glassBayMat);
-    door.position.set(0, 0.36 + 1.15, d / 2 + 0.02);
+    addDoor(g, 0, 0.36, d / 2 + 0.02, 1.9, 2.3, 'glass');
     const canopy = new THREE.Mesh(track(createBeveledBox(3.0, 0.18, 1.3, 0.03, 1)), darkSteelMat);
     canopy.position.set(0, 2.85, d / 2 + 0.58);
     canopy.castShadow = true;
-    g.add(door, canopy);
+    g.add(canopy);
 
     addWindow(g, -2.75, 2.0, d / 2 + 0.04, 2.2, 1.35, glassBayMat);
     addWindow(g, 2.75, 2.0, d / 2 + 0.04, 2.2, 1.35, glassBayMat);
@@ -624,9 +684,8 @@ export function buildAllTownBuildings(
     const vestibule = new THREE.Mesh(track(createBeveledBox(2.4, 2.55, 0.85, 0.06, 2)), coolPlasterMat);
     vestibule.position.set(1.0, 0.36 + 1.27, cd / 2 + 0.32);
     vestibule.castShadow = true;
-    const door = new THREE.Mesh(track(createBeveledBox(1.6, 2.15, 0.16, 0.03, 1)), glassBayMat);
-    door.position.set(1.0, 0.36 + 1.07, cd / 2 + 0.72);
-    gCenter.add(vestibule, door);
+    gCenter.add(vestibule);
+    addDoor(gCenter, 1.0, 0.36, cd / 2 + 0.72, 1.6, 2.15, 'glass');
 
     addWindow(gCenter, -1.8, 1.9, cd / 2 + 0.02, 2.2, 1.25, glassBayMat);
     addWindow(gCenter, -cw / 2 - 0.02, 1.9, 0, 2.0, 1.25, glassBayMat, false, -Math.PI / 2);
@@ -680,12 +739,11 @@ export function buildAllTownBuildings(
       g.add(pil);
     });
 
-    const door = new THREE.Mesh(track(createBeveledBox(1.55, 2.15, 0.16, 0.03, 1)), glassBayMat);
-    door.position.set(1.0, 0.34 + 1.07, d / 2 + 0.02);
+    addDoor(g, 1.0, 0.34, d / 2 + 0.02, 1.55, 2.15, 'glass');
     const awning = new THREE.Mesh(track(createBeveledBox(w + 0.2, 0.24, 1.05, 0.03, 1)), blueRoofMat);
     awning.position.set(0, 2.6, d / 2 + 0.48);
     awning.castShadow = true;
-    g.add(door, awning);
+    g.add(awning);
     // White awning trim ribs for storefront detail
     [-2.8, -1.4, 0, 1.4, 2.8].forEach((ax) => {
       const rib = new THREE.Mesh(track(new THREE.BoxGeometry(0.14, 0.26, 1.07)), coolPlasterMat);
@@ -727,9 +785,8 @@ export function buildAllTownBuildings(
     marquee.position.set(-1.0, 2.65, d / 2 + 0.5);
     const marqueeNeon = new THREE.Mesh(track(new THREE.BoxGeometry(3.48, 0.1, 1.16)), neonCyanMat);
     marqueeNeon.position.set(-1.0, 2.65, d / 2 + 0.5);
-    const door = new THREE.Mesh(track(createBeveledBox(1.55, 2.2, 0.16, 0.03, 1)), neonPurpleMat);
-    door.position.set(-1.0, 1.15, d / 2 + 0.02);
-    g.add(marquee, marqueeNeon, door);
+    g.add(marquee, marqueeNeon);
+    addDoor(g, -1.0, 0.02, d / 2 + 0.02, 1.55, 2.2, 'arcade');
 
     addWindow(g, 1.6, 1.75, d / 2 + 0.02, 2.2, 1.3, neonPurpleMat);
     addWindow(g, -w / 2 - 0.02, 1.75, 0, 2.0, 1.25, neonCyanMat, false, -Math.PI / 2);
@@ -799,9 +856,7 @@ export function buildAllTownBuildings(
       g.add(mast, lamp);
     });
 
-    const door = new THREE.Mesh(track(createBeveledBox(2.1, 2.6, 0.18, 0.04, 1)), goldMat);
-    door.position.set(0, 0.56 + 1.3, d / 2 + 0.02);
-    g.add(door);
+    addDoor(g, 0, 0.56, d / 2 + 0.02, 2.1, 2.6, 'gym');
 
     addWindow(g, -w / 2 - 0.02, 2.2, 0, 2.4, 1.4, warmWindowMat, false, -Math.PI / 2);
     addWindow(g, w / 2 + 0.02, 2.2, 0, 2.4, 1.4, warmWindowMat, false, Math.PI / 2);
