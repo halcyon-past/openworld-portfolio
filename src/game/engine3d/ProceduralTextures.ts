@@ -630,6 +630,94 @@ export function createFlowerCardTexture(): THREE.CanvasTexture {
 }
 
 /**
+ * Detailed corkboard + pinned parchment poster texture for town Notice Boards.
+ */
+export function createNoticeBoardTexture(
+  title: string,
+  line1: string,
+  line2: string,
+  accentHex = '#b91c1c'
+): THREE.CanvasTexture {
+  const w = 256;
+  const h = 160;
+  const [c, ctx] = makeCanvas(w, h);
+
+  // Warm textured corkboard background
+  ctx.fillStyle = '#8b5a2b';
+  ctx.fillRect(0, 0, w, h);
+  for (let i = 0; i < 180; i++) {
+    const px = hash2D(i * 3.1, 1.9) * w;
+    const py = hash2D(i * 7.3, 4.2) * h;
+    ctx.fillStyle = i % 2 === 0 ? 'rgba(255, 220, 175, 0.12)' : 'rgba(45, 22, 8, 0.14)';
+    ctx.fillRect(px, py, 3, 3);
+  }
+
+  // Main pinned cream parchment notice
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.25)';
+  ctx.fillRect(20, 18, 152, 126);
+  ctx.fillStyle = '#fef6e4';
+  ctx.fillRect(16, 14, 152, 126);
+  ctx.fillStyle = accentHex;
+  ctx.fillRect(16, 14, 152, 24);
+
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 12px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(title, 92, 26, 140);
+
+  ctx.fillStyle = '#1e293b';
+  ctx.font = 'bold 10px sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText(line1, 24, 56, 136);
+  ctx.fillStyle = '#475569';
+  ctx.font = '10px sans-serif';
+  ctx.fillText(line2, 24, 74, 136);
+
+  // Decorative lines on parchment
+  ctx.fillStyle = '#cbd5e1';
+  ctx.fillRect(24, 92, 120, 3);
+  ctx.fillRect(24, 104, 100, 3);
+  ctx.fillRect(24, 116, 112, 3);
+
+  // Secondary pinned sticky note on the right
+  ctx.save();
+  ctx.translate(210, 62);
+  ctx.rotate(0.08);
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.22)';
+  ctx.fillRect(-26, -26, 56, 60);
+  ctx.fillStyle = '#fef08a';
+  ctx.fillRect(-28, -28, 56, 60);
+  ctx.fillStyle = '#78350f';
+  ctx.fillRect(-20, -10, 40, 3);
+  ctx.fillRect(-20, 0, 32, 3);
+  ctx.fillRect(-20, 10, 36, 3);
+  ctx.restore();
+
+  // Red & gold pushpins
+  const pins = [
+    { x: 24, y: 20, col: '#ef4444' },
+    { x: 160, y: 20, col: '#ef4444' },
+    { x: 208, y: 38, col: '#f59e0b' },
+  ];
+  for (const pin of pins) {
+    ctx.fillStyle = pin.col;
+    ctx.beginPath();
+    ctx.arc(pin.x, pin.y, 4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(pin.x - 1, pin.y - 1, 1.3, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+/**
  * Animated water normal map for lake & fountain ripples.
  */
 export function createWaterNormalTexture(): THREE.CanvasTexture {

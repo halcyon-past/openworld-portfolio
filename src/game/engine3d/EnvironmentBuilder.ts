@@ -18,6 +18,7 @@ import {
   createPlasterTextures,
   createLeafCardTexture,
   createFlowerCardTexture,
+  createNoticeBoardTexture,
   createWaterNormalTexture,
   createTerrainSplatTexture,
   PBRTextureSet,
@@ -1578,22 +1579,103 @@ export function buildEnvironment(
     scene.add(gymMon);
   });
 
-  // Notice Board GLB (5 signpost locations)
-  gltfLoader.load('/models/notice_board.glb', (gltf) => {
-    enableShadowsOnGLB(gltf.scene);
-    const signs: [number, number][] = [
-      [8, 8],
-      [15, 8],
-      [10, 18],
-      [22, 18],
-      [15, 27],
-    ];
-    signs.forEach(([sx, sy], idx) => {
-      const board = idx === 0 ? gltf.scene : gltf.scene.clone();
-      const wp = tileToWorld(sx, sy);
-      board.position.set(wp.x, getTerrainHeight(wp.x, wp.z), wp.z);
-      scene.add(board);
-    });
+  // Shared streetlamp & notice-board lantern materials
+  const lampBulbMat = track(
+    new THREE.MeshStandardMaterial({
+      color: '#fef08a',
+      emissive: '#fbbf24',
+      emissiveIntensity: 0.15,
+      roughness: 0.2,
+    })
+  );
+  const lampIronMat = track(new THREE.MeshStandardMaterial({ color: '#1e293b', metalness: 0.75, roughness: 0.35 }));
+
+  // Detailed PBR Notice Boards with Corkboard, Pinned Notices, Shingle Roof & Stone Collars (5 signpost locations)
+  const nbWoodMat = track(
+    new THREE.MeshStandardMaterial({
+      map: darkWoodTex.map,
+      bumpMap: darkWoodTex.bumpMap,
+      bumpScale: 0.03,
+      roughnessMap: darkWoodTex.roughnessMap,
+      color: '#5c3820',
+      roughness: 0.72,
+    })
+  );
+  const nbRoofMat = track(
+    new THREE.MeshStandardMaterial({
+      map: woodTex.map,
+      bumpMap: woodTex.bumpMap,
+      bumpScale: 0.03,
+      color: '#1e3a5f',
+      roughness: 0.65,
+      metalness: 0.15,
+    })
+  );
+  const nbStoneMat = track(new THREE.MeshStandardMaterial({ color: '#64748b', roughness: 0.88 }));
+  const nbPostGeom = track(createBeveledBox(0.14, 1.55, 0.14, 0.02, 1));
+  const nbCollarGeom = track(createBeveledBox(0.24, 0.18, 0.24, 0.02, 1));
+  const nbFrameGeom = track(createBeveledBox(1.52, 0.98, 0.12, 0.02, 1));
+  const nbRoofGeom = track(createBeveledBox(1.76, 0.14, 0.44, 0.02, 1));
+  const nbFaceGeom = track(new THREE.PlaneGeometry(1.36, 0.84));
+  const nbLampGeom = track(createBeveledBox(0.45, 0.07, 0.16, 0.015, 1));
+
+  const signs: Array<{ coords: [number, number]; title: string; l1: string; l2: string; accent: string }> = [
+    { coords: [8, 8], title: 'PALLET CLOUD', l1: "Aritro's Residence", l2: 'Press ENTER to Read', accent: '#b91c1c' },
+    { coords: [15, 8], title: 'AI RESEARCH LAB', l1: 'LangGraph & Gemini', l2: 'Trainer Card Inside', accent: '#0f766e' },
+    { coords: [10, 18], title: 'TOWN SQUARE', l1: 'Pokédex Projects Hub', l2: 'Jumbotron Showcase', accent: '#be123c' },
+    { coords: [22, 18], title: 'TECH & ARCADE', l1: 'Skills Mart & Games', l2: 'Snake & Speed Test', accent: '#7c3aed' },
+    { coords: [15, 27], title: 'SILICON GYM', l1: 'BMS Arena • 8 Badges', l2: 'Challenge Aritro!', accent: '#b45309' },
+  ];
+
+  signs.forEach(({ coords: [sx, sy], title, l1, l2, accent }) => {
+    const nbGroup = new THREE.Group();
+    const postL = new THREE.Mesh(nbPostGeom, nbWoodMat);
+    postL.position.set(-0.62, 0.77, 0);
+    postL.castShadow = true;
+    const postR = new THREE.Mesh(nbPostGeom, nbWoodMat);
+    postR.position.set(0.62, 0.77, 0);
+    postR.castShadow = true;
+
+    const colL = new THREE.Mesh(nbCollarGeom, nbStoneMat);
+    colL.position.set(-0.62, 0.09, 0);
+    const colR = new THREE.Mesh(nbCollarGeom, nbStoneMat);
+    colR.position.set(0.62, 0.09, 0);
+
+    const frame = new THREE.Mesh(nbFrameGeom, nbWoodMat);
+    frame.position.set(0, 1.12, 0);
+    frame.castShadow = true;
+    frame.receiveShadow = true;
+
+    const roof = new THREE.Mesh(nbRoofGeom, nbRoofMat);
+    roof.position.set(0, 1.66, 0.04);
+    roof.rotation.x = 0.14;
+    roof.castShadow = true;
+
+    const tex = track(createNoticeBoardTexture(title, l1, l2, accent));
+    const faceMat = track(
+      new THREE.MeshStandardMaterial({
+        map: tex,
+        emissiveMap: tex,
+        emissive: new THREE.Color('#ffffff'),
+        emissiveIntensity: 0.18,
+        roughness: 0.72,
+      })
+    );
+    const faceF = new THREE.Mesh(nbFaceGeom, faceMat);
+    faceF.position.set(0, 1.12, 0.065);
+    const faceB = new THREE.Mesh(nbFaceGeom, faceMat);
+    faceB.position.set(0, 1.12, -0.065);
+    faceB.rotation.y = Math.PI;
+
+    const hood = new THREE.Mesh(nbLampGeom, lampIronMat);
+    hood.position.set(0, 1.59, 0.16);
+    const glowBar = new THREE.Mesh(track(new THREE.BoxGeometry(0.36, 0.03, 0.06)), lampBulbMat);
+    glowBar.position.set(0, 1.56, 0.15);
+
+    nbGroup.add(postL, postR, colL, colR, frame, roof, faceF, faceB, hood, glowBar);
+    const wp = tileToWorld(sx, sy);
+    nbGroup.position.set(wp.x, getTerrainHeight(wp.x, wp.z), wp.z);
+    scene.add(nbGroup);
   });
 
   // Note: Pixel Pup (pikachu.glb) is spawned as an interactive NPC in CharacterRig.ts at (4, 7)
@@ -2159,15 +2241,6 @@ export function buildEnvironment(
 
   // 13. 6 Town Streetlamps with Dynamic Night/Sunset PointLights
   const lampLights: THREE.PointLight[] = [];
-  const lampBulbMat = track(
-    new THREE.MeshStandardMaterial({
-      color: '#fef08a',
-      emissive: '#fbbf24',
-      emissiveIntensity: 0.15,
-      roughness: 0.2,
-    })
-  );
-  const lampIronMat = track(new THREE.MeshStandardMaterial({ color: '#1e293b', metalness: 0.75, roughness: 0.35 }));
   const lampPostGeom = track(new THREE.CylinderGeometry(0.05, 0.08, 2.8, 8));
   const lampHeadGeom = track(new THREE.SphereGeometry(0.18, 12, 10));
   const lampCoords: Array<[number, number]> = [
