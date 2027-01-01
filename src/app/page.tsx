@@ -37,7 +37,6 @@ export default function Home() {
   const [tourActive, setTourActive] = useState(false);
   const [goalCount, setGoalCount] = useState(0);
   const [charactersReady, setCharactersReady] = useState(false);
-  const [showSwimPrompt, setShowSwimPrompt] = useState(false);
 
   const handleCharactersReady = useCallback(() => setCharactersReady(true), []);
 
@@ -182,46 +181,6 @@ export default function Home() {
       window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search);
     }
   }, []);
-
-  useEffect(() => {
-    gameEngine.onSwimPrompt = () => {
-      gameEngine.isModalActive = true;
-      setShowSwimPrompt(true);
-      soundManager.playSelect();
-    };
-    return () => {
-      gameEngine.onSwimPrompt = undefined;
-    };
-  }, []);
-
-  const handleConfirmSwim = useCallback(() => {
-    setShowSwimPrompt(false);
-    gameEngine.isModalActive = false;
-    gameEngine.enterPond();
-  }, []);
-
-  const handleCancelSwim = useCallback(() => {
-    soundManager.playCancel();
-    setShowSwimPrompt(false);
-    gameEngine.isModalActive = false;
-  }, []);
-
-  useEffect(() => {
-    if (!showSwimPrompt) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Enter' || e.key === ' ' || e.key.toLowerCase() === 'y') {
-        e.preventDefault();
-        e.stopPropagation();
-        handleConfirmSwim();
-      } else if (e.key === 'Escape' || e.key.toLowerCase() === 'n') {
-        e.preventDefault();
-        e.stopPropagation();
-        handleCancelSwim();
-      }
-    };
-    window.addEventListener('keydown', onKey, true);
-    return () => window.removeEventListener('keydown', onKey, true);
-  }, [showSwimPrompt, handleConfirmSwim, handleCancelSwim]);
 
   // Global Escape support for Photo Mode and all modals
   useEffect(() => {
@@ -522,36 +481,6 @@ export default function Home() {
           onClose={handleCloseModal}
           onOpenRecruiter={() => handleOpenRecruiter('game')}
         />
-      )}
-
-      {/* Swim Confirmation Prompt */}
-      {showSwimPrompt && (
-        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4 font-pixel">
-          <div className="bg-[#fcf8f2] text-slate-900 border-4 border-[#2b3340] rounded-lg p-5 max-w-sm w-full shadow-[0_12px_36px_rgba(0,0,0,0.65)]">
-            <h3 className="text-xs sm:text-sm font-bold text-sky-700 mb-2">
-              SWIM IN THE POND?
-            </h3>
-            <p className="text-[10px] sm:text-xs text-slate-700 leading-relaxed mb-4">
-              Do you want to jump into the pond and swim? Return to this south dock whenever you want to climb out.
-            </p>
-            <div className="flex items-center justify-end gap-2">
-              <button
-                type="button"
-                onClick={handleCancelSwim}
-                className="px-3 py-2 text-[10px] bg-slate-200 hover:bg-slate-300 text-slate-800 border-2 border-slate-400 rounded cursor-pointer"
-              >
-                NO (ESC)
-              </button>
-              <button
-                type="button"
-                onClick={handleConfirmSwim}
-                className="px-3 py-2 text-[10px] bg-sky-600 hover:bg-sky-500 text-white border-2 border-sky-900 rounded cursor-pointer shadow-sm"
-              >
-                YES, SWIM!
-              </button>
-            </div>
-          </div>
-        </div>
       )}
 
       {/* Virtual On-Screen Gamepad for Mobile */}

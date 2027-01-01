@@ -58,7 +58,6 @@ export class GameEngine3D {
   public onTourChange?: (active: boolean) => void;
   public onGoalChange?: (goals: number) => void;
   public onCharactersReady?: () => void;
-  public onSwimPrompt?: () => void;
   public isSwimming = false;
 
   public isTourActive = false;
@@ -586,55 +585,8 @@ export class GameEngine3D {
     soundManager.playWarp();
   }
 
-  public isAtPondSouthShore(): boolean {
-    return (
-      !this.isSwimming &&
-      this.playerPos.x >= 1.8 &&
-      this.playerPos.x <= 10.5 &&
-      this.playerPos.z >= 54.8 &&
-      this.playerPos.z <= 58.2
-    );
-  }
-
-  public isAtPondSouthExit(): boolean {
-    return (
-      this.isSwimming &&
-      this.playerPos.x >= 2.2 &&
-      this.playerPos.x <= 9.6 &&
-      this.playerPos.z >= 53.8
-    );
-  }
-
-  public enterPond() {
-    this.isSwimming = true;
-    if (this.playerRig) this.playerRig.isSwimming = true;
-    this.clickTarget = null;
-    this.playerPos.set(6.0, WATER_LEVEL, 54.6);
-    this.playerYaw = Math.PI; // face North into the pond
-    soundManager.playSelect();
-  }
-
-  public exitPond() {
-    this.isSwimming = false;
-    if (this.playerRig) this.playerRig.isSwimming = false;
-    this.clickTarget = null;
-    const exitX = THREE.MathUtils.clamp(this.playerPos.x, 4.2, 7.8);
-    this.playerPos.set(exitX, getTerrainHeight(exitX, 56.5), 56.5);
-    this.playerYaw = 0; // face South onto shore
-    soundManager.playSelect();
-  }
-
   private handleInteract() {
-    if (this.isDialogueActive || this.isModalActive) return;
-
-    if (this.isAtPondSouthExit()) {
-      this.exitPond();
-      return;
-    }
-    if (this.isAtPondSouthShore()) {
-      this.onSwimPrompt?.();
-      return;
-    }
+    if (this.isDialogueActive || this.isModalActive || this.isSwimming) return;
 
     const tile = worldToTile(this.playerPos.x, this.playerPos.z);
     const dir = this.state.player.direction;
@@ -1045,11 +997,37 @@ export class GameEngine3D {
       this.playerPos.x += worldDirX * this.playerSpeed * dt;
       this.playerPos.z += worldDirZ * this.playerSpeed * dt;
 
-      if (this.isSwimming) {
-        // Keep player inside the organic pond water; can only exit from the south dock via Enter/Space
-        this.playerPos.x = THREE.MathUtils.clamp(this.playerPos.x, 2.8, 9.0);
-        this.playerPos.z = THREE.MathUtils.clamp(this.playerPos.z, 43.2, 55.2);
+      // Seamless pond entry from south shore when walking North into the water
+      if (
+        !this.isSwimming &&
+        this.playerPos.x >= 2.4 &&
+        this.playerPos.x <= 9.6 &&
+        prevZ >= 55.8 &&
+        this.playerPos.z <= 56.45 &&
+        worldDirZ < -0.1
+      ) {
+        this.isSwimming = true;
+        if (this.playerRig) this.playerRig.isSwimming = true;
+        this.playerPos.z = 55.2;
         this.playerPos.y = WATER_LEVEL;
+        soundManager.playSelect();
+      }
+
+      if (this.isSwimming) {
+        // Exit seamlessly only when swimming South out of the south dock edge
+        if (this.playerPos.z >= 55.6 && worldDirZ > 0.1) {
+          this.isSwimming = false;
+          if (this.playerRig) this.playerRig.isSwimming = false;
+          this.playerPos.x = THREE.MathUtils.clamp(this.playerPos.x, 2.8, 9.0);
+          this.playerPos.z = 56.6;
+          this.playerPos.y = getTerrainHeight(this.playerPos.x, this.playerPos.z);
+          soundManager.playSelect();
+        } else {
+          // Keep player inside the organic pond water; blocked at North/West/East banks
+          this.playerPos.x = THREE.MathUtils.clamp(this.playerPos.x, 2.8, 9.0);
+          this.playerPos.z = THREE.MathUtils.clamp(this.playerPos.z, 43.2, 55.7);
+          this.playerPos.y = WATER_LEVEL;
+        }
         actualSpeed = Math.hypot(this.playerPos.x - prevX, this.playerPos.z - prevZ) / Math.max(0.001, dt);
       } else {
         const npcList = Array.from(this.npcRigs.values()).map((n) => ({
@@ -1101,7 +1079,7 @@ export class GameEngine3D {
 
     // Compute nearby interactive prompt (building doors, NPCs, benches, signs, TV, fountain, football)
     let nextPrompt: string | null = null;
-    if (!this.isModalActive && !this.isDialogueActive) {
+    if (!this.isModalActive && !this.isDialogueActive && !this.isSwimming) {
       const dir = this.state.player.direction;
       let frontX = tile.x;
       let frontY = tile.y;
@@ -1124,11 +1102,7 @@ export class GameEngine3D {
         }
       }
 
-      if (this.isAtPondSouthExit()) {
-        nextPrompt = 'Press [ENTER / SPACE] to climb out of the Pond';
-      } else if (this.isAtPondSouthShore()) {
-        nextPrompt = 'Press [ENTER / SPACE] to swim in the Pond';
-      } else if (standingDoor && standingDoor.targetModal && standingDoor.type !== 'tv') {
+      if (standingDoor && standingDoor.targetModal && standingDoor.type !== 'tv') {
         nextPrompt = `Press [ENTER / SPACE] to enter ${standingDoor.name}`;
       } else if (nearNpc) {
         nextPrompt = `Press [ENTER / SPACE] to talk to ${nearNpc.name}`;

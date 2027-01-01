@@ -89,12 +89,14 @@ export class CharacterRig {
   public isSwimming = false;
   private luffyHipHeight = 0.85;
   private shadowDisc: THREE.Mesh;
+  private swimRipple: THREE.Mesh | null = null;
 
   private gaitPhase = 0;
   private prevYaw = 0;
   private prevSpeed = 0;
   private smoothLeanPitch = 0;
   private smoothLeanRoll = 0;
+  private smoothSwimPitch = 0;
   private smoothHipY = 0;
   private footInitialized = false;
 
@@ -120,6 +122,23 @@ export class CharacterRig {
     shadowDisc.rotation.x = -Math.PI / 2;
     shadowDisc.position.y = 0.02;
     this.root.add(shadowDisc);
+
+    if (appearance === 'player') {
+      const ripple = new THREE.Mesh(
+        new THREE.RingGeometry(0.32, 0.44, 24),
+        new THREE.MeshBasicMaterial({
+          color: '#e0f2fe',
+          transparent: true,
+          opacity: 0.55,
+          side: THREE.DoubleSide,
+          depthWrite: false,
+        })
+      );
+      ripple.rotation.x = -Math.PI / 2;
+      ripple.visible = false;
+      this.swimRipple = ripple;
+      this.root.add(ripple);
+    }
     this.root.add(this.modelAnchor);
 
     if (loadDelayMs > 0) {
@@ -323,10 +342,20 @@ export class CharacterRig {
         this.modelAnchor.add(luffy);
         luffy.updateMatrixWorld(true);
 
-        // Bind Luffy's thigh & knee bones for proper upright bench sitting
+        // Bind Luffy's leg, shoulder, elbow & neck bones for sitting and swimming poses
         const anchorInvL = new THREE.Quaternion();
         this.modelAnchor.getWorldQuaternion(anchorInvL).invert();
-        for (const bn of ['l_leg1_ik_joint_07', 'l_leg2_ik_joint_08', 'r_leg1_ik_joint_022', 'r_leg2_ik_joint_023']) {
+        for (const bn of [
+          'l_leg1_ik_joint_07',
+          'l_leg2_ik_joint_08',
+          'r_leg1_ik_joint_022',
+          'r_leg2_ik_joint_023',
+          'l_shoulder_joint_054',
+          'l_elbow_joint_061',
+          'r_shoulder_joint_080',
+          'r_elbow_joint_089',
+          'neck_joint_065',
+        ]) {
           const bone = luffy.getObjectByName(bn);
           if (bone && bone.parent) {
             const pwQ = new THREE.Quaternion();
@@ -491,34 +520,61 @@ export class CharacterRig {
     const tRoll = THREE.MathUtils.clamp(-angVel * 0.028 * Math.min(1, speed / 2), -0.15, 0.15);
     this.smoothLeanPitch = THREE.MathUtils.lerp(this.smoothLeanPitch, tPitch, Math.min(1, dt * 10));
     this.smoothLeanRoll = THREE.MathUtils.lerp(this.smoothLeanRoll, tRoll, Math.min(1, dt * 10));
-    this.modelAnchor.rotation.x = this.smoothLeanPitch;
-    this.modelAnchor.rotation.z = this.smoothLeanRoll;
+    if (!this.isSitting && !this.isSwimming) {
+      this.modelAnchor.rotation.x = this.smoothLeanPitch;
+      this.modelAnchor.rotation.z = this.smoothLeanRoll;
+    }
 
     if (this.appearance === 'player') {
       this.shadowDisc.visible = !this.isSwimming;
+      if (this.swimRipple) {
+        this.swimRipple.visible = this.isSwimming;
+      }
       if (this.isSwimming) {
-        // Swimming in pond: keep head & shoulders above WATER_LEVEL, tilt forward when moving
-        const swimBob = Math.sin(this.gaitPhase * 2.2) * 0.035;
-        this.gaitPhase += dt * (speed > 0.3 ? 3.2 : 1.5);
-        this.root.position.y = WATER_LEVEL - 0.14 + swimBob;
-        this.modelAnchor.position.y = -0.34;
-        if (speed > 0.35) {
-          this.modelAnchor.rotation.x = THREE.MathUtils.lerp(this.modelAnchor.rotation.x, 0.82, Math.min(1, dt * 8));
-          this.modelAnchor.rotation.z = Math.sin(this.gaitPhase * 2.0) * 0.14;
-          if (this.idleAction) this.idleAction.setEffectiveWeight(0.15);
-          if (this.runAction) {
-            this.runAction.setEffectiveWeight(0.85);
-            this.runAction.setEffectiveTimeScale(0.75);
-          }
-        } else {
-          this.modelAnchor.rotation.x = THREE.MathUtils.lerp(this.modelAnchor.rotation.x, 0.08, Math.min(1, dt * 8));
-          this.modelAnchor.rotation.z = THREE.MathUtils.lerp(this.modelAnchor.rotation.z, 0, Math.min(1, dt * 8));
-          if (this.idleAction) this.idleAction.setEffectiveWeight(1);
-          if (this.runAction) this.runAction.setEffectiveWeight(0);
+        // Horizontal prone swimming in the water (flat at ~85 deg)
+        const movingInWater = speed > 0.35;
+        this.gaitPhase += dt * (movingInWater ? 4.8 : 2.0);
+        const swimBob = Math.sin(this.gaitPhase * 1.5) * 0.02;
+        this.root.position.y = WATER_LEVEL + swimBob;
+
+        if (this.swimRipple) {
+          const rCycle = (this.gaitPhase * (movingInWater ? 0.55 : 0.25)) % 1;
+          this.swimRipple.position.set(0, 0.03 - swimBob, 0);
+          this.swimRipple.scale.setScalar(0.85 + rCycle * 0.95);
+          (this.swimRipple.material as THREE.MeshBasicMaterial).opacity = 0.6 * (1 - rCycle);
         }
+
+        if (this.idleAction) this.idleAction.setEffectiveWeight(1);
+        if (this.runAction) this.runAction.setEffectiveWeight(0);
         this.mixer?.update(dt);
+
+        const targetPitch = movingInWater ? 1.48 : 1.32;
+        this.smoothSwimPitch = THREE.MathUtils.lerp(this.smoothSwimPitch, targetPitch, Math.min(1, dt * 10));
+        this.modelAnchor.position.y = THREE.MathUtils.lerp(this.modelAnchor.position.y, -0.10, Math.min(1, dt * 10));
+        this.modelAnchor.position.z = THREE.MathUtils.lerp(this.modelAnchor.position.z, -0.85, Math.min(1, dt * 10));
+        this.modelAnchor.rotation.x = this.smoothSwimPitch;
+        this.modelAnchor.rotation.z = movingInWater ? Math.sin(this.gaitPhase) * 0.08 : 0;
+
+        // Lift head above water surface to look forward
+        this.addCharSpaceRot('neck_joint_065', -0.82, 0, 0, false);
+
+        // Breaststroke arm sweep + flutter leg kick
+        const strokeAmp = movingInWater ? 1.0 : 0.35;
+        const sweep = 0.5 + 0.5 * Math.sin(this.gaitPhase); // 0..1
+        const armOut = (0.35 + sweep * 0.85) * strokeAmp + (1 - strokeAmp) * 0.45;
+        const armPitch = -Math.PI * 0.55 + sweep * 0.45 * strokeAmp;
+        this.addCharSpaceRot('l_shoulder_joint_054', armPitch, 0, armOut, false);
+        this.addCharSpaceRot('r_shoulder_joint_080', armPitch, 0, -armOut, false);
+        this.addCharSpaceRot('l_elbow_joint_061', -0.35 * sweep * strokeAmp, 0, 0, false);
+        this.addCharSpaceRot('r_elbow_joint_089', -0.35 * sweep * strokeAmp, 0, 0, false);
+
+        const kick = Math.sin(this.gaitPhase * 2.0) * (movingInWater ? 0.36 : 0.16);
+        this.addCharSpaceRot('l_leg1_ik_joint_07', kick, 0, 0, false);
+        this.addCharSpaceRot('r_leg1_ik_joint_022', -kick, 0, 0, false);
         return;
       }
+      this.smoothSwimPitch = 0;
+      this.modelAnchor.position.z = 0;
       if (this.isSitting) {
         // Upright seated pose: lower modelAnchor so hips rest flush on the 0.50m bench seat
         this.root.position.y = groundY;
