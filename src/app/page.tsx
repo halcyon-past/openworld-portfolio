@@ -391,7 +391,7 @@ export default function Home() {
       {!photoMode && nearbyPrompt && !activeModal && !activeDialogue && (
         <button
           onClick={() => handleVirtualAction('A')}
-          className="fixed bottom-24 md:bottom-8 left-1/2 -translate-x-1/2 z-40 px-4 py-2 rounded-full bg-slate-950/90 border-2 border-amber-400 text-amber-200 shadow-2xl text-[11px] md:text-xs font-pixel tracking-wide cursor-pointer hover:bg-slate-900 transition-all animate-pulse"
+          className="fixed bottom-24 md:bottom-16 left-1/2 -translate-x-1/2 z-40 px-4 py-2 rounded-full bg-slate-950/90 border-2 border-amber-400 text-amber-200 shadow-2xl text-[11px] md:text-xs font-pixel tracking-wide cursor-pointer hover:bg-slate-900 transition-all animate-pulse"
         >
           {nearbyPrompt}
         </button>

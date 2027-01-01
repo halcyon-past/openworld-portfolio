@@ -17,7 +17,6 @@ import {
   BookOpen,
   User,
   Briefcase,
-  MapPin,
   Gamepad2,
   Zap,
   Sun,
@@ -85,7 +84,8 @@ export const TopHUD: React.FC<TopHUDProps> = ({
   const playerPctY = Math.max(4, Math.min(96, (playerCoords.y / 29) * 100));
 
   return (
-    <header className="fixed top-2 left-2 right-2 md:top-3 md:left-4 md:right-4 z-30 flex flex-wrap items-center justify-between gap-1.5 sm:gap-2 pointer-events-none font-pixel">
+    <>
+      <header className="fixed top-2 left-2 right-2 md:top-3 md:left-4 md:right-4 z-30 flex items-start justify-between gap-2 pointer-events-none font-pixel">
       
       {/* Left: Player Badge, Live Minimap Radar & Coordinates */}
       <div className="flex items-center gap-1.5 sm:gap-2.5 pointer-events-auto bg-[#1e2530]/90 border-2 border-slate-700 backdrop-blur-xs px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-md shadow-lg text-white min-w-0 max-w-full">
@@ -167,79 +167,8 @@ export const TopHUD: React.FC<TopHUDProps> = ({
         </button>
       </div>
 
-      {/* Center: Quick Nav Buttons (Centered on viewport at xl+, centered second row on lg) */}
-      <div className="hidden lg:flex lg:order-3 xl:order-2 lg:w-full xl:w-auto lg:justify-center xl:absolute xl:left-1/2 xl:-translate-x-1/2 pointer-events-none">
-        <div className="flex items-center gap-1.5 pointer-events-auto bg-[#1e2530]/90 border-2 border-slate-700 backdrop-blur-xs p-1 rounded-md shadow-lg">
-        <button
-          onClick={() => {
-            soundManager.playSelect();
-            onOpenModal('pokedex');
-          }}
-          className="px-2.5 py-1 rounded bg-red-600/80 hover:bg-red-500 text-white text-[9px] font-bold flex items-center gap-1 transition-all cursor-pointer"
-        >
-          <BookOpen className="w-3 h-3" />
-          <span>PROJECTS</span>
-        </button>
-
-        <button
-          onClick={() => {
-            soundManager.playSelect();
-            onOpenModal('trainercard');
-          }}
-          className="px-2.5 py-1 rounded bg-blue-600/80 hover:bg-blue-500 text-white text-[9px] font-bold flex items-center gap-1 transition-all cursor-pointer"
-        >
-          <User className="w-3 h-3" />
-          <span>AI LAB</span>
-        </button>
-
-        <button
-          onClick={() => {
-            soundManager.playWildAlert();
-            onOpenModal('gymbattle');
-          }}
-          className="px-2.5 py-1 rounded bg-amber-500/90 hover:bg-amber-400 text-slate-950 text-[9px] font-bold flex items-center gap-1 transition-all cursor-pointer shadow-sm"
-        >
-          <Zap className="w-3 h-3 text-slate-950" />
-          <span>SILICON GYM</span>
-        </button>
-
-        <button
-          onClick={() => {
-            soundManager.playSelect();
-            onOpenModal('bag');
-          }}
-          className="px-2.5 py-1 rounded bg-amber-600/80 hover:bg-amber-500 text-white text-[9px] font-bold flex items-center gap-1 transition-all cursor-pointer"
-        >
-          <Briefcase className="w-3 h-3" />
-          <span>SKILLS</span>
-        </button>
-
-        <button
-          onClick={() => {
-            soundManager.playSelect();
-            onOpenModal('townmap');
-          }}
-          className="px-2.5 py-1 rounded bg-emerald-600/80 hover:bg-emerald-500 text-white text-[9px] font-bold flex items-center gap-1 transition-all cursor-pointer"
-        >
-          <MapPin className="w-3 h-3" />
-          <span>MAP</span>
-        </button>
-
-        <button
-          onClick={() => {
-            soundManager.playSelect();
-            onOpenModal('arcade');
-          }}
-          className="px-2.5 py-1 rounded bg-purple-600/80 hover:bg-purple-500 text-white text-[9px] font-bold flex items-center gap-1 transition-all cursor-pointer"
-        >
-          <Gamepad2 className="w-3 h-3" />
-          <span>ARCADE</span>
-        </button>
-        </div>
-      </div>
-
       {/* Right: Quick Action Controls */}
-      <div className="flex flex-wrap items-center justify-end gap-1 sm:gap-1.5 pointer-events-auto bg-[#1e2530]/90 border-2 border-slate-700 backdrop-blur-xs p-1 rounded-md shadow-lg text-slate-200 max-w-full ml-auto lg:order-2 xl:order-3">
+      <div className="flex flex-wrap items-center justify-end gap-1 sm:gap-1.5 pointer-events-auto bg-[#1e2530]/90 border-2 border-slate-700 backdrop-blur-xs p-1 rounded-md shadow-lg text-slate-200 max-w-full ml-auto">
 
         {/* Guided Tour Toggle */}
         <button
@@ -360,5 +289,67 @@ export const TopHUD: React.FC<TopHUDProps> = ({
       </div>
 
     </header>
+
+    {/* Bottom-Center Location Dock (Always centered on md+, zero overlap with top HUD) */}
+    <nav
+      aria-label="Portfolio Locations"
+      className="hidden md:flex fixed bottom-3 left-1/2 -translate-x-1/2 z-30 items-center gap-1.5 bg-[#1e2530]/90 border-2 border-slate-700 backdrop-blur-xs p-1.5 rounded-lg shadow-2xl font-pixel"
+    >
+      <button
+        onClick={() => {
+          soundManager.playSelect();
+          onOpenModal('pokedex');
+        }}
+        className="px-2.5 py-1.5 rounded bg-red-600/85 hover:bg-red-500 text-white text-[9px] font-bold flex items-center gap-1 transition-all cursor-pointer"
+      >
+        <BookOpen className="w-3 h-3" />
+        <span>PROJECTS</span>
+      </button>
+
+      <button
+        onClick={() => {
+          soundManager.playSelect();
+          onOpenModal('trainercard');
+        }}
+        className="px-2.5 py-1.5 rounded bg-blue-600/85 hover:bg-blue-500 text-white text-[9px] font-bold flex items-center gap-1 transition-all cursor-pointer"
+      >
+        <User className="w-3 h-3" />
+        <span>AI LAB</span>
+      </button>
+
+      <button
+        onClick={() => {
+          soundManager.playWildAlert();
+          onOpenModal('gymbattle');
+        }}
+        className="px-2.5 py-1.5 rounded bg-amber-500/90 hover:bg-amber-400 text-slate-950 text-[9px] font-bold flex items-center gap-1 transition-all cursor-pointer shadow-sm"
+      >
+        <Zap className="w-3 h-3 text-slate-950" />
+        <span>SILICON GYM</span>
+      </button>
+
+      <button
+        onClick={() => {
+          soundManager.playSelect();
+          onOpenModal('bag');
+        }}
+        className="px-2.5 py-1.5 rounded bg-amber-600/85 hover:bg-amber-500 text-white text-[9px] font-bold flex items-center gap-1 transition-all cursor-pointer"
+      >
+        <Briefcase className="w-3 h-3" />
+        <span>SKILLS</span>
+      </button>
+
+      <button
+        onClick={() => {
+          soundManager.playSelect();
+          onOpenModal('arcade');
+        }}
+        className="px-2.5 py-1.5 rounded bg-purple-600/85 hover:bg-purple-500 text-white text-[9px] font-bold flex items-center gap-1 transition-all cursor-pointer"
+      >
+        <Gamepad2 className="w-3 h-3" />
+        <span>ARCADE</span>
+      </button>
+    </nav>
+    </>
   );
 };
