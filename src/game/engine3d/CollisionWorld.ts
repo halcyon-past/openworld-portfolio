@@ -92,17 +92,17 @@ export class CollisionWorld {
 
     // 6. Signposts
     const signs: [number, number][] = [
-      [8, 8], [15, 8], [10, 18], [22, 18], [14, 21]
+      [5, 7], [15, 8], [10, 18], [22, 18], [14, 21]
     ];
     signs.forEach(([sx, sy], i) => {
       this.addTileBox(`sign_${i}`, sx, sy, 1, 1, 1.8, 'prop', 0.45);
     });
 
-    // 7. Decorative trees (matching TileMap.ts)
+    // 7. Decorative trees (matching EnvironmentBuilder.ts — clear of buildings & roads)
     const decorativeTrees: [number, number][] = [
-      [9, 3], [16, 3], [25, 3],
-      [2, 13], [22, 13],
-      [8, 22], [22, 22], [28, 24]
+      [9, 3], [15, 3], [25, 3],
+      [2, 13], [24, 13],
+      [9, 22], [22, 22], [25, 24]
     ];
     decorativeTrees.forEach(([tx, ty], i) => {
       this.addTileBox(`tree_${i}`, tx, ty, 1, 1, 5.0, 'tree', 0.35);

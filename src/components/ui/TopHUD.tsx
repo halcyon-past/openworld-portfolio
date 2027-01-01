@@ -125,12 +125,16 @@ export const TopHUD: React.FC<TopHUDProps> = ({
             <rect x="25" y="0" width="11" height="2.4" fill="#5c4033" />
             <rect x="27" y="1.6" width="2" height="1.4" fill="#94a3b8" />
 
-            {/* Cobblestone Avenues */}
-            <rect x="6" y="4" width="2" height="23" fill="#475569" opacity="0.75" />
-            <rect x="16" y="4" width="2" height="23" fill="#475569" opacity="0.75" />
+            {/* Cobblestone Avenues (synced with TileMap.ts) */}
+            <rect x="7" y="5" width="2" height="22" fill="#475569" opacity="0.75" />
+            <rect x="3" y="5" width="5" height="2" fill="#475569" opacity="0.75" />
+            <rect x="16" y="4" width="2" height="19" fill="#475569" opacity="0.75" />
             <rect x="27" y="4" width="2" height="23" fill="#475569" opacity="0.75" />
-            <rect x="4" y="9" width="25" height="2" fill="#475569" opacity="0.75" />
-            <rect x="5" y="17" width="25" height="2" fill="#475569" opacity="0.75" />
+            <rect x="7" y="10" width="22" height="2" fill="#475569" opacity="0.75" />
+            <rect x="7" y="19" width="22" height="2" fill="#475569" opacity="0.75" />
+            <rect x="21" y="6" width="2" height="4" fill="#475569" opacity="0.75" />
+            <rect x="20" y="16" width="2" height="3" fill="#475569" opacity="0.75" />
+            <rect x="28" y="14" width="3" height="2" fill="#475569" opacity="0.75" />
 
             {/* South-West Lake with sandy bank */}
             <rect x="0.8" y="20.8" width="4.6" height="8.4" rx="2.1" fill="#856d4d" opacity="0.65" />

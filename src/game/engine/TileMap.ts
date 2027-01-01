@@ -37,27 +37,55 @@ export class TileMap {
     }
 
     // 2. Cobblestone / Sandy main paths connecting all buildings
-    // Horizontal highway
-    for (let x = 4; x <= 31; x++) {
+    // Horizontal highways
+    for (let x = 7; x <= 28; x++) {
       this.grid[10][x] = { type: 'path', solid: false };
       this.grid[11][x] = { type: 'path', solid: false };
       this.grid[19][x] = { type: 'path', solid: false };
       this.grid[20][x] = { type: 'path', solid: false };
     }
 
-    // Vertical pathways
-    for (let y = 4; y <= 26; y++) {
-      // Path by House & Center
-      this.grid[y][6] = { type: 'path', solid: false };
+    // West vertical pathway (x: 7..8, passes directly in front of Pokédex Center East door at 7,14)
+    for (let y = 5; y <= 26; y++) {
       this.grid[y][7] = { type: 'path', solid: false };
+      this.grid[y][8] = { type: 'path', solid: false };
+    }
+    // House front door spur (connects x: 3, y: 5 to West pathway x: 7..8)
+    for (let x = 3; x <= 7; x++) {
+      this.grid[5][x] = { type: 'path', solid: false };
+      this.grid[6][x] = { type: 'path', solid: false };
+    }
 
-      // Central avenue to Silicon Gym & Lab
+    // Central avenue to Silicon Gym (stops cleanly at y: 22 in front of North-facing Gym door)
+    for (let y = 4; y <= 22; y++) {
       this.grid[y][16] = { type: 'path', solid: false };
       this.grid[y][17] = { type: 'path', solid: false };
+    }
+    // Silicon Gym front plaza apron (x: 15..17, y: 21..22)
+    for (let x = 15; x <= 17; x++) {
+      this.grid[21][x] = { type: 'path', solid: false };
+      this.grid[22][x] = { type: 'path', solid: false };
+    }
 
-      // Path to Arcade & Mart
+    // East vertical pathway (x: 27..28, y: 4..26)
+    for (let y = 4; y <= 26; y++) {
       this.grid[y][27] = { type: 'path', solid: false };
       this.grid[y][28] = { type: 'path', solid: false };
+    }
+    // AI Research Lab spur (connects Lab door 22,6 down to upper highway y: 10)
+    for (let y = 6; y <= 9; y++) {
+      this.grid[y][21] = { type: 'path', solid: false };
+      this.grid[y][22] = { type: 'path', solid: false };
+    }
+    // Tech Stack Mart spur (connects Mart door 21,16 down to lower highway y: 19)
+    for (let y = 16; y <= 18; y++) {
+      this.grid[y][20] = { type: 'path', solid: false };
+      this.grid[y][21] = { type: 'path', solid: false };
+    }
+    // Dev Arcade Corner spur (connects Arcade West door 30,15 to East pathway x: 27..28)
+    for (let x = 28; x <= 30; x++) {
+      this.grid[14][x] = { type: 'path', solid: false };
+      this.grid[15][x] = { type: 'path', solid: false };
     }
 
     // 3. Flower beds
@@ -105,7 +133,7 @@ export class TileMap {
 
     // 6. Signposts
     const signs: [number, number][] = [
-      [8, 8], [15, 8], [10, 18], [22, 18], [14, 21]
+      [5, 7], [15, 8], [10, 18], [22, 18], [14, 21]
     ];
     for (const [sx, sy] of signs) {
       this.grid[sy][sx] = { type: 'sign', solid: true };
@@ -233,8 +261,8 @@ export class TileMap {
       {
         id: 'sign_house',
         name: 'Notice Board',
-        x: 8,
-        y: 8,
+        x: 5,
+        y: 7,
         type: 'sign',
         dialogueText: [
           "NOTICE: Aritro Saha's House.",

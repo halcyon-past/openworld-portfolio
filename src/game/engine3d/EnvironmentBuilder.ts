@@ -1116,9 +1116,9 @@ export function buildEnvironment(
     treeCoords.push({ x: (MAP_WIDTH - 0.5) * TILE_SIZE_3D, z: (y + 0.5) * TILE_SIZE_3D });
   }
   const decorativeTrees: [number, number][] = [
-    [9, 3], [16, 3], [25, 3],
-    [2, 13], [22, 13],
-    [8, 22], [22, 22], [28, 24],
+    [9, 3], [15, 3], [25, 3],
+    [2, 13], [24, 13],
+    [9, 22], [22, 22], [25, 24],
   ];
   for (const [tx, ty] of decorativeTrees) {
     treeCoords.push({ x: (tx + 0.5) * TILE_SIZE_3D, z: (ty + 0.5) * TILE_SIZE_3D });
@@ -1620,7 +1620,7 @@ export function buildEnvironment(
   const nbLampGeom = track(createBeveledBox(0.45, 0.07, 0.16, 0.015, 1));
 
   const signs: Array<{ coords: [number, number]; title: string; l1: string; l2: string; accent: string }> = [
-    { coords: [8, 8], title: 'PALLET CLOUD', l1: "Aritro's Residence", l2: 'Press ENTER to Read', accent: '#b91c1c' },
+    { coords: [5, 7], title: 'PALLET CLOUD', l1: "Aritro's Residence", l2: 'Press ENTER to Read', accent: '#b91c1c' },
     { coords: [15, 8], title: 'AI RESEARCH LAB', l1: 'LangGraph & Gemini', l2: 'Trainer Card Inside', accent: '#0f766e' },
     { coords: [10, 18], title: 'TOWN SQUARE', l1: 'Pokédex Projects Hub', l2: 'Jumbotron Showcase', accent: '#be123c' },
     { coords: [22, 18], title: 'TECH & ARCADE', l1: 'Skills Mart & Games', l2: 'Snake & Speed Test', accent: '#7c3aed' },
