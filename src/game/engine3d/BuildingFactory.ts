@@ -663,4 +663,6 @@ export function buildAllTownBuildings(
     g.position.set(16.5 * TILE_SIZE_3D, 0, 24.0 * TILE_SIZE_3D);
     scene.add(g);
   }
+
+  return { warmWindowMat, glassBayMat, neonPurpleMat, neonCyanMat };
 }

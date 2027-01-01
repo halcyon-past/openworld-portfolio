@@ -977,6 +977,17 @@ export function buildEnvironment(
         metalness: 0.0,
       })
     );
+    flowerMat.onBeforeCompile = (shader) => {
+      shader.uniforms.uTime = grassMaterial.userData.uTime;
+      shader.vertexShader = shader.vertexShader
+        .replace('#include <common>', `#include <common>\nuniform float uTime;`)
+        .replace(
+          '#include <begin_vertex>',
+          `#include <begin_vertex>
+          float flSway = sin(uTime * 2.1 + instanceMatrix[3][0] * 0.7 + instanceMatrix[3][2] * 0.5) * 0.08;
+          transformed.x += flSway * clamp(transformed.y * 2.2, 0.0, 1.0);`
+        );
+    };
     const flowerIM = new THREE.InstancedMesh(flowerGeom, flowerMat, flowerPositions.length);
     const dummy = new THREE.Object3D();
     flowerPositions.forEach((fp, i) => {
@@ -1186,7 +1197,14 @@ export function buildEnvironment(
   scene.add(trunkIM, branchIM, leafIM);
 
   // 7. 6 Bespoke Modular Beveled Buildings
-  buildAllTownBuildings(scene, track, woodTex, darkWoodTex, metalTex, plasterTex);
+  const { warmWindowMat, glassBayMat, neonPurpleMat, neonCyanMat } = buildAllTownBuildings(
+    scene,
+    track,
+    woodTex,
+    darkWoodTex,
+    metalTex,
+    plasterTex
+  );
 
   // 8. Mega Jumbotron TV (tx: 11..13, ty: 14) - HD 1024x600 Crisp Anti-Glare Screen
   const tvGroup = new THREE.Group();
@@ -1460,8 +1478,17 @@ export function buildEnvironment(
   cliffFall.position.set(wfX, 0, 0);
   scene.add(cliffFall);
 
-  // Stone-rimmed plunge pool matching the South-West Pond shader
+  // Stone-rimmed plunge pool matching the South-West Pond shader + damp wet-sand collar
   const plungeCenterZ = 3.25 * TILE_SIZE_3D;
+  const wetCollar = new THREE.Mesh(
+    track(new THREE.CircleGeometry(1.95, 24)),
+    track(new THREE.MeshStandardMaterial({ color: '#3b3326', roughness: 0.28, metalness: 0.08 }))
+  );
+  wetCollar.rotation.x = -Math.PI / 2;
+  wetCollar.position.set(wfX, 0.008, plungeCenterZ);
+  wetCollar.receiveShadow = true;
+  scene.add(wetCollar);
+
   const plungeBed = new THREE.Mesh(
     track(new THREE.CircleGeometry(1.35, 20)),
     track(new THREE.MeshStandardMaterial({ color: '#1b2b34', roughness: 0.95 }))
@@ -2165,6 +2192,10 @@ export function buildEnvironment(
       if (scene.fog instanceof THREE.FogExp2) scene.fog.color.set('#c2d6e6');
       scene.environmentIntensity = 0.52;
       lampBulbMat.emissiveIntensity = 0.15;
+      warmWindowMat.emissiveIntensity = 0.18;
+      glassBayMat.emissiveIntensity = 0.16;
+      neonPurpleMat.emissiveIntensity = 0.55;
+      neonCyanMat.emissiveIntensity = 0.5;
       lampLights.forEach((l) => (l.intensity = 0));
     } else if (mode === 'sunset') {
       skyUniforms.uNightFactor.value = 0;
@@ -2178,6 +2209,10 @@ export function buildEnvironment(
       if (scene.fog instanceof THREE.FogExp2) scene.fog.color.set('#e5a582');
       scene.environmentIntensity = 0.45;
       lampBulbMat.emissiveIntensity = 1.4;
+      warmWindowMat.emissiveIntensity = 0.95;
+      glassBayMat.emissiveIntensity = 0.55;
+      neonPurpleMat.emissiveIntensity = 1.15;
+      neonCyanMat.emissiveIntensity = 1.1;
       lampLights.forEach((l) => (l.intensity = 5.2));
     } else {
       skyUniforms.uNightFactor.value = 1;
@@ -2191,6 +2226,10 @@ export function buildEnvironment(
       if (scene.fog instanceof THREE.FogExp2) scene.fog.color.set('#0b1324');
       scene.environmentIntensity = 0.34;
       lampBulbMat.emissiveIntensity = 2.2;
+      warmWindowMat.emissiveIntensity = 1.65;
+      glassBayMat.emissiveIntensity = 0.9;
+      neonPurpleMat.emissiveIntensity = 1.6;
+      neonCyanMat.emissiveIntensity = 1.5;
       lampLights.forEach((l) => (l.intensity = 8.5));
     }
     skyUniforms.uSunDir.value.copy(sunDir);
