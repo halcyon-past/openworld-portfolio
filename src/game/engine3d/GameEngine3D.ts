@@ -757,7 +757,7 @@ export class GameEngine3D {
       if (coords && this.playerRig) {
         this.seatedReturnPos = this.playerPos.clone();
         const seatWp = tileToWorld(coords[0], coords[1]);
-        this.playerPos.set(seatWp.x, getTerrainHeight(seatWp.x, seatWp.z), seatWp.z + 0.05);
+        this.playerPos.set(seatWp.x, getTerrainHeight(seatWp.x, seatWp.z), seatWp.z + 0.02);
         this.playerYaw = 0; // face forward from bench
         this.playerRig.isSitting = true;
       }

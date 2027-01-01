@@ -86,6 +86,7 @@ export class CharacterRig {
   private runAction: THREE.AnimationAction | null = null;
   private bones: Record<string, BoneControl> = {};
   public isSitting = false;
+  private luffyHipHeight = 0.85;
 
   private gaitPhase = 0;
   private prevYaw = 0;
@@ -338,6 +339,17 @@ export class CharacterRig {
             };
           }
         }
+        const lThigh = luffy.getObjectByName('l_leg1_ik_joint_07');
+        if (lThigh) {
+          const hipWorld = new THREE.Vector3();
+          const rootWorld = new THREE.Vector3();
+          lThigh.getWorldPosition(hipWorld);
+          this.modelAnchor.getWorldPosition(rootWorld);
+          const measured = hipWorld.y - rootWorld.y;
+          if (measured > 0.3 && measured < 1.3) {
+            this.luffyHipHeight = measured;
+          }
+        }
 
         this.mixer = new THREE.AnimationMixer(luffy);
         const idleClip = THREE.AnimationClip.findByName(gltf.animations, 'pl_luffy_2yaf01_idle_a');
@@ -481,20 +493,22 @@ export class CharacterRig {
 
     if (this.appearance === 'player') {
       if (this.isSitting) {
-        // Upright seated pose: play normal idle on upper body, bend thighs forward & knees down 90 deg
-        this.root.position.y = groundY + 0.04;
+        // Upright seated pose: lower modelAnchor so hips rest flush on the 0.50m bench seat
+        this.root.position.y = groundY;
+        this.modelAnchor.position.y = 0.57 - this.luffyHipHeight;
         this.modelAnchor.rotation.set(0, 0, 0);
         if (this.idleAction) this.idleAction.setEffectiveWeight(1);
         if (this.runAction) this.runAction.setEffectiveWeight(0);
         this.mixer?.update(dt);
 
         // Pose legs in character-space sagittal plane on top of idle pose
-        this.addCharSpaceRot('l_leg1_ik_joint_07', -Math.PI * 0.45, 0, 0, false);
-        this.addCharSpaceRot('l_leg2_ik_joint_08', Math.PI * 0.45, 0, 0, false);
-        this.addCharSpaceRot('r_leg1_ik_joint_022', -Math.PI * 0.45, 0, 0, false);
-        this.addCharSpaceRot('r_leg2_ik_joint_023', Math.PI * 0.45, 0, 0, false);
+        this.addCharSpaceRot('l_leg1_ik_joint_07', -Math.PI * 0.48, 0, 0, false);
+        this.addCharSpaceRot('l_leg2_ik_joint_08', Math.PI * 0.48, 0, 0, false);
+        this.addCharSpaceRot('r_leg1_ik_joint_022', -Math.PI * 0.48, 0, 0, false);
+        this.addCharSpaceRot('r_leg2_ik_joint_023', Math.PI * 0.48, 0, 0, false);
         return;
       }
+      this.modelAnchor.position.y = 0;
       const runW = THREE.MathUtils.clamp(speed / 3.8, 0, 1);
       if (this.idleAction) this.idleAction.setEffectiveWeight(1 - runW);
       if (this.runAction) {

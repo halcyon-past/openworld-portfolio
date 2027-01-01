@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useRef, useCallback } from 'react';
+import React, { useState, useRef, useCallback, useEffect } from 'react';
 import { Direction } from '@/game/engine/types';
 import { ArrowUp, ArrowDown, ArrowLeft, ArrowRight, Disc, Crosshair } from 'lucide-react';
 import { soundManager } from '@/game/audio/SoundManager';
@@ -38,6 +38,23 @@ export const VirtualGamepad: React.FC<VirtualGamepadProps> = ({ onDirection, onA
       if (dir) triggerHaptic(12);
     }
   }, [onDirection, triggerHaptic]);
+
+  const resetJoystickState = useCallback(() => {
+    touchIdRef.current = null;
+    setJoystickActive(false);
+    setKnobPos({ x: 0, y: 0 });
+    updateJoystickDirection(null);
+  }, [updateJoystickDirection]);
+
+  useEffect(() => {
+    const handleReset = () => resetJoystickState();
+    window.addEventListener('blur', handleReset);
+    document.addEventListener('visibilitychange', handleReset);
+    return () => {
+      window.removeEventListener('blur', handleReset);
+      document.removeEventListener('visibilitychange', handleReset);
+    };
+  }, [resetJoystickState]);
 
   const handleJoystickTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
     e.preventDefault();
@@ -147,12 +164,15 @@ export const VirtualGamepad: React.FC<VirtualGamepadProps> = ({ onDirection, onA
       <div className="pointer-events-auto flex flex-col items-start gap-1">
         {/* Switch Control Mode Toggle (Joystick / D-Pad) */}
         <button
-          onClick={() => {
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            if (joystickActive) return;
             soundManager.playMenuCursor();
+            resetJoystickState();
             setControlMode((prev) => (prev === 'joystick' ? 'dpad' : 'joystick'));
-            updateJoystickDirection(null);
           }}
-          className="px-2 py-0.5 mb-1 bg-slate-900/80 hover:bg-slate-800 border border-slate-700 rounded text-[7px] text-slate-300 backdrop-blur-xs flex items-center gap-1 cursor-pointer shadow-md"
+          className="px-2 py-0.5 mb-2 bg-slate-900/80 hover:bg-slate-800 border border-slate-700 rounded text-[7px] text-slate-300 backdrop-blur-xs flex items-center gap-1 cursor-pointer shadow-md touch-manipulation"
         >
           {controlMode === 'joystick' ? (
             <>
@@ -215,8 +235,10 @@ export const VirtualGamepad: React.FC<VirtualGamepadProps> = ({ onDirection, onA
 
             {/* Up Button */}
             <button
+              type="button"
               onTouchStart={(e) => { e.preventDefault(); triggerHaptic(); onDirection('up'); }}
               onTouchEnd={(e) => { e.preventDefault(); onDirection(null); }}
+              onTouchCancel={(e) => { e.preventDefault(); onDirection(null); }}
               onMouseDown={() => onDirection('up')}
               onMouseUp={() => onDirection(null)}
               className="absolute top-1 left-9 sm:left-11 w-10 h-10 flex items-center justify-center text-slate-300 active:text-white active:bg-slate-700/80 rounded cursor-pointer"
@@ -226,8 +248,10 @@ export const VirtualGamepad: React.FC<VirtualGamepadProps> = ({ onDirection, onA
 
             {/* Down Button */}
             <button
+              type="button"
               onTouchStart={(e) => { e.preventDefault(); triggerHaptic(); onDirection('down'); }}
               onTouchEnd={(e) => { e.preventDefault(); onDirection(null); }}
+              onTouchCancel={(e) => { e.preventDefault(); onDirection(null); }}
               onMouseDown={() => onDirection('down')}
               onMouseUp={() => onDirection(null)}
               className="absolute bottom-1 left-9 sm:left-11 w-10 h-10 flex items-center justify-center text-slate-300 active:text-white active:bg-slate-700/80 rounded cursor-pointer"
@@ -237,8 +261,10 @@ export const VirtualGamepad: React.FC<VirtualGamepadProps> = ({ onDirection, onA
 
             {/* Left Button */}
             <button
+              type="button"
               onTouchStart={(e) => { e.preventDefault(); triggerHaptic(); onDirection('left'); }}
               onTouchEnd={(e) => { e.preventDefault(); onDirection(null); }}
+              onTouchCancel={(e) => { e.preventDefault(); onDirection(null); }}
               onMouseDown={() => onDirection('left')}
               onMouseUp={() => onDirection(null)}
               className="absolute top-9 sm:top-11 left-1 w-10 h-10 flex items-center justify-center text-slate-300 active:text-white active:bg-slate-700/80 rounded cursor-pointer"
@@ -248,8 +274,10 @@ export const VirtualGamepad: React.FC<VirtualGamepadProps> = ({ onDirection, onA
 
             {/* Right Button */}
             <button
+              type="button"
               onTouchStart={(e) => { e.preventDefault(); triggerHaptic(); onDirection('right'); }}
               onTouchEnd={(e) => { e.preventDefault(); onDirection(null); }}
+              onTouchCancel={(e) => { e.preventDefault(); onDirection(null); }}
               onMouseDown={() => onDirection('right')}
               onMouseUp={() => onDirection(null)}
               className="absolute top-9 sm:top-11 right-1 w-10 h-10 flex items-center justify-center text-slate-300 active:text-white active:bg-slate-700/80 rounded cursor-pointer"
