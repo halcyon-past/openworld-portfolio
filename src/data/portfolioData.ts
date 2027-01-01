@@ -579,3 +579,72 @@ export const PORTFOLIO_DATA = {
     }
   ] as SocialLink[]
 };
+
+
+export interface ShowcaseProject {
+  title: string;
+  category: string;
+  imageSrc: string;
+  img?: HTMLImageElement;
+  tagline: string;
+  badge: string;
+}
+
+export const SHOWCASE_PROJECTS: ShowcaseProject[] = [
+  {
+    title: 'Byakugan Scan',
+    category: 'macOS Native Vision Utility',
+    imageSrc: '/assets/Byakugan-Scan.webp',
+    tagline: 'Sub-50ms in-memory OCR & QR scanner on Neural Engine',
+    badge: 'SWIFT 6 • <50MS OCR',
+  },
+  {
+    title: 'SutraKey',
+    category: 'macOS Radial Action Utility',
+    imageSrc: '/assets/SutraKey.webp',
+    tagline: 'Instant Shift+Select radial menu for video, audio & PDF',
+    badge: 'SWIFT 6 • RADIAL MENU',
+  },
+  {
+    title: 'Quarantine',
+    category: 'Python ETL Resilience',
+    imageSrc: '/assets/Quarantine.webp',
+    tagline: 'Dynamic dead-letter queue for 10K+ loops',
+    badge: 'PYPI • 10K+ LOOPS',
+  },
+  {
+    title: 'Structurify',
+    category: 'GCP Serverless ETL Pipeline',
+    imageSrc: '/assets/Structurify.webp',
+    tagline: 'LangGraph & Gemini Map-Reduce architecture',
+    badge: 'GCP • 1M ROWS',
+  },
+  {
+    title: 'PAWsitive',
+    category: 'Pet Emergency Healthcare',
+    imageSrc: '/assets/Pawsitive.webp',
+    tagline: 'Hack4Bengal 3.0 Champion Blood Donor Hub',
+    badge: 'WINNER • EMERGENCY',
+  },
+  {
+    title: 'GlideConnect',
+    category: 'Accessible Public Transit Hub',
+    imageSrc: '/assets/GlideConnect.webp',
+    tagline: 'Live crowdsourced transit navigation & routes',
+    badge: 'TRANSIT • MAPS',
+  },
+  {
+    title: 'Luffy Laser Dodge',
+    category: 'Interactive 3D WASM Game',
+    imageSrc: '/assets/luffy-laser-dodge.webp',
+    tagline: 'Webcam AI head-tracking via MediaPipe WASM',
+    badge: 'THREE.JS • WASM',
+  },
+  {
+    title: 'EduHelper',
+    category: 'Multi-Agent AI Study Assistant',
+    imageSrc: '/assets/Eduhelper.webp',
+    tagline: 'Adaptive AI tutor with structured memory',
+    badge: 'AI • EDTECH',
+  },
+];

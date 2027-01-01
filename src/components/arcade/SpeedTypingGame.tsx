@@ -37,7 +37,10 @@ export const SpeedTypingGame: React.FC = () => {
   };
 
   useEffect(() => {
-    resetGame();
+    const t = setTimeout(() => {
+      resetGame();
+    }, 0);
+    return () => clearTimeout(t);
   }, []);
 
   // Timer loop

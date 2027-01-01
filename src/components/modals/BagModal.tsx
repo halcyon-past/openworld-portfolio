@@ -492,7 +492,10 @@ export const BagModal: React.FC<BagModalProps> = ({ onClose }) => {
       `[Tech Mart Order] Skills Inquiry from ${clientName.trim() || 'Engineering Client'}`
     );
     const mailtoBody = encodeURIComponent(generateMailPlainText());
-    window.location.href = `mailto:aritrosaha2025@gmail.com?subject=${mailtoSubject}&body=${mailtoBody}`;
+    window.open(
+      `mailto:aritrosaha2025@gmail.com?subject=${mailtoSubject}&body=${mailtoBody}`,
+      '_self'
+    );
   };
 
   const copyRichHtmlToClipboard = async () => {

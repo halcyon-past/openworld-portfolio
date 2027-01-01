@@ -1,13 +1,14 @@
 'use client';
 
 import React, { useRef, useEffect } from 'react';
-import { gameEngine } from '@/game/engine/GameEngine';
+import { gameEngine } from '@/game/engine3d';
 
 interface GameCanvasProps {
   onModalOpen: (modal: string) => void;
   onDialogue: (dialogue: { speaker: string; lines: string[]; avatar?: string }) => void;
   onWildEncounter: (text: string) => void;
   onCoordUpdate: (coords: { x: number; y: number }) => void;
+  onNearbyPrompt?: (prompt: string | null) => void;
 }
 
 export const GameCanvas: React.FC<GameCanvasProps> = ({
@@ -15,6 +16,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
   onDialogue,
   onWildEncounter,
   onCoordUpdate,
+  onNearbyPrompt,
 }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -25,16 +27,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
     gameEngine.onModalOpen = onModalOpen;
     gameEngine.onDialogue = onDialogue;
     gameEngine.onWildEncounter = onWildEncounter;
-
-    // Viewport resize handling
-    const updateCanvasSize = () => {
-      if (!canvas) return;
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-    };
-
-    updateCanvasSize();
-    window.addEventListener('resize', updateCanvasSize);
+    gameEngine.onNearbyPrompt = onNearbyPrompt;
 
     gameEngine.init(canvas);
 
@@ -47,11 +40,10 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
     }, 200);
 
     return () => {
-      window.removeEventListener('resize', updateCanvasSize);
       clearInterval(coordInterval);
       gameEngine.destroy();
     };
-  }, [onModalOpen, onDialogue, onWildEncounter, onCoordUpdate]);
+  }, [onModalOpen, onDialogue, onWildEncounter, onCoordUpdate, onNearbyPrompt]);
 
   const handleClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
     const canvas = canvasRef.current;
@@ -60,20 +52,11 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
     gameEngine.handleCanvasClick(e.clientX, e.clientY, rect);
   };
 
-  const handleTouchStart = (e: React.TouchEvent<HTMLCanvasElement>) => {
-    const canvas = canvasRef.current;
-    if (!canvas || e.touches.length === 0) return;
-    const touch = e.touches[0];
-    const rect = canvas.getBoundingClientRect();
-    gameEngine.handleCanvasClick(touch.clientX, touch.clientY, rect);
-  };
-
   return (
     <canvas
       ref={canvasRef}
       onClick={handleClick}
-      onTouchStart={handleTouchStart}
-      className="fixed inset-0 w-full h-full block bg-[#0d131a] pixelated cursor-crosshair select-none touch-none"
+      className="fixed inset-0 w-full h-full block bg-[#0d131a] cursor-grab active:cursor-grabbing select-none touch-none"
     />
   );
 };

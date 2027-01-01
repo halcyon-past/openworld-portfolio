@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
 import { PORTFOLIO_DATA, GymBadge } from '@/data/portfolioData';
 import { soundManager } from '@/game/audio/SoundManager';
-import { Zap, X, Award, Trophy, Sparkles, Coffee, FileText, CheckCircle2 } from 'lucide-react';
+import { Zap, X, Award, Trophy, Sparkles, Coffee, FileText } from 'lucide-react';
 import confetti from 'canvas-confetti';
 
 interface GymBattleModalProps {

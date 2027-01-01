@@ -3,7 +3,7 @@ import { Resend } from 'resend';
 
 export async function POST(request: Request) {
   try {
-    const { name, email, role, message, htmlContent, plainContent, cartCount } = await request.json();
+    const { name, email, htmlContent, plainContent, cartCount } = await request.json();
 
     // Validate email presence and format
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;

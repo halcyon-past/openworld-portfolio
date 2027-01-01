@@ -22,37 +22,29 @@ export const DialogueBox: React.FC<DialogueBoxProps> = ({ speaker, lines, avatar
   // Clean, deterministic typewriter effect using substring slice + voice speech
   useEffect(() => {
     let charIdx = 0;
-    setDisplayedText('');
-    setIsTyping(true);
-
-    if (intervalRef.current) {
-      clearInterval(intervalRef.current);
-      intervalRef.current = null;
-    }
-
-    // Trigger character speech synthesis for the current line
-    if (fullText) {
-      soundManager.speakText(fullText, avatar || 'default');
-    }
-
-    intervalRef.current = setInterval(() => {
-      charIdx++;
-      if (charIdx <= fullText.length) {
-        setDisplayedText(fullText.slice(0, charIdx));
-        // Only play typewriter audio blips if speech synthesis is not active, preventing muddy audio overlap
-        if (charIdx % 3 === 0 && !soundManager.isVoiceSpeaking()) {
-          soundManager.playTextBeep(avatar || 'default');
+    const startTimer = setTimeout(() => {
+      setDisplayedText('');
+      setIsTyping(true);
+      intervalRef.current = setInterval(() => {
+        charIdx++;
+        if (charIdx <= fullText.length) {
+          setDisplayedText(fullText.slice(0, charIdx));
+          // Only play typewriter audio blips if speech synthesis is not active, preventing muddy audio overlap
+          if (charIdx % 3 === 0 && !soundManager.isVoiceSpeaking()) {
+            soundManager.playTextBeep(avatar || 'default');
+          }
+        } else {
+          setIsTyping(false);
+          if (intervalRef.current) {
+            clearInterval(intervalRef.current);
+            intervalRef.current = null;
+          }
         }
-      } else {
-        setIsTyping(false);
-        if (intervalRef.current) {
-          clearInterval(intervalRef.current);
-          intervalRef.current = null;
-        }
-      }
-    }, 20);
+      }, 20);
+    }, 0);
 
     return () => {
+      clearTimeout(startTimer);
       soundManager.stopSpeaking();
       if (intervalRef.current) {
         clearInterval(intervalRef.current);

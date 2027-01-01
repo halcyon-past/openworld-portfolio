@@ -75,7 +75,7 @@ export const TownMapModal: React.FC<TownMapModalProps> = ({ onWarp, onClose }) =
       id: 'coast',
       name: "Verdant Coast & Lake",
       zone: 'South-West Coastline',
-      desc: "Tranquil waters where Pixel Pup roams, celebrating PAWsitive pet healthcare.",
+      desc: "Tranquil waters where Pikachu roams, celebrating PAWsitive pet healthcare.",
       x: 5,
       y: 22,
       color: '#10b981',

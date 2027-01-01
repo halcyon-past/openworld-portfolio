@@ -11,18 +11,18 @@ interface LoadingScreenProps {
 
 export const LoadingScreen: React.FC<LoadingScreenProps> = ({ onStartGame, onOpenRecruiter }) => {
   const [progress, setProgress] = useState(0);
-  const [statusText, setStatusText] = useState('Initializing GBA Memory...');
+  const [statusText, setStatusText] = useState('Initializing 3D WebGL World...');
   const [isLoaded, setIsLoaded] = useState(false);
   const [showPrompt, setShowPrompt] = useState(false);
 
   useEffect(() => {
     const steps = [
-      { p: 15, text: 'Generating Pallet Cloud Pixel Tiles...' },
-      { p: 35, text: 'Synthesizing 8-Bit Web Audio Engine...' },
-      { p: 55, text: 'Loading Pokédex Innovation Terminal...' },
+      { p: 15, text: 'Building Pallet Cloud 3D PBR Terrain...' },
+      { p: 35, text: 'Synthesizing Web Audio & ElevenLabs Voices...' },
+      { p: 55, text: 'Loading 3D Anime Characters & Props...' },
       { p: 75, text: 'Connecting Bristol Myers Squibb Silicon Gym...' },
-      { p: 90, text: 'Polishing 8 Badges of Honor...' },
-      { p: 100, text: 'Ready for Adventure!' },
+      { p: 90, text: 'Calibrating ACES Filmic Lighting & Water...' },
+      { p: 100, text: 'Ready to Explore!' },
     ];
 
     let currentStep = 0;
@@ -103,10 +103,10 @@ export const LoadingScreen: React.FC<LoadingScreenProps> = ({ onStartGame, onOpe
           </div>
         </div>
 
-        {/* Title Logo (FireRed & Emerald GBA Style) */}
+        {/* Title Logo */}
         <div className="mb-2">
           <span className="text-[10px] md:text-xs tracking-widest text-emerald-400 uppercase font-bold bg-emerald-950/80 border border-emerald-500/40 px-3 py-1 rounded">
-            Game Boy Advance Edition
+            3D Open-World Edition
           </span>
         </div>
 

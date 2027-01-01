@@ -1,0 +1,666 @@
+import * as THREE from 'three';
+import { TILE_SIZE_3D } from './constants';
+import {
+  createRoofTileTextures,
+  createSignTexture,
+  PBRTextureSet,
+} from './ProceduralTextures';
+
+export function createBeveledBox(w: number, h: number, d: number, bevel = 0.04, segs = 2): THREE.ExtrudeGeometry {
+  const hw = Math.max(0.01, w / 2 - bevel);
+  const hh = Math.max(0.01, h / 2 - bevel);
+  const shape = new THREE.Shape();
+  shape.moveTo(-hw, -hh);
+  shape.lineTo(hw, -hh);
+  shape.lineTo(hw, hh);
+  shape.lineTo(-hw, hh);
+  shape.closePath();
+
+  const geom = new THREE.ExtrudeGeometry(shape, {
+    depth: Math.max(0.01, d - bevel * 2),
+    bevelEnabled: true,
+    bevelThickness: bevel,
+    bevelSize: bevel,
+    bevelSegments: segs,
+  });
+  geom.center();
+  return geom;
+}
+
+function createGabledRoof(width: number, height: number, depth: number, bevel = 0.05): THREE.ExtrudeGeometry {
+  const hd = depth / 2;
+  const shape = new THREE.Shape();
+  shape.moveTo(-hd, 0);
+  shape.lineTo(hd, 0);
+  shape.lineTo(0, height);
+  shape.closePath();
+
+  const geom = new THREE.ExtrudeGeometry(shape, {
+    depth: width,
+    bevelEnabled: true,
+    bevelThickness: bevel,
+    bevelSize: bevel,
+    bevelSegments: 2,
+  });
+  geom.rotateY(Math.PI / 2);
+  geom.center();
+  return geom;
+}
+
+export function buildAllTownBuildings(
+  scene: THREE.Scene,
+  track: <T extends { dispose: () => void }>(d: T) => T,
+  woodTex: PBRTextureSet,
+  darkWoodTex: PBRTextureSet,
+  metalTex: PBRTextureSet,
+  plasterTex: PBRTextureSet
+) {
+  const roofRedTex = createRoofTileTextures('#a81d1d', 5, 3);
+  const roofTealTex = createRoofTileTextures('#0f766e', 5, 3);
+  const roofBlueTex = createRoofTileTextures('#0284c7', 5, 3);
+  [roofRedTex, roofTealTex, roofBlueTex].forEach((r) => {
+    track(r.map);
+    track(r.bumpMap);
+    track(r.roughnessMap);
+  });
+
+  const warmPlasterMat = track(
+    new THREE.MeshStandardMaterial({
+      map: plasterTex.map,
+      bumpMap: plasterTex.bumpMap,
+      bumpScale: 0.025,
+      roughnessMap: plasterTex.roughnessMap,
+      color: '#f8efe0',
+      roughness: 0.84,
+    })
+  );
+  const coolPlasterMat = track(
+    new THREE.MeshStandardMaterial({
+      map: plasterTex.map,
+      bumpMap: plasterTex.bumpMap,
+      bumpScale: 0.02,
+      roughnessMap: plasterTex.roughnessMap,
+      color: '#eef2f6',
+      roughness: 0.78,
+    })
+  );
+  const stoneMat = track(
+    new THREE.MeshStandardMaterial({
+      map: plasterTex.map,
+      bumpMap: plasterTex.bumpMap,
+      bumpScale: 0.04,
+      color: '#8a94a0',
+      roughness: 0.88,
+    })
+  );
+  const darkStoneMat = track(
+    new THREE.MeshStandardMaterial({
+      map: plasterTex.map,
+      bumpMap: plasterTex.bumpMap,
+      bumpScale: 0.04,
+      color: '#475569',
+      roughness: 0.85,
+    })
+  );
+  const timberMat = track(
+    new THREE.MeshStandardMaterial({
+      map: woodTex.map,
+      bumpMap: woodTex.bumpMap,
+      bumpScale: 0.025,
+      roughnessMap: woodTex.roughnessMap,
+      color: '#9a5b2e',
+      roughness: 0.72,
+    })
+  );
+  const darkTimberMat = track(
+    new THREE.MeshStandardMaterial({
+      map: darkWoodTex.map,
+      bumpMap: darkWoodTex.bumpMap,
+      roughnessMap: darkWoodTex.roughnessMap,
+      color: '#3f2616',
+      roughness: 0.65,
+    })
+  );
+  const steelMat = track(
+    new THREE.MeshStandardMaterial({
+      map: metalTex.map,
+      bumpMap: metalTex.bumpMap,
+      roughnessMap: metalTex.roughnessMap,
+      color: '#64748b',
+      metalness: 0.78,
+      roughness: 0.32,
+    })
+  );
+  const darkSteelMat = track(
+    new THREE.MeshStandardMaterial({
+      map: metalTex.map,
+      roughnessMap: metalTex.roughnessMap,
+      color: '#1e293b',
+      metalness: 0.82,
+      roughness: 0.28,
+    })
+  );
+  const goldMat = track(
+    new THREE.MeshStandardMaterial({
+      color: '#eab308',
+      metalness: 0.88,
+      roughness: 0.22,
+    })
+  );
+  const warmWindowMat = track(
+    new THREE.MeshStandardMaterial({
+      color: '#fde68a',
+      emissive: '#f59e0b',
+      emissiveIntensity: 0.38,
+      roughness: 0.14,
+      metalness: 0.25,
+    })
+  );
+  const glassBayMat = track(
+    new THREE.MeshStandardMaterial({
+      color: '#bae6fd',
+      emissive: '#0ea5e9',
+      emissiveIntensity: 0.24,
+      roughness: 0.08,
+      metalness: 0.35,
+      transparent: true,
+      opacity: 0.72,
+    })
+  );
+  const neonPurpleMat = track(
+    new THREE.MeshStandardMaterial({
+      color: '#e879f9',
+      emissive: '#c026d3',
+      emissiveIntensity: 0.85,
+      roughness: 0.2,
+    })
+  );
+  const neonCyanMat = track(
+    new THREE.MeshStandardMaterial({
+      color: '#38bdf8',
+      emissive: '#0284c7',
+      emissiveIntensity: 0.8,
+      roughness: 0.2,
+    })
+  );
+
+  const addWindow = (
+    parent: THREE.Group,
+    x: number,
+    y: number,
+    z: number,
+    w: number,
+    h: number,
+    glassMat: THREE.Material,
+    withShutters = false
+  ) => {
+    const frame = new THREE.Mesh(track(createBeveledBox(w + 0.2, h + 0.2, 0.16, 0.02, 1)), darkTimberMat);
+    frame.position.set(x, y, z);
+    frame.castShadow = true;
+    const glass = new THREE.Mesh(track(new THREE.BoxGeometry(w, h, 0.18)), glassMat);
+    glass.position.set(x, y, z + 0.01);
+    const vMullion = new THREE.Mesh(track(new THREE.BoxGeometry(0.055, h, 0.20)), darkTimberMat);
+    vMullion.position.set(x, y, z + 0.02);
+    const hMullion = new THREE.Mesh(track(new THREE.BoxGeometry(w, 0.055, 0.20)), darkTimberMat);
+    hMullion.position.set(x, y, z + 0.02);
+    const sill = new THREE.Mesh(track(createBeveledBox(w + 0.32, 0.11, 0.28, 0.02, 1)), stoneMat);
+    sill.position.set(x, y - h / 2 - 0.08, z + 0.07);
+    sill.castShadow = true;
+    parent.add(frame, glass, vMullion, hMullion, sill);
+
+    if (withShutters) {
+      const shutterGeom = track(createBeveledBox(0.32, h + 0.06, 0.08, 0.015, 1));
+      const sL = new THREE.Mesh(shutterGeom, timberMat);
+      sL.position.set(x - w / 2 - 0.24, y, z + 0.05);
+      const sR = new THREE.Mesh(shutterGeom, timberMat);
+      sR.position.set(x + w / 2 + 0.24, y, z + 0.05);
+      sL.castShadow = true;
+      sR.castShadow = true;
+      parent.add(sL, sR);
+    }
+  };
+
+  const addPokeballCrest = (parent: THREE.Group, x: number, y: number, z: number, r = 0.42) => {
+    const top = new THREE.Mesh(
+      track(new THREE.SphereGeometry(r, 18, 10, 0, Math.PI * 2, 0, Math.PI * 0.5)),
+      track(new THREE.MeshStandardMaterial({ color: '#dc2626', roughness: 0.25, metalness: 0.15 }))
+    );
+    const bot = new THREE.Mesh(
+      track(new THREE.SphereGeometry(r, 18, 10, 0, Math.PI * 2, Math.PI * 0.5, Math.PI * 0.5)),
+      coolPlasterMat
+    );
+    const band = new THREE.Mesh(
+      track(new THREE.CylinderGeometry(r + 0.015, r + 0.015, r * 0.22, 18)),
+      darkSteelMat
+    );
+    const btn = new THREE.Mesh(track(new THREE.CylinderGeometry(r * 0.28, r * 0.28, r * 0.3, 14)), warmWindowMat);
+    btn.rotation.x = Math.PI / 2;
+    btn.position.z = r * 0.88;
+    const crest = new THREE.Group();
+    crest.add(top, bot, band, btn);
+    crest.position.set(x, y, z);
+    parent.add(crest);
+  };
+
+  const addSignboard = (
+    parent: THREE.Group,
+    x: number,
+    y: number,
+    z: number,
+    w: number,
+    h: number,
+    title: string,
+    sub: string,
+    bg: string,
+    fg: string,
+    accent: string
+  ) => {
+    const tex = track(createSignTexture(title, sub, bg, fg, accent));
+    const frame = new THREE.Mesh(track(createBeveledBox(w + 0.14, h + 0.14, 0.14, 0.02, 1)), darkSteelMat);
+    frame.position.set(x, y, z);
+    frame.castShadow = true;
+    const board = new THREE.Mesh(
+      track(new THREE.PlaneGeometry(w, h)),
+      track(new THREE.MeshStandardMaterial({ map: tex, roughness: 0.38, metalness: 0.08 }))
+    );
+    board.position.set(x, y, z + 0.075);
+    parent.add(frame, board);
+  };
+
+  // =========================================================================
+  // 1. ARITRO'S RESIDENCE (Covered Porch, Timber Framing, Dormer, Chimney)
+  // =========================================================================
+  {
+    const g = new THREE.Group();
+    const w = 7.4;
+    const d = 5.2;
+
+    // Stone foundation + lower wainscoting
+    const plinth = new THREE.Mesh(track(createBeveledBox(w + 0.4, 0.36, d + 0.4, 0.04, 1)), stoneMat);
+    plinth.position.y = 0.18;
+    plinth.receiveShadow = true;
+    const wainscot = new THREE.Mesh(track(createBeveledBox(w + 0.08, 0.95, d + 0.08, 0.04, 1)), darkStoneMat);
+    wainscot.position.y = 0.36 + 0.47;
+    wainscot.castShadow = true;
+    wainscot.receiveShadow = true;
+    g.add(plinth, wainscot);
+
+    // Main upper plaster body
+    const body = new THREE.Mesh(track(createBeveledBox(w, 2.2, d, 0.06, 2)), warmPlasterMat);
+    body.position.y = 0.36 + 0.95 + 1.1;
+    body.castShadow = true;
+    body.receiveShadow = true;
+    g.add(body);
+
+    // Corner timber pilasters & horizontal belt beam
+    [
+      [-w / 2 + 0.1, -d / 2 + 0.1],
+      [w / 2 - 0.1, -d / 2 + 0.1],
+      [-w / 2 + 0.1, d / 2 - 0.1],
+      [w / 2 - 0.1, d / 2 - 0.1],
+    ].forEach(([px, pz]) => {
+      const post = new THREE.Mesh(track(createBeveledBox(0.24, 3.15, 0.24, 0.02, 1)), darkTimberMat);
+      post.position.set(px, 0.36 + 1.57, pz);
+      post.castShadow = true;
+      g.add(post);
+    });
+    const belt = new THREE.Mesh(track(createBeveledBox(w + 0.2, 0.14, d + 0.2, 0.02, 1)), darkTimberMat);
+    belt.position.y = 0.36 + 3.08;
+    g.add(belt);
+
+    // Pitched tiled roof + rafter tails + dormer window
+    const roofMat = track(
+      new THREE.MeshStandardMaterial({
+        map: roofRedTex.map,
+        bumpMap: roofRedTex.bumpMap,
+        bumpScale: 0.05,
+        roughnessMap: roofRedTex.roughnessMap,
+        roughness: 0.62,
+      })
+    );
+    const roof = new THREE.Mesh(track(createGabledRoof(w + 1.0, 2.0, d + 1.2, 0.06)), roofMat);
+    roof.position.y = 0.36 + 3.15 + 1.0;
+    roof.castShadow = true;
+    roof.receiveShadow = true;
+    g.add(roof);
+
+    // Roof dormer
+    const dormerBody = new THREE.Mesh(track(createBeveledBox(1.5, 1.0, 1.2, 0.03, 1)), warmPlasterMat);
+    dormerBody.position.set(-1.3, 4.35, 1.45);
+    const dormerRoof = new THREE.Mesh(track(createGabledRoof(1.75, 0.55, 1.45, 0.03)), roofMat);
+    dormerRoof.position.set(-1.3, 5.1, 1.45);
+    const dormerWin = new THREE.Mesh(track(new THREE.BoxGeometry(0.85, 0.62, 0.12)), warmWindowMat);
+    dormerWin.position.set(-1.3, 4.35, 2.02);
+    g.add(dormerBody, dormerRoof, dormerWin);
+
+    // Stone chimney with cap
+    const chimney = new THREE.Mesh(track(createBeveledBox(0.76, 2.2, 0.76, 0.04, 1)), stoneMat);
+    chimney.position.set(2.1, 4.5, -1.0);
+    chimney.castShadow = true;
+    const chimCap = new THREE.Mesh(track(createBeveledBox(0.92, 0.14, 0.92, 0.03, 1)), darkStoneMat);
+    chimCap.position.set(2.1, 5.65, -1.0);
+    g.add(chimney, chimCap);
+
+    // Covered Front Veranda Porch + Columns + Railing + Door (at x=+1.0)
+    const porchDeck = new THREE.Mesh(track(createBeveledBox(w + 0.2, 0.28, 1.35, 0.03, 1)), timberMat);
+    porchDeck.position.set(0, 0.14, d / 2 + 0.62);
+    porchDeck.receiveShadow = true;
+    const porchRoof = new THREE.Mesh(track(createBeveledBox(w + 0.4, 0.18, 1.5, 0.03, 1)), roofMat);
+    porchRoof.position.set(0, 2.65, d / 2 + 0.65);
+    porchRoof.castShadow = true;
+    g.add(porchDeck, porchRoof);
+
+    [-3.3, -0.3, 2.3, 3.3].forEach((cx) => {
+      const col = new THREE.Mesh(track(createBeveledBox(0.16, 2.4, 0.16, 0.02, 1)), darkTimberMat);
+      col.position.set(cx, 1.45, d / 2 + 1.18);
+      col.castShadow = true;
+      g.add(col);
+    });
+    const rail = new THREE.Mesh(track(createBeveledBox(3.1, 0.12, 0.12, 0.02, 1)), darkTimberMat);
+    rail.position.set(-1.8, 1.05, d / 2 + 1.18);
+    g.add(rail);
+
+    const door = new THREE.Mesh(track(createBeveledBox(1.25, 2.1, 0.16, 0.03, 1)), darkTimberMat);
+    door.position.set(1.0, 0.28 + 1.05, d / 2 + 0.02);
+    const knob = new THREE.Mesh(track(new THREE.SphereGeometry(0.06, 8, 8)), goldMat);
+    knob.position.set(1.45, 1.25, d / 2 + 0.12);
+    g.add(door, knob);
+
+    addWindow(g, -1.7, 1.85, d / 2 + 0.02, 1.35, 1.05, warmWindowMat, true);
+    addWindow(g, -1.7, 1.85, -d / 2 - 0.02, 1.35, 1.05, warmWindowMat, true);
+    addWindow(g, 1.7, 1.85, -d / 2 - 0.02, 1.35, 1.05, warmWindowMat, true);
+    addSignboard(g, -1.6, 3.05, d / 2 + 0.14, 2.8, 0.65, "ARITRO'S HOUSE", 'SILICONSYNC • STUDIO', '#451a03', '#fef3c7', '#f59e0b');
+
+    g.position.set(5 * TILE_SIZE_3D, 0, 5.5 * TILE_SIZE_3D);
+    scene.add(g);
+  }
+
+  // =========================================================================
+  // 2. ARITRO'S AI RESEARCH LAB (Glass Curtain Wall, Server Racks, Solar Array)
+  // =========================================================================
+  {
+    const g = new THREE.Group();
+    const w = 9.4;
+    const d = 5.4;
+    const plinth = new THREE.Mesh(track(createBeveledBox(w + 0.5, 0.36, d + 0.5, 0.04, 1)), darkStoneMat);
+    plinth.position.y = 0.18;
+    plinth.receiveShadow = true;
+    g.add(plinth);
+
+    const body = new THREE.Mesh(track(createBeveledBox(w, 3.4, d, 0.06, 2)), coolPlasterMat);
+    body.position.y = 0.36 + 1.7;
+    body.castShadow = true;
+    body.receiveShadow = true;
+    g.add(body);
+
+    // Interior glowing server racks visible behind glass curtain wall
+    const interior = new THREE.Mesh(track(new THREE.BoxGeometry(w - 1.2, 2.4, 0.4)), darkSteelMat);
+    interior.position.set(0, 1.8, d / 2 - 0.35);
+    g.add(interior);
+    [-3.2, -2.0, 2.0, 3.2].forEach((rx) => {
+      const led = new THREE.Mesh(track(new THREE.BoxGeometry(0.18, 1.6, 0.1)), neonCyanMat);
+      led.position.set(rx, 1.8, d / 2 - 0.12);
+      g.add(led);
+    });
+
+    // Steel structural fins along facade
+    [-4.2, -1.3, 1.3, 4.2].forEach((fx) => {
+      const fin = new THREE.Mesh(track(createBeveledBox(0.24, 3.45, 0.35, 0.02, 1)), darkSteelMat);
+      fin.position.set(fx, 0.36 + 1.72, d / 2 + 0.06);
+      fin.castShadow = true;
+      g.add(fin);
+    });
+
+    const labRoofMat = track(
+      new THREE.MeshStandardMaterial({
+        map: roofTealTex.map,
+        bumpMap: roofTealTex.bumpMap,
+        bumpScale: 0.03,
+        roughness: 0.45,
+        metalness: 0.25,
+      })
+    );
+    const roof = new THREE.Mesh(track(createBeveledBox(w + 0.8, 0.42, d + 0.8, 0.06, 2)), labRoofMat);
+    roof.position.y = 0.36 + 3.4 + 0.21;
+    roof.castShadow = true;
+    g.add(roof);
+
+    // Clerestory + Solar Panels + Radar Dish
+    const monitor = new THREE.Mesh(track(createBeveledBox(4.8, 0.85, 2.4, 0.05, 2)), steelMat);
+    monitor.position.y = 4.6;
+    monitor.castShadow = true;
+    g.add(monitor);
+
+    const solarMat = track(new THREE.MeshStandardMaterial({ color: '#0f172a', metalness: 0.8, roughness: 0.18 }));
+    [-3.4, 3.4].forEach((sx) => {
+      const panel = new THREE.Mesh(track(createBeveledBox(1.5, 0.08, 1.2, 0.02, 1)), solarMat);
+      panel.position.set(sx, 4.45, 0);
+      panel.rotation.x = 0.35;
+      panel.castShadow = true;
+      g.add(panel);
+    });
+
+    const dishPole = new THREE.Mesh(track(new THREE.CylinderGeometry(0.08, 0.1, 1.1, 10)), steelMat);
+    dishPole.position.set(3.2, 4.6, -1.3);
+    const dish = new THREE.Mesh(track(new THREE.SphereGeometry(0.65, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.4)), steelMat);
+    dish.position.set(3.2, 5.2, -1.3);
+    dish.rotation.x = 0.65;
+    g.add(dishPole, dish);
+
+    const door = new THREE.Mesh(track(createBeveledBox(1.9, 2.3, 0.16, 0.03, 1)), glassBayMat);
+    door.position.set(0, 0.36 + 1.15, d / 2 + 0.02);
+    const canopy = new THREE.Mesh(track(createBeveledBox(3.0, 0.18, 1.3, 0.03, 1)), darkSteelMat);
+    canopy.position.set(0, 2.85, d / 2 + 0.58);
+    canopy.castShadow = true;
+    g.add(door, canopy);
+
+    addWindow(g, -2.75, 2.0, d / 2 + 0.04, 2.2, 1.35, glassBayMat);
+    addWindow(g, 2.75, 2.0, d / 2 + 0.04, 2.2, 1.35, glassBayMat);
+    addSignboard(g, 0, 3.55, d / 2 + 0.36, 4.6, 0.72, 'AI RESEARCH LAB', 'LANGGRAPH • GEMINI • TRAINER CARD', '#042f2e', '#f0fdfa', '#2dd4bf');
+
+    g.position.set(21.5 * TILE_SIZE_3D, 0, 5.5 * TILE_SIZE_3D);
+    scene.add(g);
+  }
+
+  // =========================================================================
+  // 3. INNOVATION POKÉDEX CENTER (Curved Atrium, Ribbed Crimson Dome, Pokéball Crest)
+  // =========================================================================
+  {
+    const g = new THREE.Group();
+    const w = 7.6;
+    const d = 5.4;
+    const plinth = new THREE.Mesh(track(createBeveledBox(w + 0.5, 0.36, d + 0.5, 0.04, 1)), darkStoneMat);
+    plinth.position.y = 0.18;
+    plinth.receiveShadow = true;
+    g.add(plinth);
+
+    const body = new THREE.Mesh(track(createBeveledBox(w, 3.1, d, 0.1, 2)), coolPlasterMat);
+    body.position.y = 0.36 + 1.55;
+    body.castShadow = true;
+    body.receiveShadow = true;
+    g.add(body);
+
+    const domeMat = track(
+      new THREE.MeshStandardMaterial({
+        map: roofRedTex.map,
+        bumpMap: roofRedTex.bumpMap,
+        bumpScale: 0.03,
+        color: '#dc2626',
+        roughness: 0.35,
+        metalness: 0.18,
+      })
+    );
+    const roofBase = new THREE.Mesh(track(createBeveledBox(w + 0.7, 0.44, d + 0.7, 0.08, 2)), domeMat);
+    roofBase.position.y = 0.36 + 3.1 + 0.22;
+    roofBase.castShadow = true;
+    const dome = new THREE.Mesh(track(new THREE.SphereGeometry(2.6, 24, 14, 0, Math.PI * 2, 0, Math.PI * 0.46)), domeMat);
+    dome.scale.set(1.22, 0.58, 0.92);
+    dome.position.y = 0.36 + 3.3;
+    dome.castShadow = true;
+    g.add(roofBase, dome);
+
+    // Projecting curved entry vestibule at x=+1.0
+    const vestibule = new THREE.Mesh(track(createBeveledBox(2.4, 2.55, 0.85, 0.06, 2)), coolPlasterMat);
+    vestibule.position.set(1.0, 0.36 + 1.27, d / 2 + 0.32);
+    vestibule.castShadow = true;
+    const door = new THREE.Mesh(track(createBeveledBox(1.6, 2.15, 0.16, 0.03, 1)), glassBayMat);
+    door.position.set(1.0, 0.36 + 1.07, d / 2 + 0.72);
+    g.add(vestibule, door);
+
+    addWindow(g, -1.8, 1.9, d / 2 + 0.02, 2.2, 1.25, glassBayMat);
+    addPokeballCrest(g, 0, 4.45, d / 2 + 0.42, 0.48);
+    addSignboard(g, 0, 3.4, d / 2 + 0.44, 4.2, 0.7, 'POKÉDEX CENTER', 'PROJECTS • DEMOS • TERMINAL', '#4c0519', '#fff1f2', '#fb7185');
+
+    g.position.set(7.0 * TILE_SIZE_3D, 0, 15.5 * TILE_SIZE_3D);
+    scene.add(g);
+  }
+
+  // =========================================================================
+  // 4. SKILL & TECH STACK MART (Flagship Storefront, Striped Awning, Pylon)
+  // =========================================================================
+  {
+    const g = new THREE.Group();
+    const w = 7.4;
+    const d = 5.4;
+    const plinth = new THREE.Mesh(track(createBeveledBox(w + 0.4, 0.34, d + 0.4, 0.04, 1)), darkStoneMat);
+    plinth.position.y = 0.17;
+    plinth.receiveShadow = true;
+    g.add(plinth);
+
+    const body = new THREE.Mesh(track(createBeveledBox(w, 3.0, d, 0.06, 2)), coolPlasterMat);
+    body.position.y = 0.34 + 1.5;
+    body.castShadow = true;
+    body.receiveShadow = true;
+    g.add(body);
+
+    const blueRoofMat = track(
+      new THREE.MeshStandardMaterial({
+        map: roofBlueTex.map,
+        bumpMap: roofBlueTex.bumpMap,
+        bumpScale: 0.03,
+        color: '#0284c7',
+        roughness: 0.35,
+        metalness: 0.2,
+      })
+    );
+    const roof = new THREE.Mesh(track(createBeveledBox(w + 0.7, 0.65, d + 0.7, 0.08, 2)), blueRoofMat);
+    roof.position.y = 0.34 + 3.0 + 0.32;
+    roof.castShadow = true;
+    g.add(roof);
+
+    // Corner pilasters
+    [-w / 2 + 0.15, w / 2 - 0.15].forEach((px) => {
+      const pil = new THREE.Mesh(track(createBeveledBox(0.35, 3.05, d + 0.16, 0.03, 1)), stoneMat);
+      pil.position.set(px, 0.34 + 1.52, 0);
+      pil.castShadow = true;
+      g.add(pil);
+    });
+
+    const door = new THREE.Mesh(track(createBeveledBox(1.55, 2.15, 0.16, 0.03, 1)), glassBayMat);
+    door.position.set(1.0, 0.34 + 1.07, d / 2 + 0.02);
+    const awning = new THREE.Mesh(track(createBeveledBox(w + 0.2, 0.24, 1.05, 0.03, 1)), blueRoofMat);
+    awning.position.set(0, 2.6, d / 2 + 0.48);
+    awning.castShadow = true;
+    g.add(door, awning);
+
+    addWindow(g, -1.7, 1.65, d / 2 + 0.02, 2.3, 1.35, glassBayMat);
+    addSignboard(g, 0, 3.55, d / 2 + 0.46, 3.9, 0.68, 'TECH STACK MART', 'SKILLS • BAG • TOOLS', '#0c4a6e', '#f0f9ff', '#38bdf8');
+
+    g.position.set(19.0 * TILE_SIZE_3D, 0, 15.5 * TILE_SIZE_3D);
+    scene.add(g);
+  }
+
+  // =========================================================================
+  // 5. DEVELOPER ARCADE CORNER (Neon Marquee, Stepped Parapet, Cyber Glass)
+  // =========================================================================
+  {
+    const g = new THREE.Group();
+    const w = 7.4;
+    const d = 5.4;
+    const body = new THREE.Mesh(track(createBeveledBox(w, 3.3, d, 0.06, 2)), darkSteelMat);
+    body.position.y = 1.65;
+    body.castShadow = true;
+    body.receiveShadow = true;
+    g.add(body);
+
+    const parapet = new THREE.Mesh(track(createBeveledBox(w + 0.5, 0.55, d + 0.5, 0.08, 2)), darkSteelMat);
+    parapet.position.y = 3.55;
+    parapet.castShadow = true;
+    const neonTrim = new THREE.Mesh(track(new THREE.BoxGeometry(w + 0.58, 0.14, d + 0.58)), neonPurpleMat);
+    neonTrim.position.y = 3.35;
+    g.add(parapet, neonTrim);
+
+    const marquee = new THREE.Mesh(track(createBeveledBox(3.4, 0.3, 1.1, 0.03, 1)), darkSteelMat);
+    marquee.position.set(-1.0, 2.65, d / 2 + 0.5);
+    const marqueeNeon = new THREE.Mesh(track(new THREE.BoxGeometry(3.48, 0.1, 1.16)), neonCyanMat);
+    marqueeNeon.position.set(-1.0, 2.65, d / 2 + 0.5);
+    const door = new THREE.Mesh(track(createBeveledBox(1.55, 2.2, 0.16, 0.03, 1)), neonPurpleMat);
+    door.position.set(-1.0, 1.15, d / 2 + 0.02);
+    g.add(marquee, marqueeNeon, door);
+
+    addWindow(g, 1.6, 1.75, d / 2 + 0.02, 2.2, 1.3, neonPurpleMat);
+    addSignboard(g, 0, 3.55, d / 2 + 0.42, 4.3, 0.72, 'DEV ARCADE CORNER', 'SNAKE • SPEED TYPING', '#2e1065', '#fae8ff', '#e879f9');
+
+    g.position.set(28.0 * TILE_SIZE_3D, 0, 15.5 * TILE_SIZE_3D);
+    scene.add(g);
+  }
+
+  // =========================================================================
+  // 6. SILICON GYM - BMS ARENA (Grand Podium, 6 Columns, Pediment, Floodlights)
+  // =========================================================================
+  {
+    const g = new THREE.Group();
+    const w = 9.5;
+    const d = 7.4;
+
+    // 2-stepped stone podium
+    const step1 = new THREE.Mesh(track(createBeveledBox(w + 1.0, 0.28, d + 1.4, 0.04, 1)), darkStoneMat);
+    step1.position.y = 0.14;
+    step1.receiveShadow = true;
+    const step2 = new THREE.Mesh(track(createBeveledBox(w + 0.5, 0.28, d + 0.8, 0.04, 1)), stoneMat);
+    step2.position.y = 0.42;
+    step2.receiveShadow = true;
+    g.add(step1, step2);
+
+    const body = new THREE.Mesh(track(createBeveledBox(w, 3.85, d, 0.08, 2)), coolPlasterMat);
+    body.position.y = 0.56 + 1.92;
+    body.castShadow = true;
+    body.receiveShadow = true;
+    g.add(body);
+
+    // 6 Classical Arena Columns
+    const colGeom = track(new THREE.CylinderGeometry(0.24, 0.28, 3.8, 16));
+    [-4.0, -2.5, -1.2, 1.2, 2.5, 4.0].forEach((cx) => {
+      const col = new THREE.Mesh(colGeom, stoneMat);
+      col.position.set(cx, 0.56 + 1.9, d / 2 + 0.36);
+      col.castShadow = true;
+      g.add(col);
+    });
+
+    const gymRoofMat = track(new THREE.MeshStandardMaterial({ color: '#b45309', metalness: 0.55, roughness: 0.34 }));
+    const roof = new THREE.Mesh(track(createGabledRoof(w + 1.1, 2.0, d + 1.5, 0.06)), gymRoofMat);
+    roof.position.y = 0.56 + 3.85 + 1.0;
+    roof.castShadow = true;
+    g.add(roof);
+
+    // Twin Stadium Floodlight Masts
+    [-4.1, 4.1].forEach((lx) => {
+      const mast = new THREE.Mesh(track(new THREE.CylinderGeometry(0.08, 0.1, 1.6, 8)), darkSteelMat);
+      mast.position.set(lx, 5.2, d / 2 - 0.5);
+      const lamp = new THREE.Mesh(track(createBeveledBox(0.75, 0.35, 0.22, 0.02, 1)), warmWindowMat);
+      lamp.position.set(lx, 6.0, d / 2 - 0.4);
+      lamp.rotation.x = 0.35;
+      g.add(mast, lamp);
+    });
+
+    const door = new THREE.Mesh(track(createBeveledBox(2.1, 2.6, 0.18, 0.04, 1)), goldMat);
+    door.position.set(0, 0.56 + 1.3, d / 2 + 0.02);
+    g.add(door);
+
+    addPokeballCrest(g, 0, 5.25, d / 2 + 0.78, 0.52);
+    addSignboard(g, 0, 4.15, d / 2 + 0.80, 4.9, 0.78, 'SILICON GYM • BMS', '8 BADGES • BOSS BATTLE', '#451a03', '#fef3c7', '#f59e0b');
+
+    g.position.set(16.5 * TILE_SIZE_3D, 0, 24.0 * TILE_SIZE_3D);
+    scene.add(g);
+  }
+}
