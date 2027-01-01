@@ -131,7 +131,7 @@ export const PORTFOLIO_DATA = {
       description: "Native macOS menu bar utility in Swift 6.0 summoning an under-cursor radial pie menu on Shift+Select to download videos, audio, subtitles, or clean reader-mode PDFs directly into ~/Downloads with 0% idle CPU.",
       overview: "SutraKey (सूत्र) is a native, lightweight macOS utility designed as an invisible thread connecting text selection to instant media and document actions. When you hold Shift and select any URL or text, an under-cursor radial pie menu smoothly appears, letting you download videos, extract high-bitrate audio, pull clean subtitles, scrape gallery images, or generate ad-free reader-mode PDFs directly into ~/Downloads—with 0% idle CPU and zero background bloat.",
       features: [
-        "Exclusive Shift + Select Trigger: Uses CGEventTap with bitwise modifier evaluation (NSEvent.modifierFlags) ensuring the radial menu only summons when Shift is exclusively held, completely avoiding interference with standard Command, Option, or Control shortcuts.",
+        "Exclusive Shift + Select / ⌘⇧S / ⌥⇧S Trigger: Uses CGEventTap with bitwise modifier evaluation (NSEvent.modifierFlags) ensuring the radial menu only summons when Shift is exclusively held (or via ⌘⇧S / ⌥⇧S), completely avoiding interference with standard shortcuts.",
         "60 FPS Under-Cursor Radial Menu: A frameless, transparent, non-activating NSPanel with 5 radial slices (Video MP4 via yt-dlp+ffmpeg, 320kbps MP3 Audio, Clean Subtitles, High-Res Image Gallery, Reader-Mode Clean PDF via offscreen WKWebView) and a dead-zone center for instant flick-cancelling.",
         "Ephemeral Menu Bar Presence: Remains 100% invisible when idle; dynamically surfaces a monochrome progress indicator in the macOS menu bar only during active conversion tasks and auto-vanishes 1.5s after completion.",
         "Frosted Glass Toast HUD: Native floating status notifications with macOS .ultraThinMaterial blur displaying transfer speeds, ETA, and one-click 'Show in Finder' buttons.",
@@ -162,6 +162,7 @@ export const PORTFOLIO_DATA = {
         "Dynamic Dead-Letter Queue: Prevents batch failures and ensures continuous execution for multi-hour loops of 10,000+ items.",
         "Multi-Cloud Error Isolation: Integrates with AWS, Azure, and GCP to isolate malformed records, reducing debugging time by over 40%.",
         "Automated Multi-Platform CI/CD: Automated distribution via GitHub Actions to both PyPI and Conda-Forge.",
+        "Local Web UI & Observability: Built-in local web UI and live telemetry dashboard for inspecting dead-lettered payloads, tracebacks, and replay queues.",
         "Production Reliability: Maintains strict semantic versioning and >90% test coverage with surgical replay CLI tooling."
       ],
       techStack: ["Python", "AWS", "Azure", "GCP", "CI/CD", "Conda-Forge", "PyPI", "Pytest"],
@@ -185,7 +186,7 @@ export const PORTFOLIO_DATA = {
       title: "tldextract-rs",
       subtitle: "Rust-Powered Public Suffix & URL Domain Extraction for Python",
       description: "Blazing-fast, zero-dependency Rust drop-in replacement for Python's tldextract. Extract subdomains, domains, and public suffixes 100x+ faster with GIL-free batching.",
-      overview: "tldextract-rs is a zero-dependency Rust drop-in replacement for Python's tldextract, built with PyO3, maturin, and rayon. It compiles the Public Suffix List (PSL) into a static binary trie (~0.83 ms cold start, 106x faster than Python) and releases the GIL for multi-core batch extraction at 7.15M+ URLs/sec—with #![forbid(unsafe_code)] and 100% upstream API parity.",
+      overview: "tldextract-rs is a zero-dependency Rust drop-in replacement for Python's tldextract, built with PyO3, maturin, and rayon. It compiles the Public Suffix List (PSL) into a static binary trie (~0.83 ms cold start, 106.35x faster than Python) and releases the GIL for multi-core batch extraction at 7.15M+ URLs/sec—with #![forbid(unsafe_code)] and 100% upstream API parity.",
       features: [
         "1-Line Drop-In Swap: import tldextract_rs as tldextract with 100% API and Public Suffix List parity (extract, TLDExtract, ExtractResult, registered_domain, fqdn, ipv4, ipv6, is_private).",
         "Zero Python Runtime Dependencies: Pure abi3 Rust extension wheel (dependencies = []) with no requests, filelock, or idna Python overhead.",
@@ -193,7 +194,7 @@ export const PORTFOLIO_DATA = {
         "GIL-Free Multi-Core Batching: extract_many() and the zero-object extract_domains_many() fast path release the Python GIL and parallelize across all CPU cores via rayon (7.15M+ URLs/sec).",
         "Memory-Safe & Panic-Free: Enforces #![forbid(unsafe_code)] across the entire Rust workspace with zero .unwrap() or .expect() calls in library code, plus a streaming CLI."
       ],
-      techStack: ["Rust", "Python 3.10–3.13t", "PyO3", "Maturin", "Rayon", "PyPI", "abi3 Wheels", "Public Suffix List", "CLI"],
+      techStack: ["Rust", "Python 3.10–3.13t", "PyO3", "Maturin", "Rayon", "PyPI", "Conda-Forge", "abi3 Wheels", "Public Suffix List", "CLI"],
       pokemonType: ["Steel", "Electric"],
       color: "#f59e0b",
       image: "/assets/tldextract-rs.webp",
@@ -214,12 +215,12 @@ export const PORTFOLIO_DATA = {
       title: "Structurify: ETL Data Pipeline",
       subtitle: "Serverless Fan-Out Architecture with LangGraph, Gemini & GCP",
       description: "Serverless fan-out architecture on GCP with Cloud Run and Pub/Sub processing up to 1M rows with 99.8% schema validation accuracy.",
-      overview: "Structurify is an enterprise-grade ETL data pipeline with a serverless fan-out architecture on GCP utilizing Cloud Run and Pub/Sub. Decouples API gateways to process datasets of up to 1M rows, eliminating server timeouts and ensuring 99% availability under high-concurrency burst loads. Utilizes a LangGraph and Gemini AI Map-Reduce pipeline with retry state machines, DuckDB aggregation, and Firestore real-time client synchronization.",
+      overview: "Structurify is an enterprise-grade ETL data pipeline with a serverless fan-out architecture on GCP utilizing Cloud Run and Pub/Sub (500 rows/chunk). Decouples API gateways to process datasets of up to 1M rows, eliminating server timeouts and ensuring 99% availability under high-concurrency burst loads. Utilizes a LangGraph and Gemini AI Map-Reduce pipeline with retry state machines, 10-row Sandbox Preview, Auto-Clean mode, DuckDB reduction, Admin RBAC (/admin) with token-burn telemetry & Pub/Sub Kill Switch, Firebase Identity Platform (Google OAuth, SAML, OIDC), and Terraform IaC.",
       features: [
-        "Serverless Fan-Out on GCP: Uses Cloud Run and Pub/Sub to process datasets up to 1M rows with 99% availability under burst loads.",
-        "LangGraph & Gemini Map-Reduce: Fault-tolerant ETL pipeline with dynamic batching and retry state machine achieving 99.8% schema validation accuracy.",
-        "Distributed DuckDB Aggregation: Compiles multi-vendor chunks over 40% faster while tracking atomic LLM token usage in Firestore for enterprise billing.",
-        "Sub-200ms Real-Time Client: Next.js frontend synchronized with Firestore listeners delivering sub-200ms live progress updates authenticated via Firebase Identity Platform."
+        "Serverless Fan-Out on GCP: Uses Cloud Run and Pub/Sub with 500 rows/chunk dynamic batching to process datasets up to 1M rows with 99% availability under burst loads.",
+        "LangGraph & Gemini Map-Reduce: Fault-tolerant ETL pipeline with retry state machine, 10-row Sandbox Preview, and Auto-Clean mode achieving 99.8% schema validation accuracy.",
+        "Distributed DuckDB Reduction: Compiles multi-vendor chunks over 40% faster while tracking atomic LLM token usage in Firestore for enterprise billing.",
+        "Admin RBAC & Sub-200ms Real-Time Client: Next.js frontend synchronized with Firestore listeners delivering sub-200ms live progress updates authenticated via Firebase Identity Platform (Google OAuth, SAML, OIDC), plus Admin RBAC (/admin) with token-burn telemetry & Pub/Sub Kill Switch."
       ],
       techStack: ["GCP", "Cloud Run", "Pub/Sub", "LangGraph", "Google Gemini", "DuckDB", "Next.js", "Firebase", "Terraform"],
       pokemonType: ["Psychic", "Electric"],
@@ -279,7 +280,7 @@ export const PORTFOLIO_DATA = {
       color: "#3b82f6",
       image: "/assets/GlideConnect.webp",
       github: "https://github.com/halcyon-past/Glide-Connect",
-      researchPaper: "https://ijirt.org/article?manuscript=180711",
+      researchPaper: "https://doi.org/10.64643/IJIRT180711",
       stats: [
         { label: "Gesture Accuracy", value: 93 },
         { label: "Voice Latency", value: 91 },
@@ -665,10 +666,10 @@ export const SHOWCASE_PROJECTS: ShowcaseProject[] = [
   },
   {
     title: 'GlideConnect',
-    category: 'Accessible Public Transit Hub',
+    category: 'Multimodal HCI & Voice AI',
     imageSrc: '/assets/GlideConnect.webp',
-    tagline: 'Live crowdsourced transit navigation & routes',
-    badge: 'TRANSIT • MAPS',
+    tagline: 'Contactless MediaPipe gesture mouse & Gemini voice assistant',
+    badge: 'IJIRT • 97.3% ACC',
   },
   {
     title: 'Luffy Laser Dodge',
@@ -678,10 +679,10 @@ export const SHOWCASE_PROJECTS: ShowcaseProject[] = [
     badge: 'THREE.JS • WASM',
   },
   {
-    title: 'EduHelper',
-    category: 'Multi-Agent AI Study Assistant',
+    title: 'SiliconSync & Veripyed',
+    category: 'AI News & Engineering Video',
     imageSrc: '/assets/Eduhelper.webp',
-    tagline: 'Adaptive AI tutor with structured memory',
-    badge: 'AI • EDTECH',
+    tagline: 'Daily synthesized AI research & @veripyed video deep-dives',
+    badge: 'AI • MEDIA',
   },
 ];

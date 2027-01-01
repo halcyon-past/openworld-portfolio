@@ -97,7 +97,7 @@ When a user or recruiter asks:
 - **Tech Stack**: Swift 6.0, AppKit, SwiftUI, CGEventTap, macOS 14+ Sonoma, yt-dlp, ffmpeg, Homebrew Cask
 - **Architecture & Highlights**:
   - A native, lightweight macOS utility designed as an invisible thread connecting text selection to instant media and clean document actions.
-  - When holding Shift during text or URL selection, an under-cursor 60 FPS radial pie menu smoothly appears with 5 action slices: Video MP4 via yt-dlp+ffmpeg, 320kbps MP3 Audio, Clean Subtitles, High-Res Image Gallery, and Reader-Mode Clean PDF via offscreen WKWebView.
+  - When holding Shift during text or URL selection (or via `⌘⇧S` / `⌥⇧S`), an under-cursor 60 FPS radial pie menu smoothly appears with 5 action slices: Video MP4 via yt-dlp+ffmpeg, 320kbps MP3 Audio, Clean Subtitles, High-Res Image Gallery, and Reader-Mode Clean PDF via offscreen WKWebView.
   - Uses `CGEventTap` with bitwise modifier evaluation (`NSEvent.modifierFlags`) so the menu summons exclusively when Shift is held, without intercepting standard keyboard shortcuts.
   - 100% invisible when idle with 0% idle CPU and zero background bloat; surfaces a dynamic monochrome progress indicator in the macOS menu bar only during active conversion tasks and auto-vanishes 1.5s after completion.
   - Confines all downloads strictly to `~/Downloads` with automatic path-traversal guards (`--no-exec`, `--restrict-filenames`) and floating frosted-glass `.ultraThinMaterial` HUD toasts.
@@ -110,13 +110,13 @@ When a user or recruiter asks:
 - **Architecture & Highlights**:
   - Zero-dependency Python fault-tolerance library that brings Dead-Letter Queue (DLQ) resilience to standard loops, iterators (`shield()`), and sync/async functions (`@quarantine`).
   - Atomically isolates failing inputs, stack traces, and local state to `.quarantine/` on disk so long-running ETL and LLM batch pipelines never crash mid-flight.
-  - Ships with a full CLI (`quarantine stats`, `quarantine retry`, `quarantine debug` into post-mortem `pdb`, `quarantine export`) and configurable circuit breakers (`halt_after`).
+  - Ships with a full CLI (`quarantine stats`, `quarantine retry`, `quarantine debug` into post-mortem `pdb`, `quarantine export`), a Local Web UI & Observability dashboard, and configurable circuit breakers (`halt_after`). Distributed on both PyPI and Conda-Forge.
 
 ### 5.4 tldextract-rs (Pokédex #004 — Rust + PyO3 Python Package)
 - **Official Website & Docs**: https://tldextract-rs.aritro.cloud/
 - **PyPI Package**: https://pypi.org/project/tldextract-rs/ (`pip install tldextract-rs`)
 - **GitHub Repository**: https://github.com/halcyon-past/tldextract-rs
-- **Tech Stack**: Rust, Python 3.10–3.13t, PyO3, Maturin, Rayon, PyPI, abi3 Wheels, Public Suffix List, CLI
+- **Tech Stack**: Rust, Python 3.10–3.13t, PyO3, Maturin, Rayon, PyPI, Conda-Forge, abi3 Wheels, Public Suffix List, CLI
 - **Architecture & Highlights**:
   - Zero-dependency Rust drop-in replacement for Python's `tldextract` (`import tldextract_rs as tldextract`) with 100% upstream API and Public Suffix List parity.
   - Compiles the Public Suffix List into a static binary trie at build time for ~0.83 ms cold starts (106.35x faster than Python) and 2.27x lower peak RSS.
@@ -125,10 +125,10 @@ When a user or recruiter asks:
 ### 5.5 Structurify (Pokédex #005 — Cloud AI Pipeline)
 - **Live Application**: https://structurify.aritro.cloud
 - **GitHub Repository**: https://github.com/halcyon-past/Structurify
-- **Tech Stack**: Next.js, TypeScript, FastAPI, Python, LangGraph, Google Gemini API, GCP Cloud Run, GCP Pub/Sub, DuckDB, Firestore
+- **Tech Stack**: Next.js, TypeScript, FastAPI, Python, LangGraph, Google Gemini API, GCP Cloud Run, GCP Pub/Sub, DuckDB, Firestore, Firebase Identity Platform, Terraform
 - **Architecture & Highlights**:
   - Event-driven B2B SaaS platform that converts messy, unstructured spreadsheets and documents into strict relational SQL schemas.
-  - Uses serverless fan-out workers on **Google Cloud Run** orchestrated via **GCP Pub/Sub** and **LangGraph** map-reduce agents with real-time progress streaming.
+  - Uses serverless fan-out workers on **Google Cloud Run** orchestrated via **GCP Pub/Sub** (`500 rows/chunk`) and **LangGraph** map-reduce agents with **DuckDB reduction**, **10-row Sandbox Preview**, **Auto-Clean mode**, **Admin RBAC (`/admin`)** with token-burn telemetry & Pub/Sub Kill Switch, and **Firebase Identity Platform** (Google OAuth, SAML, OIDC).
 
 ### 5.6 Luffy Laser Dodge (Pokédex #006 — 3D Computer Vision Web Game)
 - **Playable Web Game**: https://onepiece.aritro.cloud/
@@ -139,7 +139,7 @@ When a user or recruiter asks:
   - Runs 100% client-side at 60 FPS using **Google MediaPipe Face Mesh WASM** and custom procedural bone-rigged animations in **Three.js**.
 
 ### 5.7 KrishnaVision / GlideConnect (Pokédex #007 — Published Research & HCI System)
-- **Published Paper (IJIRT)**: https://ijirt.org/article?manuscript=180711
+- **Published Paper (IJIRT)**: https://doi.org/10.64643/IJIRT180711
 - **GitHub Repository**: https://github.com/halcyon-past/Glide-Connect
 - **Tech Stack**: Python, MediaPipe, OpenCV, Google Gemini Multimodal API, PyAutoGUI, PyCAW
 - **Architecture & Highlights**:
