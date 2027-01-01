@@ -1241,34 +1241,33 @@ export class GameEngine3D {
       this.env.waterNormalTex.offset.x = (this.elapsed * 0.035) % 1;
       this.env.waterNormalTex.offset.y = (this.elapsed * 0.022) % 1;
 
-      // Swimming ducks (flee from player whenever player is swimming in the pond)
+      // Swimming ducks (start fleeing well before player reaches them)
       for (const d of this.env.ducks) {
-        let fleeSpeedMult = 1;
-        const playerDist = this.isSwimming
-          ? Math.hypot(d.x - this.playerPos.x, d.z - this.playerPos.z)
-          : Infinity;
+        const playerDist = Math.hypot(d.x - this.playerPos.x, d.z - this.playerPos.z);
+        const shouldFlee = (this.isSwimming && playerDist < 12.5) || (!this.isSwimming && playerDist < 4.5);
+        let moveSpeed = d.speed;
 
-        if (this.isSwimming && playerDist < 7.5) {
-          fleeSpeedMult = 2.8;
+        if (shouldFlee) {
+          moveSpeed = playerDist < 5.5 ? Math.max(d.speed * 5.0, 5.2) : Math.max(d.speed * 4.2, 4.2);
           const safeDist = Math.max(0.05, playerDist);
           const awayX = (d.x - this.playerPos.x) / safeDist;
           const awayZ = (d.z - this.playerPos.z) / safeDist;
           // Add slight tangential drift so ducks don't get stuck in pond corners
-          const tanX = -awayZ * 0.35;
-          const tanZ = awayX * 0.35;
-          d.targetX = THREE.MathUtils.clamp(d.x + (awayX + tanX) * 3.5, 2.6, 9.3);
-          d.targetZ = THREE.MathUtils.clamp(d.z + (awayZ + tanZ) * 3.5, 42.6, 55.1);
+          const tanX = -awayZ * 0.45;
+          const tanZ = awayX * 0.45;
+          d.targetX = THREE.MathUtils.clamp(d.x + (awayX + tanX) * 4.5, 2.8, 9.0);
+          d.targetZ = THREE.MathUtils.clamp(d.z + (awayZ + tanZ) * 4.5, 43.2, 57.0);
         }
 
         const dx = d.targetX - d.x;
         const dz = d.targetZ - d.z;
         const dist = Math.hypot(dx, dz);
-        if (dist < 0.4 && !(this.isSwimming && playerDist < 7.5)) {
+        if (dist < 0.4 && !shouldFlee) {
           d.targetX = 2.8 + Math.random() * 6.0;
           d.targetZ = 43.5 + Math.random() * 13.0;
         } else if (dist > 0.05) {
-          d.x = THREE.MathUtils.clamp(d.x + (dx / dist) * d.speed * fleeSpeedMult * dt, 2.8, 9.0);
-          d.z = THREE.MathUtils.clamp(d.z + (dz / dist) * d.speed * fleeSpeedMult * dt, 43.2, 57.0);
+          d.x = THREE.MathUtils.clamp(d.x + (dx / dist) * moveSpeed * dt, 2.8, 9.0);
+          d.z = THREE.MathUtils.clamp(d.z + (dz / dist) * moveSpeed * dt, 43.2, 57.0);
           const targetAngle = Math.atan2(-dz, dx);
           d.group.rotation.y = targetAngle;
         }
@@ -1285,7 +1284,7 @@ export class GameEngine3D {
           }
         }
         d.group.position.set(d.x, WATER_LEVEL + 0.04 + Math.sin(this.elapsed * 3.2 + d.phase) * 0.015, d.z);
-        const rScale = 1 + ((this.elapsed * (fleeSpeedMult > 1 ? 1.8 : 0.9) + d.phase) % 1.4);
+        const rScale = 1 + ((this.elapsed * (shouldFlee ? 2.0 : 0.9) + d.phase) % 1.4);
         d.rippleMesh.scale.setScalar(rScale);
       }
 
