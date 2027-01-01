@@ -3,6 +3,9 @@ import { TILE_SIZE_3D } from './constants';
 import {
   createRoofTileTextures,
   createSignTexture,
+  createBrickTextures,
+  createSteelPanelTextures,
+  createVineTexture,
   PBRTextureSet,
 } from './ProceduralTextures';
 
@@ -58,11 +61,80 @@ export function buildAllTownBuildings(
   const roofRedTex = createRoofTileTextures('#a81d1d', 5, 3);
   const roofTealTex = createRoofTileTextures('#0f766e', 5, 3);
   const roofBlueTex = createRoofTileTextures('#0284c7', 5, 3);
-  [roofRedTex, roofTealTex, roofBlueTex].forEach((r) => {
+  const brickTex = createBrickTextures('#9b422d', '#cbd5e1', 5, 3);
+  const houseBrickTex = createBrickTextures('#7c3a2d', '#d6d3d1', 4, 2);
+  const steelPanelTex = createSteelPanelTextures('#334155', 5, 2);
+  const arcadePanelTex = createSteelPanelTextures('#1e293b', 4, 2);
+  const vineTex = track(createVineTexture());
+  [roofRedTex, roofTealTex, roofBlueTex, brickTex, houseBrickTex, steelPanelTex, arcadePanelTex].forEach((r) => {
     track(r.map);
     track(r.bumpMap);
     track(r.roughnessMap);
   });
+
+  const gymBrickMat = track(
+    new THREE.MeshStandardMaterial({
+      map: brickTex.map,
+      bumpMap: brickTex.bumpMap,
+      bumpScale: 0.06,
+      roughnessMap: brickTex.roughnessMap,
+      roughness: 0.85,
+      metalness: 0.04,
+    })
+  );
+  const houseBrickMat = track(
+    new THREE.MeshStandardMaterial({
+      map: houseBrickTex.map,
+      bumpMap: houseBrickTex.bumpMap,
+      bumpScale: 0.05,
+      roughnessMap: houseBrickTex.roughnessMap,
+      roughness: 0.86,
+      metalness: 0.03,
+    })
+  );
+  const labSteelWallMat = track(
+    new THREE.MeshStandardMaterial({
+      map: steelPanelTex.map,
+      bumpMap: steelPanelTex.bumpMap,
+      bumpScale: 0.045,
+      roughnessMap: steelPanelTex.roughnessMap,
+      color: '#cbd5e1',
+      roughness: 0.42,
+      metalness: 0.65,
+    })
+  );
+  const arcadeSteelWallMat = track(
+    new THREE.MeshStandardMaterial({
+      map: arcadePanelTex.map,
+      bumpMap: arcadePanelTex.bumpMap,
+      bumpScale: 0.045,
+      roughnessMap: arcadePanelTex.roughnessMap,
+      color: '#94a3b8',
+      roughness: 0.38,
+      metalness: 0.72,
+    })
+  );
+  const vineMat = track(
+    new THREE.MeshStandardMaterial({
+      map: vineTex,
+      bumpMap: vineTex,
+      bumpScale: 0.04,
+      alphaTest: 0.42,
+      side: THREE.DoubleSide,
+      roughness: 0.75,
+      metalness: 0.0,
+    })
+  );
+  const vineGeom = track(new THREE.PlaneGeometry(0.95, 2.4));
+
+  const addVine = (parent: THREE.Group, x: number, y: number, z: number, rotY = 0, scaleY = 1.0) => {
+    const v = new THREE.Mesh(vineGeom, vineMat);
+    v.position.set(x, y, z);
+    v.rotation.y = rotY;
+    v.scale.set(1, scaleY, 1);
+    v.castShadow = true;
+    parent.add(v);
+  };
 
   const warmPlasterMat = track(
     new THREE.MeshStandardMaterial({
@@ -361,8 +433,8 @@ export function buildAllTownBuildings(
     dormerWin.position.set(-1.3, 4.35, 2.02);
     g.add(dormerBody, dormerRoof, dormerWin);
 
-    // Stone chimney with cap
-    const chimney = new THREE.Mesh(track(createBeveledBox(0.76, 2.2, 0.76, 0.04, 1)), stoneMat);
+    // Brick chimney with stone cap
+    const chimney = new THREE.Mesh(track(createBeveledBox(0.76, 2.2, 0.76, 0.04, 1)), houseBrickMat);
     chimney.position.set(2.1, 4.5, -1.0);
     chimney.castShadow = true;
     const chimCap = new THREE.Mesh(track(createBeveledBox(0.92, 0.14, 0.92, 0.03, 1)), darkStoneMat);
@@ -399,6 +471,12 @@ export function buildAllTownBuildings(
     addWindow(g, 1.7, 1.85, -d / 2 - 0.02, 1.35, 1.05, warmWindowMat, true, Math.PI);
     addWindow(g, -w / 2 - 0.02, 1.85, 0, 1.35, 1.05, warmWindowMat, false, -Math.PI / 2);
     addWindow(g, w / 2 + 0.02, 1.85, 0, 1.35, 1.05, warmWindowMat, false, Math.PI / 2);
+    // Climbing ivy on porch posts & side wall + window flowerbox
+    addVine(g, -3.3, 1.45, d / 2 + 1.28, 0, 0.95);
+    addVine(g, w / 2 + 0.08, 1.5, 1.4, Math.PI / 2, 1.0);
+    const flowerBox = new THREE.Mesh(track(createBeveledBox(1.4, 0.24, 0.3, 0.02, 1)), timberMat);
+    flowerBox.position.set(-1.7, 1.2, d / 2 + 0.18);
+    g.add(flowerBox);
     addWelcomeMat(g, 1.5, d / 2 + 0.55, '#b91c1c', 0.05);
     addSignboard(g, -1.6, 3.05, d / 2 + 0.14, 2.8, 0.65, "ARITRO'S HOUSE", 'SILICONSYNC • STUDIO', '#451a03', '#fef3c7', '#f59e0b');
 
@@ -419,11 +497,17 @@ export function buildAllTownBuildings(
     plinth.receiveShadow = true;
     g.add(plinth);
 
-    const body = new THREE.Mesh(track(createBeveledBox(w, 3.4, d, 0.06, 2)), coolPlasterMat);
+    const body = new THREE.Mesh(track(createBeveledBox(w, 3.4, d, 0.06, 2)), labSteelWallMat);
     body.position.y = 0.36 + 1.7;
     body.castShadow = true;
     body.receiveShadow = true;
     g.add(body);
+
+    // Rooftop HVAC vent unit for industrial lab realism
+    const hvac = new THREE.Mesh(track(createBeveledBox(1.3, 0.55, 1.0, 0.03, 1)), steelMat);
+    hvac.position.set(-2.9, 4.35, -1.4);
+    hvac.castShadow = true;
+    g.add(hvac);
 
     // Interior glowing server racks visible behind glass curtain wall
     const interior = new THREE.Mesh(track(new THREE.BoxGeometry(w - 1.2, 2.4, 0.4)), darkSteelMat);
@@ -602,6 +686,12 @@ export function buildAllTownBuildings(
     awning.position.set(0, 2.6, d / 2 + 0.48);
     awning.castShadow = true;
     g.add(door, awning);
+    // White awning trim ribs for storefront detail
+    [-2.8, -1.4, 0, 1.4, 2.8].forEach((ax) => {
+      const rib = new THREE.Mesh(track(new THREE.BoxGeometry(0.14, 0.26, 1.07)), coolPlasterMat);
+      rib.position.set(ax, 2.6, d / 2 + 0.48);
+      g.add(rib);
+    });
 
     addWindow(g, -1.7, 1.65, d / 2 + 0.02, 2.3, 1.35, glassBayMat);
     addWindow(g, -w / 2 - 0.02, 1.65, 0, 2.0, 1.3, glassBayMat, false, -Math.PI / 2);
@@ -620,7 +710,7 @@ export function buildAllTownBuildings(
     const g = new THREE.Group();
     const w = 7.4;
     const d = 5.4;
-    const body = new THREE.Mesh(track(createBeveledBox(w, 3.3, d, 0.06, 2)), darkSteelMat);
+    const body = new THREE.Mesh(track(createBeveledBox(w, 3.3, d, 0.06, 2)), arcadeSteelWallMat);
     body.position.y = 1.65;
     body.castShadow = true;
     body.receiveShadow = true;
@@ -668,11 +758,21 @@ export function buildAllTownBuildings(
     step2.receiveShadow = true;
     g.add(step1, step2);
 
-    const body = new THREE.Mesh(track(createBeveledBox(w, 3.85, d, 0.08, 2)), coolPlasterMat);
+    const body = new THREE.Mesh(track(createBeveledBox(w, 3.85, d, 0.08, 2)), gymBrickMat);
     body.position.y = 0.56 + 1.92;
     body.castShadow = true;
     body.receiveShadow = true;
     g.add(body);
+
+    // Stone cornice trim belt + climbing ivy vines on columns & brick walls
+    const cornice = new THREE.Mesh(track(createBeveledBox(w + 0.3, 0.24, d + 0.3, 0.03, 1)), stoneMat);
+    cornice.position.y = 0.56 + 3.78;
+    cornice.castShadow = true;
+    g.add(cornice);
+    addVine(g, -4.0, 2.1, d / 2 + 0.66, 0, 1.15);
+    addVine(g, 4.0, 2.0, d / 2 + 0.66, 0, 1.05);
+    addVine(g, -w / 2 - 0.08, 2.1, -1.6, -Math.PI / 2, 1.2);
+    addVine(g, w / 2 + 0.08, 2.0, 1.5, Math.PI / 2, 1.1);
 
     // 6 Classical Arena Columns
     const colGeom = track(new THREE.CylinderGeometry(0.24, 0.28, 3.8, 16));

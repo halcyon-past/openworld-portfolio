@@ -299,6 +299,189 @@ export function createSignTexture(
 }
 
 /**
+ * Procedural masonry brick PBR set (albedo + mortar bump + roughness).
+ */
+export function createBrickTextures(
+  brickHex = '#9b422d',
+  mortarHex = '#cbd5e1',
+  repeatX = 4,
+  repeatY = 2
+): PBRTextureSet {
+  const size = 256;
+  const [cCol, ctxCol] = makeCanvas(size, size);
+  const [cBump, ctxBump] = makeCanvas(size, size);
+  const [cRough, ctxRough] = makeCanvas(size, size);
+
+  ctxCol.fillStyle = mortarHex;
+  ctxCol.fillRect(0, 0, size, size);
+  ctxBump.fillStyle = '#383838';
+  ctxBump.fillRect(0, 0, size, size);
+  ctxRough.fillStyle = '#ebe8e1';
+  ctxRough.fillRect(0, 0, size, size);
+
+  const baseCol = new THREE.Color(brickHex);
+  const tmpCol = new THREE.Color();
+  const rows = 8;
+  const cols = 4;
+  const rowH = size / rows;
+  const colW = size / cols;
+  const mortar = 3;
+
+  for (let r = 0; r < rows; r++) {
+    const offset = r % 2 === 1 ? colW * 0.5 : 0;
+    for (let col = -1; col <= cols; col++) {
+      const bx = col * colW + offset + mortar * 0.5;
+      const by = r * rowH + mortar * 0.5;
+      const bw = colW - mortar;
+      const bh = rowH - mortar;
+
+      const shade = (hash2D(col + r * 17, r * 11) - 0.5) * 0.16;
+      tmpCol.copy(baseCol).offsetHSL(0, 0, shade);
+      ctxCol.fillStyle = `#${tmpCol.getHexString()}`;
+      ctxCol.fillRect(bx, by, bw, bh);
+
+      // Subtle brick face texture
+      const bVal = Math.round(185 + (hash2D(col * 3, r * 5) - 0.5) * 35);
+      ctxBump.fillStyle = `rgb(${bVal},${bVal},${bVal})`;
+      ctxBump.fillRect(bx, by, bw, bh);
+
+      const rVal = Math.round(195 + (hash2D(col * 7, r * 2) - 0.5) * 30);
+      ctxRough.fillStyle = `rgb(${rVal},${rVal},${rVal})`;
+      ctxRough.fillRect(bx, by, bw, bh);
+    }
+  }
+
+  return {
+    map: finalizeTexture(cCol, repeatX, repeatY, true),
+    bumpMap: finalizeTexture(cBump, repeatX, repeatY, false),
+    roughnessMap: finalizeTexture(cRough, repeatX, repeatY, false),
+  };
+}
+
+/**
+ * Architectural corrugated/ribbed steel panel PBR set for AI Lab & Arcade.
+ */
+export function createSteelPanelTextures(
+  baseHex = '#334155',
+  repeatX = 4,
+  repeatY = 2
+): PBRTextureSet {
+  const size = 256;
+  const [cCol, ctxCol] = makeCanvas(size, size);
+  const [cBump, ctxBump] = makeCanvas(size, size);
+  const [cRough, ctxRough] = makeCanvas(size, size);
+
+  const base = new THREE.Color(baseHex);
+  const tmp = new THREE.Color();
+  const ribs = 8;
+  const ribW = size / ribs;
+
+  for (let i = 0; i < ribs; i++) {
+    const x = i * ribW;
+    const grad = ctxCol.createLinearGradient(x, 0, x + ribW, 0);
+    tmp.copy(base).offsetHSL(0, 0, -0.05);
+    grad.addColorStop(0, `#${tmp.getHexString()}`);
+    tmp.copy(base).offsetHSL(0, 0, 0.05);
+    grad.addColorStop(0.35, `#${tmp.getHexString()}`);
+    grad.addColorStop(0.85, `#${base.getHexString()}`);
+    tmp.copy(base).offsetHSL(0, 0, -0.08);
+    grad.addColorStop(1, `#${tmp.getHexString()}`);
+    ctxCol.fillStyle = grad;
+    ctxCol.fillRect(x, 0, ribW, size);
+
+    const bGrad = ctxBump.createLinearGradient(x, 0, x + ribW, 0);
+    bGrad.addColorStop(0, '#505050');
+    bGrad.addColorStop(0.25, '#dcdcdc');
+    bGrad.addColorStop(0.8, '#b0b0b0');
+    bGrad.addColorStop(1, '#383838');
+    ctxBump.fillStyle = bGrad;
+    ctxBump.fillRect(x, 0, ribW, size);
+
+    ctxRough.fillStyle = i % 2 === 0 ? '#686868' : '#787878';
+    ctxRough.fillRect(x, 0, ribW, size);
+  }
+
+  // Horizontal panel seam + rivets
+  for (const sy of [0, 128]) {
+    ctxCol.fillStyle = 'rgba(15, 23, 42, 0.45)';
+    ctxCol.fillRect(0, sy, size, 3);
+    ctxBump.fillStyle = '#252525';
+    ctxBump.fillRect(0, sy, size, 3);
+  }
+
+  return {
+    map: finalizeTexture(cCol, repeatX, repeatY, true),
+    bumpMap: finalizeTexture(cBump, repeatX, repeatY, false),
+    roughnessMap: finalizeTexture(cRough, repeatX, repeatY, false),
+  };
+}
+
+/**
+ * Alpha-masked climbing ivy/vine ribbon texture (256x256 RGBA).
+ */
+export function createVineTexture(): THREE.CanvasTexture {
+  const size = 256;
+  const [c, ctx] = makeCanvas(size, size);
+  ctx.clearRect(0, 0, size, size);
+
+  // Two winding woody-green vine stems
+  const stems = [
+    { x0: 96, amp: 24, freq: 0.045, phase: 0 },
+    { x0: 158, amp: 20, freq: 0.052, phase: 1.8 },
+  ];
+  ctx.lineCap = 'round';
+  for (const st of stems) {
+    ctx.strokeStyle = '#2c5922';
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    for (let y = 0; y <= size; y += 8) {
+      const x = st.x0 + Math.sin(y * st.freq + st.phase) * st.amp;
+      if (y === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  }
+
+  // 28 overlapping ivy leaves along the vines
+  const cols = ['#357a2c', '#459438', '#2a6322', '#57ad46'];
+  for (let i = 0; i < 28; i++) {
+    const st = stems[i % stems.length];
+    const y = 12 + (i / 28) * (size - 24);
+    const x = st.x0 + Math.sin(y * st.freq + st.phase) * st.amp + (i % 2 === 0 ? -16 : 16);
+    const rx = 18 + hash2D(i, 3.1) * 10;
+    const ry = 13 + hash2D(i, 7.4) * 7;
+    const rot = (i % 2 === 0 ? -0.6 : 0.6) + (hash2D(i, 9.2) - 0.5) * 0.5;
+
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(rot);
+    const grad = ctx.createLinearGradient(-rx, 0, rx, 0);
+    grad.addColorStop(0, '#1e4a18');
+    grad.addColorStop(0.5, cols[i % cols.length]);
+    grad.addColorStop(1, '#78cf59');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.moveTo(-rx, 0);
+    ctx.quadraticCurveTo(0, -ry * 1.2, rx, 0);
+    ctx.quadraticCurveTo(0, ry * 1.2, -rx, 0);
+    ctx.fill();
+
+    ctx.strokeStyle = 'rgba(190, 240, 145, 0.4)';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(-rx * 0.7, 0);
+    ctx.lineTo(rx * 0.7, 0);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+/**
  * Alpha-masked botanical leaf cluster card texture for fractal trees.
  */
 export function createLeafCardTexture(): THREE.CanvasTexture {
