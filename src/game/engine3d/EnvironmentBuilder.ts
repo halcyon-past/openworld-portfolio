@@ -347,13 +347,20 @@ export function buildEnvironment(
           return mix(mix(tHash(i), tHash(i+vec2(1.0,0.0)), u.x),
                      mix(tHash(i+vec2(0.0,1.0)), tHash(i+vec2(1.0,1.0)), u.x), u.y);
         }
+        float grassBladePattern(vec2 p) {
+          float b1 = tNoise(vec2(p.x * 26.0 + p.y * 9.0, p.y * 54.0));
+          float b2 = tNoise(vec2(p.x * 52.0 - p.y * 12.0, p.y * 24.0));
+          float clump = tNoise(p * 11.0);
+          float blades = smoothstep(0.32, 0.78, b1 * 0.55 + b2 * 0.45);
+          return blades * 0.72 + clump * 0.28;
+        }
         float terrainRelief(vec2 p, vec4 splat) {
-          float turf = tNoise(p * 14.0) * 0.45 + tNoise(p * 32.0) * 0.35 + tNoise(vec2(p.x * 42.0, p.y * 8.0)) * 0.2;
+          float turf = grassBladePattern(p) * 0.65 + tNoise(p * 72.0) * 0.35;
           vec2 cobUV = p * 2.2;
           vec2 cobF = abs(fract(cobUV) - 0.5);
           float stone = 1.0 - smoothstep(0.36, 0.48, max(cobF.x, cobF.y));
           float r = tNoise(p * 2.0) * 0.6 + tNoise(p * 7.5) * 0.4;
-          return mix(turf * 0.55, stone * 0.9, splat.r) + r * splat.b * 0.8;
+          return mix(turf * 0.78, stone * 0.9, splat.r) + r * splat.b * 0.8;
         }`
       )
       .replace(
@@ -366,13 +373,21 @@ export function buildEnvironment(
         float n1 = tNoise(p * 1.4);
         float n2 = tNoise(p * 6.5);
         float n3 = tNoise(p * 18.0);
-        float turfBlade = tNoise(vec2(p.x * 38.0, p.y * 12.0)) * 0.55 + tNoise(vec2(p.x * 14.0, p.y * 36.0)) * 0.45;
+        float nMicro = tNoise(p * 68.0);
+        float blades = grassBladePattern(p);
+        float clover = smoothstep(0.68, 0.86, tNoise(p * 4.2 + 5.1));
 
-        // Crisp natural grass turf with micro-blade contrast & clover patches
-        vec3 grassBase = mix(vec3(0.16, 0.40, 0.14), vec3(0.28, 0.55, 0.20), n1 * 0.6 + n2 * 0.4);
-        vec3 grassCol = grassBase * (0.84 + turfBlade * 0.32);
+        // Rich multi-scale meadow grass with dark root crevices, sunlit blade tips & clover patches
+        vec3 deepTurf = vec3(0.11, 0.29, 0.09);
+        vec3 midTurf = vec3(0.22, 0.47, 0.16);
+        vec3 tipTurf = vec3(0.34, 0.62, 0.22);
+        vec3 grassCol = mix(deepTurf, midTurf, clamp(n1 * 0.55 + n2 * 0.45, 0.0, 1.0));
+        grassCol = mix(grassCol, tipTurf, blades * 0.62);
+        grassCol = mix(grassCol, vec3(0.16, 0.42, 0.18), clover * 0.35);
+        grassCol *= 0.86 + nMicro * 0.28;
+
         // Tall grass darker emerald
-        vec3 tallCol = mix(vec3(0.10, 0.32, 0.12), vec3(0.19, 0.45, 0.17), turfBlade);
+        vec3 tallCol = mix(vec3(0.08, 0.26, 0.10), vec3(0.20, 0.48, 0.18), blades);
         // Detailed cobblestone path with rounded stones & moss mortar
         vec2 cobUV = p * 2.2;
         float cobCell = tNoise(floor(cobUV) * 3.7);
@@ -398,12 +413,12 @@ export function buildEnvironment(
         `#include <normal_fragment_maps>
         vec2 sUV = clamp(vTerrainWorldPos.xz / uWorldSize, 0.0, 1.0);
         vec4 spN = texture2D(uSplatMap, vec2(sUV.x, 1.0 - sUV.y));
-        float epsN = 0.06;
+        float epsN = 0.028;
         float hC = terrainRelief(vTerrainWorldPos.xz, spN);
         float hX = terrainRelief(vTerrainWorldPos.xz + vec2(epsN, 0.0), spN);
         float hZ = terrainRelief(vTerrainWorldPos.xz + vec2(0.0, epsN), spN);
-        vec3 worldPerturb = normalize(vec3((hC - hX) * 1.4, 1.0, (hC - hZ) * 1.4));
-        normal = normalize(normal + (viewMatrix * vec4(worldPerturb.x, 0.0, worldPerturb.z, 0.0)).xyz * 0.45);`
+        vec3 worldPerturb = normalize(vec3((hC - hX) * 1.85, 1.0, (hC - hZ) * 1.85));
+        normal = normalize(normal + (viewMatrix * vec4(worldPerturb.x, 0.0, worldPerturb.z, 0.0)).xyz * 0.55);`
       )
       .replace(
         '#include <roughnessmap_fragment>',
