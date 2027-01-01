@@ -589,19 +589,19 @@ export class GameEngine3D {
   public isAtPondSouthShore(): boolean {
     return (
       !this.isSwimming &&
-      this.playerPos.x >= 3.4 &&
-      this.playerPos.x <= 8.6 &&
-      this.playerPos.z >= 55.4 &&
-      this.playerPos.z <= 57.6
+      this.playerPos.x >= 1.8 &&
+      this.playerPos.x <= 10.5 &&
+      this.playerPos.z >= 54.8 &&
+      this.playerPos.z <= 58.2
     );
   }
 
   public isAtPondSouthExit(): boolean {
     return (
       this.isSwimming &&
-      this.playerPos.x >= 3.6 &&
-      this.playerPos.x <= 8.4 &&
-      this.playerPos.z >= 54.4
+      this.playerPos.x >= 2.2 &&
+      this.playerPos.x <= 9.6 &&
+      this.playerPos.z >= 53.8
     );
   }
 

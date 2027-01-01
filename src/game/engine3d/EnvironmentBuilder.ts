@@ -1396,20 +1396,28 @@ export function buildEnvironment(
     scene.add(bg);
   });
 
-  // 9b. Wooden Swim Entry Dock on South Shore of Pond (x=6.0, z=56.05)
+  // 9b. Wooden Swim Entry Dock + Buoy Ring on South Shore of Pond (x=6.0, z=56.05)
   const dockGroup = new THREE.Group();
-  const dockDeck = new THREE.Mesh(track(createBeveledBox(2.2, 0.12, 1.3, 0.02, 1)), benchMat);
+  const dockDeck = new THREE.Mesh(track(createBeveledBox(2.4, 0.12, 1.3, 0.02, 1)), benchMat);
   dockDeck.position.set(0, 0.12, 0);
   dockDeck.castShadow = true;
   dockDeck.receiveShadow = true;
   dockGroup.add(dockDeck);
   const dockPostGeom = track(createBeveledBox(0.14, 0.45, 0.14, 0.02, 1));
-  for (const [px, pz] of [[-0.95, -0.52], [0.95, -0.52], [-0.95, 0.52], [0.95, 0.52]]) {
+  for (const [px, pz] of [[-1.05, -0.52], [1.05, -0.52], [-1.05, 0.52], [1.05, 0.52]]) {
     const post = new THREE.Mesh(dockPostGeom, tvSteelMat);
     post.position.set(px, 0.22, pz);
     post.castShadow = true;
     dockGroup.add(post);
   }
+  // Bright swim-entry buoy ring floating just north of the south dock
+  const buoyRing = new THREE.Mesh(
+    track(new THREE.TorusGeometry(0.28, 0.075, 10, 20)),
+    track(new THREE.MeshStandardMaterial({ color: '#38bdf8', emissive: '#0284c7', emissiveIntensity: 0.45, roughness: 0.35 }))
+  );
+  buoyRing.rotation.x = Math.PI / 2;
+  buoyRing.position.set(0, WATER_LEVEL + 0.03, -0.95);
+  dockGroup.add(buoyRing);
   dockGroup.position.set(6.0, 0, 56.05);
   scene.add(dockGroup);
 
