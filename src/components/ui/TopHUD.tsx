@@ -137,8 +137,8 @@ export const TopHUD: React.FC<TopHUDProps> = ({
             <rect x="1.1" y="21.1" width="4" height="7.8" rx="1.8" fill="#0ea5e9" opacity="0.82" />
 
             {/* 6 Buildings (organic staggered layout) */}
-            {/* House */}
-            <rect x="2" y="5" width="4" height="3" fill="#dc2626" stroke="#fca5a5" strokeWidth="0.35" />
+            {/* House (extreme NW corner) */}
+            <rect x="1" y="2" width="4" height="3" fill="#dc2626" stroke="#fca5a5" strokeWidth="0.35" />
             {/* AI Lab */}
             <rect x="20" y="3" width="5" height="3" fill="#0284c7" stroke="#7dd3fc" strokeWidth="0.35" />
             {/* Innovation Center (facing East) */}

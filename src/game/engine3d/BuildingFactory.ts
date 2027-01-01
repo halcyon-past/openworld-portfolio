@@ -541,7 +541,7 @@ export function buildAllTownBuildings(
     addWelcomeMat(g, 1.5, d / 2 + 0.55, '#b91c1c', 0.05);
     addSignboard(g, -1.6, 3.05, d / 2 + 0.14, 2.8, 0.65, "ARITRO'S HOUSE", 'SILICONSYNC • STUDIO', '#451a03', '#fef3c7', '#f59e0b');
 
-    g.position.set(4.0 * TILE_SIZE_3D, 0, 6.5 * TILE_SIZE_3D);
+    g.position.set(3.0 * TILE_SIZE_3D, 0, 3.5 * TILE_SIZE_3D);
     scene.add(g);
   }
 

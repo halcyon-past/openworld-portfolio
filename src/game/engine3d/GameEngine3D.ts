@@ -890,7 +890,7 @@ export class GameEngine3D {
       worldDirZ = -nx * sinY + nz * cosY;
     } else if (this.isTourActive && !this.isModalActive && !this.isDialogueActive) {
       const tourStops: Array<{ x: number; y: number; label?: string }> = [
-        { x: 4, y: 8, label: "Aritro's Residence — Contact & SiliconSync AI Blog" },
+        { x: 3, y: 5, label: "Aritro's Residence — Contact & SiliconSync AI Blog" },
         { x: 10, y: 10 },
         { x: 10, y: 16 },
         { x: 12, y: 16, label: 'Town Square Mega Jumbotron — Live Project Showcase' },

@@ -112,8 +112,8 @@ export class TileMap {
     }
 
     // 7. Mark solid building footprints (organic staggered layout)
-    // House (4x3): x: 2..5, y: 5..7
-    this.markSolidBox(2, 5, 4, 3);
+    // House (4x3, extreme NW corner): x: 1..4, y: 2..4
+    this.markSolidBox(1, 2, 4, 3);
     // Lab (5x3): x: 20..24, y: 3..5
     this.markSolidBox(20, 3, 5, 3);
     // Center (3x4, facing East toward Town Square): x: 4..6, y: 12..15
@@ -150,12 +150,12 @@ export class TileMap {
 
   private initTriggers() {
     this.triggers = [
-      // House door trigger (x: 4, y: 8)
+      // House door trigger (x: 3, y: 5)
       {
         id: 'house_door',
         name: "Aritro's Residence",
-        x: 4,
-        y: 8,
+        x: 3,
+        y: 5,
         type: 'house',
         targetModal: 'contact',
         dialogueText: [
@@ -453,8 +453,8 @@ export class TileMap {
       {
         id: 'npc_pet',
         name: 'Pikachu',
-        x: 3,
-        y: 8,
+        x: 2,
+        y: 5,
         direction: 'right',
         spriteType: 'pet',
         isMoving: false,

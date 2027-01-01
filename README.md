@@ -36,7 +36,7 @@ An interactive **3D open-world developer portfolio** set in **Pallet Cloud**, bu
 
 | Landmark | Tile Coordinates | Description |
 | :--- | :--- | :--- |
-| **🏠 Aritro's Residence** | `x: 2..5, y: 5..7` | Covered porch house with dormer & chimney; opens Contact terminal, SiliconSync blog & beatboxing studio. |
+| **🏠 Aritro's Residence** | `x: 1..4, y: 2..4` | Covered porch house in the NW corner with dormer & chimney; opens Contact terminal, SiliconSync blog & beatboxing studio. |
 | **🔬 AI Research Lab** | `x: 20..24, y: 3..5` | Glass-and-steel lab with solar panels & radar; opens Trainer Card, research papers & achievements. |
 | **🏥 Innovation Projects Center** | `x: 4..6, y: 12..15` | Domed crimson center facing Town Square; opens full project showcase (*Byakugan Scan*, *SutraKey*, *Quarantine*, *Structurify*, *PAWsitive*, *GlideConnect*, *Luffy Laser Dodge*, *EduHelper*). |
 | **🛒 Tech Stack Mart** | `x: 19..22, y: 13..15` | Interactive skills & tech stack requisition cart with email dispatch. |

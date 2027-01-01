@@ -16,8 +16,8 @@ export const TownMapModal: React.FC<TownMapModalProps> = ({ onWarp, onClose }) =
       name: "Aritro's Residence",
       zone: 'North-West Residential',
       desc: "Cozy 2-story house with SiliconSync AI blog, beatboxing station, and lawn football.",
-      x: 4,
-      y: 8,
+      x: 3,
+      y: 5,
       color: '#c2410c',
       icon: '🏡'
     },

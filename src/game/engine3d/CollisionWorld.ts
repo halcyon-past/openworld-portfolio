@@ -60,7 +60,7 @@ export class CollisionWorld {
     this.addBox({ id: 'border_e', minX: (MAP_WIDTH - 1) * TILE_SIZE_3D, maxX: WORLD_WIDTH + 2, minZ: -2, maxZ: WORLD_HEIGHT + 2, maxY: 6, kind: 'border' });
 
     // 2. 6 Buildings (organic staggered layout matching TileMap.ts footprints)
-    this.addTileBox('bldg_house', 2, 5, 4, 3, 5.2, 'building');
+    this.addTileBox('bldg_house', 1, 2, 4, 3, 5.2, 'building');
     this.addTileBox('bldg_lab', 20, 3, 5, 3, 5.8, 'building');
     this.addTileBox('bldg_center', 4, 12, 3, 4, 5.5, 'building');
     this.addTileBox('bldg_mart', 19, 13, 4, 3, 5.2, 'building');

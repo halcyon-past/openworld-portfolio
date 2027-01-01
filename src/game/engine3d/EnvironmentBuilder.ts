@@ -898,7 +898,7 @@ export function buildEnvironment(
   }
   // Decorative manicured bushes flanking buildings & fountain
   const decorBushes: Array<[number, number]> = [
-    [1.6, 8.2], [6.2, 8.2],
+    [1.4, 5.2], [5.2, 5.2],
     [10.2, 5.2], [13.8, 5.2],
     [19.6, 6.2], [25.2, 6.2],
     [7.2, 11.6], [7.2, 16.4],
@@ -2273,7 +2273,7 @@ export function buildEnvironment(
   // 14. Warm Building Porch Lights (all 6 buildings so doors & nearby NPCs are well-lit at dusk/night)
   const porchLanternGeom = track(new THREE.BoxGeometry(0.24, 0.32, 0.24));
   const porchCoords: Array<[number, number, number, number, number]> = [
-    [4.5, 8.35, 2.7, 0, 1],     // Aritro's House (illuminates Pikachu & entrance)
+    [3.5, 5.35, 2.7, 0, 1],     // Aritro's House (extreme NW corner, illuminates Pikachu & entrance)
     [22.5, 6.35, 2.8, 0, 1],    // AI Research Lab (illuminates Minato & entrance)
     [7.65, 14.8, 2.8, 1, 0],    // Pokédex Center (facing East toward Town Square)
     [21.0, 16.35, 2.8, 0, 1],   // Tech Stack Mart (illuminates Hinata & entrance)
